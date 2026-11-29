@@ -46,11 +46,11 @@ y el proyecto se adhiere a
 - Enlaces relativos de README, CONTRIBUTING, SECURITY, PRIVACY, SUPPORT y
   `docs/wiki/*.md` revisados y ajustados a archivos existentes.
 
-## [1.0.0] — En preparación (no publicada)
+## [1.0.0] — 2026-11-29
 
-Primera versión funcional. El código de Core está completo y cubierto por el
-SelfTest; la interfaz tiene sus páginas implementadas. Todavía no hay release,
-instalador ni firma de código.
+Primera versión pública. El código de Core está completo y cubierto por el
+SelfTest; la interfaz tiene sus páginas implementadas y el tema oscuro
+corregido. Publicada en GitHub Releases; sin instalador ni firma de código.
 
 ### Added
 

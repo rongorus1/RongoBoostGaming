@@ -4,9 +4,10 @@ Documentación de usuario y de proyecto de **Rongo Gaming Boost**, una utilidad
 de escritorio para Windows que libera espacio eliminando residuos del sistema
 con un plan que el usuario revisa y aprueba.
 
-> **Versión 1.0.0 en preparación.** No hay binarios publicados ni instalador.
-> El motor de limpieza está completo; las páginas Inicio, Limpiar, Avanzado,
-> Historial y Acerca de están implementadas y el tema oscuro está corregido.
+> **Versión 1.0.0 publicada el 29/11/2026.** Descarga el ZIP portable desde
+> [Releases](https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.0.0).
+> No hay instalador: `self-contained` no requiere .NET; `framework-dependent`
+> requiere .NET 8 Desktop Runtime.
 
 ## Por dónde empezar
 

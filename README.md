@@ -9,15 +9,16 @@ explícitas.
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](#compilar-y-ejecutar)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.0%20en%20preparaci%C3%B3n-yellow)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.0.0)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 [![Privacidad](https://img.shields.io/badge/telemetr%C3%ADa-ninguna-success)](PRIVACY.md)
 [![Red](https://img.shields.io/badge/red-ninguna-success)](PRIVACY.md)
 
-> **Estado: v1.0.0 en preparación, todavía no publicada.** El motor de limpieza
-> de `RongoBoost.Core` está completo y cubierto por el SelfTest; la interfaz
-> tiene Inicio, Limpiar, Avanzado, Historial y Acerca de implementadas, con tema
-> oscuro. No hay binarios publicados ni instalador. Ver [Estado](#estado).
+> **Estado: v1.0.0 publicada el 29/11/2026.** El motor de limpieza de
+> `RongoBoost.Core` está completo y cubierto por el SelfTest; la interfaz tiene
+> Inicio, Limpiar, Avanzado, Historial y Acerca de implementadas, con tema
+> oscuro. Descarga en [Releases](https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.0.0);
+> sin instalador (ZIP portable). Ver [Estado](#estado).
 
 ---
 
@@ -80,8 +81,9 @@ Principios de diseño:
 
 ## Estado
 
-Versión declarada: **1.0.0** en `Directory.Build.props`. Aún no hay release
-publicada en GitHub.
+Versión: **1.0.0**, publicada el **29/11/2026** en
+[GitHub Releases](https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.0.0)
+(portable, sin instalador).
 
 ### Implementado
 
@@ -281,7 +283,7 @@ los archivos. Detalle en [PRIVACY.md](PRIVACY.md).
 
 | Versión | Objetivo | Estado |
 | --- | --- | --- |
-| **1.0** | Limpieza segura, plan, elevación, historial y limpieza profunda. | En preparación |
+| **1.0** | Limpieza segura, plan, elevación, historial y limpieza profunda. | **Publicada (29/11/2026)** |
 | **1.1** | Diagnóstico de solo lectura, programas de inicio y revisión de drivers. | Planificado |
 | **2.0** | Accesibilidad, localización, instalador, firma y pulido. | Planificado |
 
