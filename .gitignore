@@ -1,0 +1,92 @@
+# -----------------------------
+# .NET / Visual Studio
+# -----------------------------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+[Ll]og/
+[Ll]ogs/
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.rsuser
+*.pidb
+*.svclog
+*.psess
+*.vsp
+*.vspx
+*.nupkg
+*.snupkg
+*.symbols.nupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Resultados de TestResults / cobertura
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+
+# Publish / distribución
+dist/
+publish/
+*.publishsettings
+*.pubxml
+*.pubxml.user
+
+# Paquetes locales
+packages/
+*.nupkg.metadata
+
+# -----------------------------
+# Sistema operativo
+# -----------------------------
+.DS_Store
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# -----------------------------
+# Editores
+# -----------------------------
+*.swp
+*~
+.~*
+*.bak
+*.tmp
+
+# -----------------------------
+# Excepciones del proyecto
+# -----------------------------
+!docs/
+!docs/**
+!assets/
+!assets/**
+!build/
+!build/**
+
+# -----------------------------
+# Secretos / variables de entorno
+# -----------------------------
+.env
+.env.*
+!.env.example

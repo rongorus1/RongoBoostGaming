@@ -1,0 +1,275 @@
+<UserControl x:Class="RongoBoost.App.Views.AvanzadoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Botón principal local: verde en simulación, rojo en modo real. -->
+        <Style x:Key="DeepRunButton"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource Button.Primary}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDryRun}" Value="False">
+                    <Setter Property="Background" Value="{StaticResource Brush.Danger}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
+                    <Setter Property="Foreground" Value="{StaticResource Brush.OnDanger}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="920" HorizontalAlignment="Stretch">
+
+        <TextBlock Style="{StaticResource Text.H1}" Text="{Binding Title}" />
+        <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Subtitle}" Margin="0,6,0,0" />
+
+        <!-- ========================== Estado ============================== -->
+        <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.H2}" Text="Estado del equipo" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource Badge.Info}" Margin="12,0,0,0">
+                                <TextBlock Style="{StaticResource BadgeText.Info}" Text="{Binding FreeSpaceText}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Caption}"
+                                   Text="{Binding WindowsOldStatusText}"
+                                   Margin="0,8,0,0" />
+                        <TextBlock Style="{StaticResource Text.Caption}"
+                                   Text="{Binding ElevationText}"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <Border Grid.Column="1"
+                            Style="{StaticResource Badge.Warning}"
+                            VerticalAlignment="Top">
+                        <TextBlock Style="{StaticResource BadgeText.Warning}" Text="Requiere confirmación" />
+                    </Border>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0"
+                            Visibility="{Binding HasProgress, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Style="{StaticResource Text.Caption}"
+                               Foreground="{StaticResource Brush.Accent}"
+                               Text="{Binding ProgressText}"
+                               VerticalAlignment="Center" />
+                    <Button Content="Cancelar espera"
+                            Command="{Binding CancelWaitCommand}"
+                            Visibility="{Binding IsWaiting, Converter={StaticResource BoolToVis}}"
+                            Margin="12,0,0,0"
+                            Padding="12,5" />
+                </StackPanel>
+
+                <ProgressBar IsIndeterminate="True"
+                             Margin="0,10,0,0"
+                             Visibility="{Binding HasProgress, Converter={StaticResource BoolToVis}}" />
+
+                <Border Background="{StaticResource Brush.DangerSoft}"
+                        BorderBrush="#66E5534B"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,9"
+                        Margin="0,12,0,0"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding ErrorText}"
+                               Foreground="{StaticResource Brush.Danger}"
+                               FontSize="12"
+                               TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- ========================== Riesgos ============================= -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Text.H2}" Text="Antes de continuar" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource Badge.Importante}" Margin="12,0,0,0">
+                        <TextBlock Style="{StaticResource BadgeText.Importante}" Text="Importante" />
+                    </Border>
+                </StackPanel>
+
+                <Border Background="{StaticResource Brush.WarningSoft}"
+                        BorderBrush="#66E3B341"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,12"
+                        Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Body}"
+                                   Foreground="{StaticResource Brush.Text}"
+                                   FontWeight="SemiBold"
+                                   Text="Windows.old elimina la opción de volver atrás" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0"
+                                   Text="Al vaciar Windows.old se pierde la copia de la instalación anterior de Windows: no podrás deshacer una actualización ni volver a la versión previa del sistema. La carpeta se conserva; solo se borra su contenido." />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{StaticResource Brush.WarningSoft}"
+                        BorderBrush="#66E3B341"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,12"
+                        Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Body}"
+                                   Foreground="{StaticResource Brush.Text}"
+                                   FontWeight="SemiBold"
+                                   Text="DISM tarda entre 10 y 30 minutos y no se puede cancelar" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0"
+                                   Text="dism /Online /Cleanup-Image /StartComponentCleanup limpia el almacén de componentes de Windows. Deja el equipo conectado a la corriente y no lo apagues durante el proceso; cerrar la ventana no lo detiene." />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
+                           Text="Estas dos operaciones son de riesgo Importante en el catálogo: irreversibles o eliminan una opción de recuperación. La simulación viene activada por defecto y no toca el disco." />
+            </StackPanel>
+        </Border>
+
+        <!-- ========================== Operaciones ======================== -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Operaciones profundas" />
+
+                <CheckBox Style="{StaticResource ToggleSwitch}"
+                          Content="Windows.old"
+                          IsChecked="{Binding IsWindowsOldSelected, Mode=TwoWay}"
+                          IsEnabled="{Binding CanSelectWindowsOld}"
+                          AutomationProperties.Name="Windows.old"
+                          Margin="0,18,0,0" />
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="48,4,0,0"
+                           Text="Borra el contenido de la instalación anterior de Windows. Si no existe en este equipo, el interruptor queda deshabilitado." />
+
+                <CheckBox Style="{StaticResource ToggleSwitch}"
+                          Content="Tomar propiedad de Windows.old (takeown + icacls)"
+                          IsChecked="{Binding IsTakeOwnershipSelected, Mode=TwoWay}"
+                          IsEnabled="{Binding CanSelectTakeOwnership}"
+                          AutomationProperties.Name="Tomar propiedad de Windows.old"
+                          Margin="48,12,0,0" />
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="96,4,0,0"
+                           Text="Solo se aplica a Windows.old. Concede permisos de administrador sobre la carpeta antes de borrarla; requiere Windows.old marcado." />
+
+                <Border Style="{StaticResource Divider}" />
+
+                <CheckBox Style="{StaticResource ToggleSwitch}"
+                          Content="Componentes de Windows (DISM)"
+                          IsChecked="{Binding IsDismSelected, Mode=TwoWay}"
+                          IsEnabled="{Binding CanSelectDism}"
+                          AutomationProperties.Name="Componentes de Windows (DISM)" />
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="48,4,0,0"
+                           Text="dism /Online /Cleanup-Image /StartComponentCleanup. Tarda 10-30 minutos, no se cancela y necesita elevación." />
+
+                <Border Style="{StaticResource Divider}" />
+
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Text="Los grupos de Trabajo nunca aparecen en esta página. El plan se valida con AllowProtected y solo puede incluir los Ids de catálogo windows_old y dism; ninguna ruta viaja en el plan." />
+            </StackPanel>
+        </Border>
+
+        <!-- ========================== Confirmación ======================== -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Modo y confirmación" />
+
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
+                        <CheckBox Style="{StaticResource ToggleSwitch}"
+                                  Content="Simulación"
+                                  IsChecked="{Binding IsDryRun, Mode=TwoWay}"
+                                  AutomationProperties.Name="Simulación" />
+                        <TextBlock Style="{StaticResource Text.Caption}"
+                                   Text="{Binding DryRunWarning}"
+                                   Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Bottom">
+                        <StackPanel Margin="0,0,0,10"
+                                    Visibility="{Binding IsConfirmationRequired, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource Text.Label}"
+                                       Text="PARA CONFIRMAR, ESCRIBE BORRAR" />
+                            <Grid Width="210" Margin="0,5,0,0">
+                                <TextBox Text="{Binding ConfirmationText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Confirmación BORRAR"
+                                         MaxLength="20" />
+                                <TextBlock Text="Escribe BORRAR"
+                                           Margin="10,0,0,0"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False"
+                                           Foreground="{StaticResource Brush.TextSecondary}"
+                                           Opacity="0.7">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsConfirmationEmpty}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
+
+                        <Button Content="{Binding RunButtonText}"
+                                Style="{StaticResource DeepRunButton}"
+                                Command="{Binding RunCommand}"
+                                IsEnabled="{Binding CanRun}"
+                                MinWidth="160"
+                                HorizontalAlignment="Right" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
+                           Text="En modo real la confirmación debe ser exactamente BORRAR (mayúsculas, sin espacios). La caja se vacía después de cada pasada y también si el UAC se cancela." />
+            </StackPanel>
+        </Border>
+
+        <!-- ========================== Resultado ========================== -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0"
+                Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Text.H2}" Text="Resultado" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource Badge.Accent}" Margin="12,0,0,0">
+                        <TextBlock Style="{StaticResource BadgeText.Accent}" Text="Última pasada" />
+                    </Border>
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Text.Body}"
+                           Text="{Binding ResultSummary}"
+                           Margin="0,8,0,0" />
+
+                <DataGrid ItemsSource="{Binding Results}"
+                          AutomationProperties.Name="Resultados de la limpieza profunda"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          CanUserSortColumns="False"
+                          RowHeight="32"
+                          MaxHeight="260"
+                          Margin="0,12,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Grupo" Binding="{Binding Group}" Width="*" />
+                        <DataGridTextColumn Header="Estado" Binding="{Binding Status}" Width="110" />
+                        <DataGridTextColumn Header="Liberado" Binding="{Binding Freed}" Width="100" />
+                        <DataGridTextColumn Header="Detalle" Binding="{Binding Detail}" Width="2*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>

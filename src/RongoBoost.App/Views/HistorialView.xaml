@@ -1,0 +1,103 @@
+<UserControl x:Class="RongoBoost.App.Views.HistorialView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="920" HorizontalAlignment="Stretch">
+
+        <TextBlock Style="{StaticResource Text.H1}" Text="{Binding Title}" />
+        <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Subtitle}" Margin="0,6,0,0" />
+
+        <!-- ===================== Archivo y actualización =================== -->
+        <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.H2}" Text="Historial local" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource Badge.Neutral}" Margin="12,0,0,0">
+                                <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding SummaryText}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Label}" Text="ARCHIVO" Margin="0,14,0,4" />
+                        <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding HistoryPath}" />
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Content="Actualizar"
+                            Command="{Binding RefreshCommand}"
+                            VerticalAlignment="Top"
+                            MinWidth="120" />
+                </Grid>
+
+                <Border Background="{StaticResource Brush.DangerSoft}"
+                        BorderBrush="#66E5534B"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,9"
+                        Margin="0,14,0,0"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding ErrorText}"
+                               Foreground="{StaticResource Brush.Danger}"
+                               FontSize="12"
+                               TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- ========================== Tabla ================================ -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Limpiezas registradas" />
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Margin="0,6,0,0"
+                           Text="De la pasada más reciente a la más antigua. Cada fila la escribe el flujo de limpieza, no esta página." />
+
+                <DataGrid ItemsSource="{Binding Rows}"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          CanUserSortColumns="False"
+                          RowHeight="34"
+                          MaxHeight="360"
+                          Margin="0,12,0,0"
+                          Visibility="{Binding HasRows, Converter={StaticResource BoolToVis}}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Fecha" Binding="{Binding DateText}" Width="170" />
+                        <DataGridTextColumn Header="Modo" Binding="{Binding ModeText}" Width="120" />
+                        <DataGridTextColumn Header="Antes (GB)" Binding="{Binding FreeBeforeText}" Width="110" />
+                        <DataGridTextColumn Header="Después (GB)" Binding="{Binding FreeAfterText}" Width="120" />
+                        <DataGridTextColumn Header="Liberado (GB)" Binding="{Binding FreedText}" Width="120" />
+                        <DataGridTextColumn Header="Grupos" Binding="{Binding Groups}" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Border Background="{StaticResource Brush.BackgroundAlt}"
+                        BorderBrush="{StaticResource Brush.Border}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16,14"
+                        Margin="0,12,0,0"
+                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Sin limpiezas registradas"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource Brush.Text}" />
+                        <TextBlock Style="{StaticResource Text.Caption}"
+                                   Margin="0,6,0,0"
+                                   Text="En cuanto ejecutes una simulación o una limpieza real, la pasada aparecerá aquí con el espacio libre antes y después." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,160 @@
+<UserControl x:Class="RongoBoost.App.Views.InicioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+
+        <TextBlock Style="{StaticResource Text.H1}" Text="{Binding Title}" />
+        <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Subtitle}" Margin="0,6,0,0" />
+
+        <!-- ======================= Estado del equipo ======================= -->
+        <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.H2}" Text="Estado del equipo" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource Badge.Accent}" Margin="12,0,0,0">
+                                <TextBlock Style="{StaticResource BadgeText.Accent}" Text="Datos en vivo" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Caption}"
+                                   Text="{Binding LastUpdatedText}"
+                                   Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Content="Actualizar"
+                                Command="{Binding RefreshCommand}"
+                                MinWidth="110" />
+                        <Button Content="Ir a Limpiar"
+                                Style="{StaticResource Button.Primary}"
+                                Command="{Binding GoToCleanCommand}"
+                                Margin="8,0,0,0"
+                                MinWidth="130" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Style="{StaticResource Divider}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="124" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Text.Label}"
+                               Text="EQUIPO" Margin="0,0,0,10" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Text.Body}"
+                               Text="{Binding DeviceNameText}" FontWeight="SemiBold"
+                               Foreground="{StaticResource Brush.Text}" Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Text.Label}"
+                               Text="TIPO" Margin="0,0,0,10" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Text.Body}"
+                               Text="{Binding DeviceTypeText}" Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource Text.Label}"
+                               Text="GPU" Margin="0,0,0,10" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Text.Body}"
+                               Text="{Binding GpuText}" Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource Text.Label}"
+                               Text="DISCO LIBRE" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Text.Body}"
+                               Text="{Binding FreeSpaceText}" />
+                </Grid>
+
+                <Border Background="{StaticResource Brush.DangerSoft}"
+                        BorderBrush="#66E5534B"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,9"
+                        Margin="0,14,0,0"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding ErrorText}"
+                               Foreground="{StaticResource Brush.Danger}"
+                               FontSize="12"
+                               TextWrapping="Wrap" />
+                </Border>
+
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Text="{Binding WorkSoftwareText}"
+                           Margin="0,14,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- ============================ Catálogo =========================== -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Catálogo de limpieza" />
+                <TextBlock Style="{StaticResource Text.Body}"
+                           Text="{Binding CatalogSummaryText}"
+                           Margin="0,8,0,0" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Border Style="{StaticResource Badge.Seguro}">
+                        <TextBlock Style="{StaticResource BadgeText.Seguro}" Text="{Binding SafeCountText}" />
+                    </Border>
+                    <Border Style="{StaticResource Badge.Medio}" Margin="8,0,0,0">
+                        <TextBlock Style="{StaticResource BadgeText.Medio}" Text="{Binding MediumCountText}" />
+                    </Border>
+                    <Border Style="{StaticResource Badge.Importante}" Margin="8,0,0,0">
+                        <TextBlock Style="{StaticResource BadgeText.Importante}" Text="{Binding ImportantCountText}" />
+                    </Border>
+                    <Border Style="{StaticResource Badge.Trabajo}" Margin="8,0,0,0">
+                        <TextBlock Style="{StaticResource BadgeText.Trabajo}" Text="{Binding WorkCountText}" />
+                    </Border>
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Margin="0,12,0,0"
+                           Text="El plan solo ejecuta los grupos Seguro y Medio. Los de Trabajo son datos tuyos y nunca se borran." />
+            </StackPanel>
+        </Border>
+
+        <!-- =========================== Privilegios ========================= -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Text.H2}" Text="Privilegios" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource PrivilegeBadge}" Margin="12,0,0,0">
+                        <TextBlock Style="{StaticResource PrivilegeText}" Text="{Binding PrivilegeText}" />
+                    </Border>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Text.Body}"
+                           Text="{Binding PrivilegeNotice}"
+                           Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- ========================= Protección ============================ -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Cómo se protege tu equipo" FontSize="16" />
+                <TextBlock Style="{StaticResource Text.Body}" Margin="0,10,0,0"
+                           Text="• La interfaz nunca se ejecuta como administrador (manifest asInvoker)." />
+                <TextBlock Style="{StaticResource Text.Body}" Margin="0,6,0,0"
+                           Text="• El plan solo contiene identificadores de grupo; las rutas las revalida Core." />
+                <TextBlock Style="{StaticResource Text.Body}" Margin="0,6,0,0"
+                           Text="• Un UAC por limpieza, con informe y registro local de lo ocurrido." />
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>

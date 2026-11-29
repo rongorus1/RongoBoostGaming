@@ -1,0 +1,1 @@
+Rongo Gaming Boost · v1.0.0 en preparación · © 2026 Rongorus · Distribuido bajo [licencia MIT](https://github.com/rongorus1/RongoBoostGaming/blob/main/LICENSE) · Esta documentación se ofrece «tal cual», sin garantías.

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>RongoBoost.App</RootNamespace>
+    <AssemblyName>RongoBoost.App</AssemblyName>
+    <ApplicationIcon>..\..\assets\rongo.ico</ApplicationIcon>
+    <!-- Arranque sin privilegios + DPI PerMonitorV2. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RongoBoost.Core\RongoBoost.Core.csproj" />
+  </ItemGroup>
+
+</Project>

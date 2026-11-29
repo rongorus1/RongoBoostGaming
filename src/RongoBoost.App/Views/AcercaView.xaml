@@ -1,0 +1,65 @@
+<UserControl x:Class="RongoBoost.App.Views.AcercaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+
+        <TextBlock Style="{StaticResource Text.H1}" Text="{Binding Title}" />
+        <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Subtitle}" Margin="0,6,0,0" />
+
+        <Border Style="{StaticResource Card}" Margin="0,22,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Description}" />
+                <Border Style="{StaticResource Divider}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Text.Label}" Text="VERSIÓN" Margin="0,0,0,8" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding VersionText}" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Text.Label}" Text="GRUPOS EN EL CATÁLOGO" Margin="0,0,0,8" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CatalogGroupCount}" Margin="0,0,0,8" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource Text.Label}" Text="PLATAFORMA" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="WPF · .NET 8 · x64" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Modo elevado" FontSize="16" />
+                <TextBlock Style="{StaticResource Text.Body}" Margin="0,10,0,0"
+                           Text="La interfaz arranca sin privilegios. Para limpiar, el propio ejecutable se lanza con UAC y aplica un plan ya validado:" />
+                <Border Style="{StaticResource Badge.Neutral}" Margin="0,12,0,0" HorizontalAlignment="Stretch">
+                    <TextBlock Style="{StaticResource Text.Mono}"
+                               Text="--execute-plan &quot;&lt;plan&gt;&quot; --result &quot;&lt;informe&gt;&quot; [--deep-dism] [--takeown]" />
+                </Border>
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0"
+                           Text="Códigos de salida: 0 correcto, 2 plan inválido, 3 error inesperado. El informe es JSON y solo existe si el código es 0." />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Datos locales" FontSize="16" />
+                <TextBlock Style="{StaticResource Text.Label}" Text="HISTORIAL" Margin="0,12,0,4" />
+                <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding HistoryPath}" />
+                <TextBlock Style="{StaticResource Text.Label}" Text="REGISTROS" Margin="0,12,0,4" />
+                <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding LogDirectory}" />
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
+                           Text="Sin red, sin telemetría y sin dependencias externas. Todo lo que se guarda queda en este equipo." />
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>
