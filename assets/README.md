@@ -8,21 +8,37 @@ Icono de la aplicación. Se usa en dos sitios:
   (icono del ejecutable y de la ventana).
 - Como referencia visual para la documentación.
 
-Propiedades:
-
 | Campo | Valor |
 | --- | --- |
-| Formato | ICO (contenedor de mapas de bits de Windows) |
-| Tamaño | 32 165 bytes |
-| Origen | `RongoGamingBoost\Codigo fuente\rongo.ico` (copia idéntica) |
+| Formato | ICO con 7 entradas PNG (16, 24, 32, 48, 64, 128, 256 px) |
+| Tamaño | 32 127 bytes |
+| Alfa | Sí, esquinas transparentes reales |
+| Origen | `branding/logo.svg` (marca A), rasterizado con WPF |
+
+Se regenera desde el vector, no se edita a mano. El comando y los criterios de
+verificación están en [branding/BRAND.md](branding/BRAND.md).
+
+## `branding/`
+
+Identidad de la marca. Resumen:
+
+| Archivo | Función |
+| --- | --- |
+| `logo.svg` | Marca de producción: monograma R en curvas sobre baldosa verde‑cian |
+| `concept-a-r-tile.svg` | Concepto A aprobado, con la R como texto editable |
+| `concept-b-r-chevrons.svg` · `concept-c-r-gauge.svg` | Alternativas descartadas para el icono |
+| `wordmark.svg` · `lockup.svg` | Logotipo y lockup horizontal |
+| `BRAND.md` | Manual: paleta, construcción, tamaños mínimos, espacio de respeto, usos prohibidos |
+| `PROMPT-nano-banana.md` | Prompt de respaldo si se quiere explorar otra dirección |
+| `contact-sheet.png` · `legibility-test.png` · `icon-sizes.png` | Evidencia visual (propuestas, 16–48 px, 7 tamaños del icono) |
 
 ## Reglas
 
-- No se modifica el archivo en su sitio: si hace falta una versión nueva, se
-  añade con otro nombre y se actualiza `ApplicationIcon` en el `.csproj`.
-- Se versiona como binario (`*.ico binary` en `.gitattributes`).
-- Para que Windows lo muestre nítido conviene que el ICO incluya varios
-  tamaños (16, 24, 32, 48, 64, 128, 256 px). El archivo actual no se ha
-  modificado en esta entrega.
+- La fuente de verdad es `branding/logo.svg`. `rongo.ico` es una exportación:
+  si cambia el logo, se regenera el ICO completo.
+- Se versionan como binarios (`*.ico binary`, `*.png binary` en `.gitattributes`).
 - Cualquier recurso nuevo (imágenes, fuentes) debe estar libre de derechos o
   ser propiedad del proyecto, y anotarse aquí.
+- Los SVG de logotipo y lockup usan Segoe UI como `<text>`; para publicarlos
+  fuera de Windows hay que convertirlos a curvas. La marca de la aplicación ya
+  está en curvas.

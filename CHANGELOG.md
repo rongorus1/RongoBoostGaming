@@ -24,9 +24,15 @@ y el proyecto se adhiere a
   contribución, seguridad y guía de publicación.
 - Capturas `inicio.png`, `limpiar.png`, `avanzado.png`, `historial.png` y
   `acerca.png` en `docs/assets/screenshots/`.
+- Identidad de marca en `assets/branding/`: tres propuestas de monograma, un
+  logotipo, un lockup, la hoja de contactos, la prueba de legibilidad a 16–48 px,
+  el manual `BRAND.md` y un prompt de respaldo para nano banana.
 
 ### Changed
 
+- **Icono de la aplicación.** `assets/rongo.ico` pasa a la marca A (`R` en
+  curvas sobre baldosa verde‑cian) con siete tamaños de 16 a 256 px y alfa real,
+  en lugar del icono heredado. README y `assets/README.md` documentan la marca.
 - **Licencia MIT.** `LICENSE` pasa del texto propietario al texto estándar MIT
   (`Copyright (c) 2026 Rongorus`). README, CONTRIBUTING, SECURITY, PRIVACY y la
   wiki se actualizan para reflejarlo.

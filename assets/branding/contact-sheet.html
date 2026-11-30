@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Rongo Gaming Boost — conceptos de logo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0B1220; color:#E6EDF7;
+         font-family:"Segoe UI", Arial, sans-serif; }
+  .wrap { padding:40px 48px 32px; }
+  h1 { font-size:32px; font-weight:800; margin:0 0 6px; letter-spacing:-0.4px; }
+  .sub { color:#9FB0C7; font-size:14px; margin-bottom:22px; }
+  h2 { font-size:13px; font-weight:700; letter-spacing:2px; color:#9FB0C7;
+       text-transform:uppercase; margin:26px 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .card { background:#0F1B2D; border:1px solid #24344F; border-radius:16px;
+          padding:16px 16px 14px; display:flex; flex-direction:column; align-items:center; }
+  .card img { width:200px; height:200px; display:block; }
+  .name { margin-top:10px; font-weight:700; font-size:15px; }
+  .desc { color:#9FB0C7; font-size:11.5px; text-align:center; margin-top:3px; line-height:1.35; }
+  .wide { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .wide .card { height:300px; justify-content:flex-start; }
+  .wide .card img { width:auto; max-width:100%; height:190px; margin-top:12px; object-fit:contain; }
+  .test { display:grid; grid-template-columns:448px 1fr; gap:14px; align-items:stretch; }
+  .test .card { align-items:flex-start; }
+  .test img { width:424px; height:320px; image-rendering:pixelated; }
+  .test .txt { color:#9FB0C7; font-size:12.5px; line-height:1.5; padding:6px 10px; }
+  .test .txt b { color:#E6EDF7; }
+  .palette { display:flex; gap:8px; margin-top:10px; }
+  .sw { flex:1; border-radius:9px; padding:9px 11px; font-size:10.5px; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Rongo Gaming Boost — conceptos de logo</h1>
+  <div class="sub">Identidad construida sobre la paleta real de la app · #0B1220 · #16233A · #38E07B · #35C2D6 · #E6EDF7</div>
+
+  <div class="grid">
+    <div class="card">
+      <img src="concept-a-r-tile.svg" alt="Concepto A: R sobre baldosa verde-cian">
+      <div class="name">A · R Tile</div>
+      <div class="desc">Monograma sobre verde‑cian. Legible a 16 px. Hereda la marca actual de la app.</div>
+    </div>
+    <div class="card">
+      <img src="concept-b-r-chevrons.svg" alt="Concepto B: R con chevrones">
+      <div class="name">B · R Boost</div>
+      <div class="desc">R blanca + chevrones de avance. Velocidad sin ruido visual.</div>
+    </div>
+    <div class="card">
+      <img src="concept-c-r-gauge.svg" alt="Concepto C: R dentro de un indicador">
+      <div class="name">C · R Gauge</div>
+      <div class="desc">Anillo de rendimiento con R. Tono técnico, más cercano a “optimización”.</div>
+    </div>
+  </div>
+
+  <h2>Logotipo y lockup</h2>
+  <div class="wide">
+    <div class="card">
+      <img src="wordmark.svg" alt="Concepto D: logotipo RONGO Gaming Boost">
+      <div class="name">D · Logotipo</div>
+      <div class="desc">RONGO en mayúsculas con barra de acento; GAMING BOOST en verde.</div>
+    </div>
+    <div class="card">
+      <img src="lockup.svg" alt="Concepto E: marca y logotipo juntos">
+      <div class="name">E · Lockup</div>
+      <div class="desc">Marca + logotipo para cabecera, README y web.</div>
+    </div>
+  </div>
+
+  <h2>Prueba de legibilidad</h2>
+  <div class="test">
+    <div class="card" style="padding:12px">
+      <img src="legibility-test.png" alt="A, B y C reducidos a 16, 24, 32 y 48 px y ampliados">
+    </div>
+    <div class="card" style="justify-content:center">
+      <div class="txt">
+        Cada fila es un concepto; cada columna, el tamaño real de icono (<b>16 · 24 · 32 · 48 px</b>)
+        ampliado con vecino más cercano.<br><br>
+        <b>A</b> conserva la R limpia desde 16 px.<br>
+        <b>B</b> pierde los chevrones a 16 px; funciona desde 24 px.<br>
+        <b>C</b> rompe el anillo a 16 px; funciona desde 32 px.<br><br>
+        El icono de la aplicación se usa a 16 px en la barra de tareas: por eso A es la marca primaria.
+      </div>
+    </div>
+  </div>
+
+  <div class="palette">
+    <div class="sw" style="background:#0B1220;color:#E6EDF7">#0B1220 fondo</div>
+    <div class="sw" style="background:#16233A;color:#E6EDF7">#16233A superficie</div>
+    <div class="sw" style="background:#38E07B;color:#06121F">#38E07B acento</div>
+    <div class="sw" style="background:#35C2D6;color:#06121F">#35C2D6 cian</div>
+    <div class="sw" style="background:#E6EDF7;color:#0B1220">#E6EDF7 texto</div>
+  </div>
+</div>
+</body>
+</html>

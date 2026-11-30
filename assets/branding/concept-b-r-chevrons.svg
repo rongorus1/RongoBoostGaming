@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Rongo Gaming Boost - marca R con chevrones">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16233A"/>
+      <stop offset="1" stop-color="#0B1220"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38E07B"/>
+      <stop offset="1" stop-color="#2FCB6E"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="976" height="976" rx="232" fill="url(#bg)"/>
+  <rect x="26" y="26" width="972" height="972" rx="230" fill="none" stroke="#24344F" stroke-width="4"/>
+  <text x="392" y="690" text-anchor="middle"
+        font-family="Segoe UI, Arial Black, Arial, sans-serif" font-weight="900"
+        font-size="560" letter-spacing="-18" fill="#E6EDF7">R</text>
+  <g fill="none" stroke="url(#accent)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M646 372 L748 500 L646 628" stroke-width="54"/>
+    <path d="M788 372 L890 500 L788 628" stroke-width="54" opacity=".45"/>
+  </g>
+</svg>

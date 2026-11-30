@@ -35,6 +35,7 @@ explícitas.
 - [Modelo de seguridad](#modelo-de-seguridad)
 - [Privacidad](#privacidad)
 - [Hoja de ruta](#hoja-de-ruta)
+- [Marca](#marca)
 - [Documentación y wiki](#documentación-y-wiki)
 - [Contribuir](#contribuir)
 - [Soporte](#soporte)
@@ -194,7 +195,8 @@ RongoBoostApp/
 │  ├─ ISSUE_TEMPLATE/{bug_report.md,feature_request.md}
 │  └─ PULL_REQUEST_TEMPLATE.md
 ├─ assets/
-│  ├─ rongo.ico                 # icono de la aplicación
+│  ├─ rongo.ico                 # icono de la aplicación (7 tamaños, alfa)
+│  ├─ branding/                 # logo, logotipo, lockup y manual de marca
 │  └─ README.md
 ├─ docs/
 │  ├─ ARCHITECTURE.md · SAFETY.md · TESTING.md · ROADMAP.md
@@ -288,6 +290,29 @@ los archivos. Detalle en [PRIVACY.md](PRIVACY.md).
 | **2.0** | Accesibilidad, localización, instalador, firma y pulido. | Planificado |
 
 Nada de lo planificado está implementado. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Marca
+
+<p align="center">
+  <img src="assets/branding/lockup.png" alt="Rongo Gaming Boost: monograma R sobre baldosa verde y cian, con el nombre" width="420">
+</p>
+
+La identidad se construye con la paleta de la propia aplicación, no con una
+paleta paralela: fondo `#0B1220`, superficie `#16233A`, verde `#38E07B`, cian
+`#35C2D6` y texto `#E6EDF7`. El contraste mínimo de la marca es 10.88:1
+(`#06121F` sobre `#38E07B`).
+
+El icono de la aplicación es el monograma **A · R Tile**: una R en tinta
+`#06121F` centrada sobre una baldosa con degradado verde‑cian. Es la única de
+las propuestas que sigue siendo legible a 16 px, que es el tamaño al que
+Windows dibuja el icono en la barra de tareas. `assets/rongo.ico` incluye los
+siete tamaños (16–256 px) con transparencia real.
+
+- Marca de producción: [assets/branding/logo.svg](assets/branding/logo.svg)
+  (R convertida a curvas, sin dependencia de fuente).
+- Logotipo y lockup: `wordmark.svg` y `lockup.svg`.
+- Manual completo —construcción, tamaños mínimos medidos, espacio de respeto y
+  usos prohibidos— en [assets/branding/BRAND.md](assets/branding/BRAND.md).
 
 ## Documentación y wiki
 
