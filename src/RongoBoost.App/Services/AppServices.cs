@@ -1,5 +1,8 @@
+using System.Net.Http;
 using RongoBoost.Core.Catalog;
 using RongoBoost.Core.Services;
+using RongoBoost.Core.Settings;
+using RongoBoost.Core.Updates;
 
 namespace RongoBoost.App.Services;
 
@@ -27,7 +30,9 @@ public sealed class AppServices
         IEnvironmentProbe? environmentProbe = null,
         ElevationLauncher? launcher = null,
         Func<bool>? isElevated = null,
-        WorkSoftwareDetector? softwareDetector = null)
+        WorkSoftwareDetector? softwareDetector = null,
+        ISettingsStore? settings = null,
+        UpdateChecker? updateChecker = null)
     {
         Catalog = catalog ?? CleaningCatalog.Default;
         EnvironmentProbe = environmentProbe ?? new EnvironmentProbe();
@@ -40,6 +45,8 @@ public sealed class AppServices
         Launcher = launcher ?? new ElevationLauncher();
         ElevatedCheck = isElevated ?? AdminCheck.IsElevated;
         SoftwareDetector = softwareDetector ?? new WorkSoftwareDetector();
+        Settings = settings ?? new SettingsStore();
+        UpdateChecker = updateChecker ?? CreateUpdateChecker();
     }
 
     /// <summary>Catálogo de grupos de limpieza del producto.</summary>
@@ -69,6 +76,35 @@ public sealed class AppServices
     /// <summary>Consulta de privilegios inyectable; por defecto, <see cref="AdminCheck"/>.</summary>
     public Func<bool> ElevatedCheck { get; }
 
+    /// <summary>
+    /// Ajustes persistidos del usuario (<c>%LOCALAPPDATA%\RongoBoostApp\settings.json</c>).
+    /// Se comparte entre el shell y Acerca de: ambos guardan cambios sobre una
+    /// lectura fresca, así que el último valor escrito es el que queda.
+    /// </summary>
+    public ISettingsStore Settings { get; }
+
+    /// <summary>
+    /// Comprobador de actualizaciones ya ligado a la versión del producto. Se
+    /// inyecta para que una prueba pueda sustituirlo por un feed falso.
+    /// </summary>
+    public UpdateChecker UpdateChecker { get; }
+
     /// <summary>True si el proceso actual está elevado.</summary>
     public bool IsElevated => ElevatedCheck();
+
+    // Un solo HttpClient para toda la sesión: la comprobación de versiones es
+    // la única salida de red y reutilizar el cliente evita abrir sockets nuevos
+    // en cada consulta. No se libera: vive lo que vive el proceso.
+    private static HttpClient CreateRequests() => new()
+    {
+        Timeout = GitHubReleaseFeed.DefaultTimeout,
+    };
+
+    private static UpdateChecker CreateUpdateChecker()
+    {
+        var current = typeof(AppServices).Assembly.GetName().Version ?? new Version(1, 0, 0);
+        return new UpdateChecker(new GitHubReleaseFeed(SharedRequests), current);
+    }
+
+    private static readonly HttpClient SharedRequests = CreateRequests();
 }

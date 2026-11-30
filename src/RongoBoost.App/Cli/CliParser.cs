@@ -1,4 +1,5 @@
 using RongoBoost.Core.Health;
+using RongoBoost.Core.Settings;
 
 namespace RongoBoost.App.Cli;
 
@@ -10,9 +11,11 @@ namespace RongoBoost.App.Cli;
 /// <c>RongoBoost.Core.Services.ElevationLauncher</c>. No se admiten rutas
 /// sueltas: el plan (y solo el plan) decide qué se toca.
 ///
-/// Tambien se admite el modo salud, que delega en
-/// <see cref="HealthCliParser"/>:
-/// <code>RongoBoost.App.exe --health &lt;id&gt; --result &lt;ruta&gt; [--log &lt;ruta&gt;]</code>
+/// Tambien se admiten dos modos que no tocan nada del equipo:
+/// - Salud, que delega en <see cref="HealthCliParser"/>:
+///   <code>RongoBoost.App.exe --health &lt;id&gt; --result &lt;ruta&gt; [--log &lt;ruta&gt;]</code>
+/// - Comprobacion de version, que delega en <see cref="UpdateCheckCli"/>:
+///   <code>RongoBoost.App.exe --check-updates</code>
 /// </summary>
 public sealed record CliOptions
 {
@@ -47,7 +50,8 @@ public sealed record CliParseResult(
     CliParseStatus Status,
     CliOptions? Options = null,
     string? Error = null,
-    HealthCliRequest? Health = null)
+    HealthCliRequest? Health = null,
+    bool CheckUpdates = false)
 {
     /// <summary>No se pidió ejecución: toca mostrar la interfaz.</summary>
     public static CliParseResult NoRequest() => new(CliParseStatus.None);
@@ -58,6 +62,13 @@ public sealed record CliParseResult(
     /// <summary>Petición de salud válida, ya resuelta contra el catálogo.</summary>
     public static CliParseResult ValidHealth(HealthCliRequest request) =>
         new(CliParseStatus.Valid, Health: request);
+
+    /// <summary>
+    /// Petición válida de comprobación de versión. No lleva opciones ni rutas:
+    /// el contrato completo vive en <see cref="UpdateCheckCli"/>.
+    /// </summary>
+    public static CliParseResult ValidCheckUpdates() =>
+        new(CliParseStatus.Valid, CheckUpdates: true);
 
     /// <summary>Petición mal formada; el mensaje explica qué falta o sobra.</summary>
     public static CliParseResult Invalid(string error) => new(CliParseStatus.Invalid, Error: error);
@@ -94,6 +105,18 @@ public static class CliParser
         if (args.Count == 0)
         {
             return CliParseResult.NoRequest();
+        }
+
+        // La comprobacion de version va primero y es exclusiva: cualquier otro
+        // argumento la vuelve ambigua y se rechaza entera (exit 2), sin ejecutar
+        // ni comprobar nada. En particular no puede combinarse con un plan ni
+        // con --health.
+        if (args.Contains(UpdateCheckCli.Argument, StringComparer.Ordinal))
+        {
+            return UpdateCheckCli.IsRequest(args)
+                ? CliParseResult.ValidCheckUpdates()
+                : CliParseResult.Invalid(
+                    $"{UpdateCheckCli.Argument} no se combina con otros argumentos.");
         }
 
         // El modo salud tiene su propio contrato y su propia lista blanca. Se

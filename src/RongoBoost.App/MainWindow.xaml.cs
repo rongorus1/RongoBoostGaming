@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         PreviewKeyDown += OnPreviewKeyDown;
+        Loaded += OnLoaded;
     }
 
     /// <summary>
@@ -29,6 +30,30 @@ public partial class MainWindow : Window
     {
         base.OnSourceInitialized(e);
         TryEnableDarkTitleBar();
+    }
+
+    /// <summary>
+    /// Lanza la comprobación de versión una sola vez, ya con la ventana
+    /// pintada: la ventana es usable antes de que la red conteste. El
+    /// <c>async void</c> es deliberado (evento de WPF) y queda encerrado en un
+    /// try/catch para que ningún fallo llegue al despachador y cierre la app.
+    /// </summary>
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        Loaded -= OnLoaded;
+
+        try
+        {
+            if (DataContext is MainViewModel viewModel)
+            {
+                await viewModel.CheckForUpdatesOnStartupAsync();
+            }
+        }
+        catch (Exception)
+        {
+            // Frontera de la interfaz: la comprobación es opcional y nunca debe
+            // tumbar la ventana. El ViewModel ya silencia sus propios fallos.
+        }
     }
 
     private void TryEnableDarkTitleBar()

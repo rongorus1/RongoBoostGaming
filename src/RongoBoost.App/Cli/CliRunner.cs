@@ -1,7 +1,10 @@
 using System.IO;
+using System.Net.Http;
 using RongoBoost.App.Services;
 using RongoBoost.Core.Models;
 using RongoBoost.Core.Services;
+using RongoBoost.Core.Settings;
+using RongoBoost.Core.Updates;
 
 namespace RongoBoost.App.Cli;
 
@@ -18,6 +21,11 @@ namespace RongoBoost.App.Cli;
 /// - 4 si el comando necesita administrador y el proceso no está elevado;
 /// - 124 si se agotó el tiempo;
 /// - 2 y 3 como arriba.
+///
+/// Modo comprobación (<c>--check-updates</c>): delega en
+/// <see cref="UpdateCheckCli"/>, que deja una línea y fija el código
+/// (0 al día o sin releases, 5 versión nueva, 3 error). No abre ventana ni
+/// escribe archivos.
 ///
 /// El historial no se escribe aquí: el ejecutor no puede medir el espacio
 /// libre de después mientras corre, y la app sin privilegios sí puede hacerlo
@@ -36,6 +44,12 @@ public static class CliRunner
     /// <summary>Fallo inesperado durante la ejecución.</summary>
     public const int Failure = 3;
 
+    // Un solo HttpClient para todo el proceso, como en la interfaz: este modo
+    // hace una petición y termina. El User-Agent del producto se fija aquí y
+    // GitHubReleaseFeed lo repite en cada petición; no se envía token alguno
+    // (el endpoint público de releases no lo necesita).
+    private static readonly HttpClient SharedHttp = CreateHttpClient();
+
     /// <summary>
     /// Ejecuta la petición ya interpretada. Devuelve el código de salida del
     /// proceso; nunca lanza.
@@ -43,6 +57,11 @@ public static class CliRunner
     public static int Run(CliParseResult request)
     {
         ArgumentNullException.ThrowIfNull(request);
+
+        if (request.Status == CliParseStatus.Valid && request.CheckUpdates)
+        {
+            return RunUpdateCheck();
+        }
 
         if (request.Status == CliParseStatus.Valid && request.Health is not null)
         {
@@ -60,6 +79,48 @@ public static class CliRunner
         }
 
         return Run(request.Options);
+    }
+
+    private static int RunUpdateCheck()
+    {
+        try
+        {
+            var feed = new GitHubReleaseFeed(SharedHttp, UpdateCheckCli.DefaultTimeout);
+            var checker = new UpdateChecker(feed, CurrentVersion);
+
+            // UpdateCheckCli escribe la línea y traduce el resultado a código de
+            // salida (0/5/3). Nunca propaga: un fallo acaba en 3 con su motivo.
+            return UpdateCheckCli.Run(checker, Console.Out);
+        }
+        catch (Exception)
+        {
+            // Construir el cliente o el comprobador no debería fallar; si pasa,
+            // el modo sigue prometiendo un código en vez de una excepción.
+            try
+            {
+                Console.Out.WriteLine(
+                    "error: no se pudo comprobar la actualización. Fallo interno.");
+            }
+            catch (Exception)
+            {
+                // Sin consola utilizable no hay nada más que hacer.
+            }
+
+            return UpdateCheckCli.ErrorExitCode;
+        }
+    }
+
+    private static Version CurrentVersion =>
+        typeof(CliRunner).Assembly.GetName().Version ?? new Version(1, 0, 0);
+
+    private static HttpClient CreateHttpClient()
+    {
+        var client = new HttpClient
+        {
+            Timeout = GitHubReleaseFeed.DefaultTimeout,
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(GitHubReleaseFeed.UserAgent);
+        return client;
     }
 
     private static int Run(CliOptions options)

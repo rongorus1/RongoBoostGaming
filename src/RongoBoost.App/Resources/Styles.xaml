@@ -811,5 +811,44 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- ======================= Banner de versión nueva =================== -->
+
+    <!--
+        Aviso del shell: superficie del tema con borde de acento de 1 px para
+        que destaque sin gritar. Se coloca encima de la cabecera y solo existe
+        cuando hay una versión publicada que el usuario no omitió.
+    -->
+    <Style x:Key="UpdateBanner" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!-- Acción primaria del banner: mismo verde del tema que Button.Primary. -->
+    <Style x:Key="Button.Banner" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Primary}">
+        <Setter Property="Padding" Value="14,7" />
+    </Style>
+
+    <!--
+        Acciones secundarias del banner: solo texto, sin relleno ni borde, con
+        un hover sutil sobre la superficie. Siguen siendo botones reales para
+        conservar foco de teclado y tamaño de pulsación.
+    -->
+    <Style x:Key="Button.BannerSubtle" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Padding" Value="12,7" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Brush.SurfaceHover}" />
+                <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
 
 </ResourceDictionary>

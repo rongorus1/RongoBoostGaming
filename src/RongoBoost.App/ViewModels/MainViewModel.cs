@@ -1,21 +1,48 @@
+using System.Diagnostics;
+using System.Globalization;
 using RongoBoost.App.Mvvm;
 using RongoBoost.App.Services;
+using RongoBoost.Core.Settings;
+using RongoBoost.Core.Updates;
 
 namespace RongoBoost.App.ViewModels;
 
 /// <summary>
 /// ViewModel del shell: mantiene la navegación lateral, la página visible, el
-/// estado de privilegios de la cabecera y el refresco de la página actual (F5).
+/// estado de privilegios de la cabecera, el refresco de la página actual (F5) y
+/// el aviso de versión nueva.
 ///
 /// No decide limpiezas: solo compone páginas. La elevación y el plan viven en
-/// las páginas y en Core.
+/// las páginas y en Core. La comprobación de versión es opcional, asíncrona y
+/// nunca bloquea el arranque: si falla, el banner simplemente no aparece.
 /// </summary>
 public sealed class MainViewModel : ObservableObject
 {
+    /// <summary>
+    /// Tiempo máximo de la comprobación al arrancar. Es menor que el del modo
+    /// sin ventana (10 s) porque aquí alguien está esperando a usar la app: a
+    /// los 6 s el aviso se descarta en silencio.
+    /// </summary>
+    private static readonly TimeSpan UpdateCheckTimeout = TimeSpan.FromSeconds(6);
+
+    /// <summary>Longitud máxima de las notas de la release en el banner.</summary>
+    private const int UpdateDetailMaxLength = 140;
+
+    /// <summary>Cultura de las fechas del banner ("29 de noviembre de 2026").</summary>
+    private static readonly CultureInfo SpanishCulture = CultureInfo.GetCultureInfo("es-ES");
+
     private readonly AppServices _services;
     private NavigationItem? _selectedNavigationItem;
     private object? _currentViewModel;
     private bool _isElevated;
+    private bool _isUpdateBannerVisible;
+    private string _updateBannerTitle = string.Empty;
+    private string _updateBannerDetail = string.Empty;
+    private string _updateBannerUrl = string.Empty;
+
+    // Última comprobación que produjo banner. "Ahora no" necesita la versión
+    // exacta para guardarla como omitida sin volver a consultar la red.
+    private UpdateCheckResult? _pendingUpdate;
 
     /// <summary>
     /// Crea el shell con los servicios de la app. Los privilegios se consultan
@@ -42,6 +69,11 @@ public sealed class MainViewModel : ObservableObject
         };
 
         RefreshPageCommand = new AsyncRelayCommand(RefreshCurrentPageAsync);
+        OpenReleaseCommand = new RelayCommand(
+            OpenRelease,
+            () => !string.IsNullOrWhiteSpace(UpdateBannerUrl));
+        SkipUpdateCommand = new RelayCommand(SkipUpdate);
+        DisableUpdateChecksCommand = new RelayCommand(DisableUpdateChecks);
         SelectedNavigationItem = NavigationItems[0];
     }
 
@@ -114,6 +146,55 @@ public sealed class MainViewModel : ObservableObject
     public AsyncRelayCommand RefreshPageCommand { get; }
 
     /// <summary>
+    /// True solo cuando hay una versión nueva publicada que el usuario no
+    /// omitió y no desactivó. El banner del shell se ata a esta propiedad.
+    /// </summary>
+    public bool IsUpdateBannerVisible
+    {
+        get => _isUpdateBannerVisible;
+        private set => SetProperty(ref _isUpdateBannerVisible, value);
+    }
+
+    /// <summary>Título del banner: "Hay una versión nueva: vX.Y.Z".</summary>
+    public string UpdateBannerTitle
+    {
+        get => _updateBannerTitle;
+        private set => SetProperty(ref _updateBannerTitle, value);
+    }
+
+    /// <summary>
+    /// Texto secundario del banner: la fecha de publicación si la release la
+    /// trae, o sus notas recortadas a <see cref="UpdateDetailMaxLength"/>.
+    /// </summary>
+    public string UpdateBannerDetail
+    {
+        get => _updateBannerDetail;
+        private set => SetProperty(ref _updateBannerDetail, value);
+    }
+
+    /// <summary>Enlace a la página de la release; vacío si no se conoce.</summary>
+    public string UpdateBannerUrl
+    {
+        get => _updateBannerUrl;
+        private set
+        {
+            if (SetProperty(ref _updateBannerUrl, value))
+            {
+                RelayCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    /// <summary>"Ver novedades": abre la release en el navegador del sistema.</summary>
+    public RelayCommand OpenReleaseCommand { get; }
+
+    /// <summary>"Ahora no": guarda la versión omitida y oculta el banner.</summary>
+    public RelayCommand SkipUpdateCommand { get; }
+
+    /// <summary>"Desactivar": deja de comprobar versiones al arrancar.</summary>
+    public RelayCommand DisableUpdateChecksCommand { get; }
+
+    /// <summary>
     /// Refresca los privilegios y delega en la página actual. Si la página está
     /// ocupada con una operación larga, no se interrumpe.
     /// </summary>
@@ -132,6 +213,47 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Comprobación de versión del arranque. No lanza nunca: si el usuario la
+    /// desactivó no hace nada, y si la red, el formato o el tiempo agotado
+    /// fallan, el resultado se descarta sin diálogo ni mensaje visible.
+    ///
+    /// El banner solo se muestra cuando <see cref="UpdateStartupPolicy"/> lo
+    /// autoriza (versión nueva conocida y no omitida). Todo el trabajo de red
+    /// queda acotado por un <see cref="CancellationTokenSource"/> de 6 s y el
+    /// hilo de interfaz no se bloquea en ningún momento.
+    /// </summary>
+    public async Task CheckForUpdatesOnStartupAsync()
+    {
+        try
+        {
+            var settings = _services.Settings.Load();
+            if (!UpdateStartupPolicy.ShouldCheck(settings))
+            {
+                return;
+            }
+
+            using var cancellation = new CancellationTokenSource(UpdateCheckTimeout);
+            var result = await _services.UpdateChecker.CheckAsync(cancellation.Token);
+
+            if (!UpdateStartupPolicy.ShouldShowBanner(result, settings))
+            {
+                return;
+            }
+
+            _pendingUpdate = result;
+            UpdateBannerTitle = UpdateStartupPolicy.BannerText(result);
+            UpdateBannerDetail = BuildBannerDetail(result.Release);
+            UpdateBannerUrl = result.Release?.ReleaseUrl ?? string.Empty;
+            IsUpdateBannerVisible = true;
+        }
+        catch (Exception)
+        {
+            // Frontera de la interfaz: la comprobación de versión es opcional.
+            // Un fallo aquí no debe afectar al arranque ni mostrar nada.
+        }
+    }
+
     private void NavigateTo(string title)
     {
         var target = NavigationItems.FirstOrDefault(
@@ -146,6 +268,102 @@ public sealed class MainViewModel : ObservableObject
     private void RefreshPrivileges()
     {
         IsElevated = _services.IsElevated;
+    }
+
+    private void OpenRelease()
+    {
+        var url = UpdateBannerUrl;
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return;
+        }
+
+        try
+        {
+            _ = Process.Start(new ProcessStartInfo
+            {
+                FileName = url,
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception)
+        {
+            // Sin navegador asociado o sin permiso para lanzar el shell: el
+            // enlace es una comodidad, no un requisito del aviso.
+        }
+    }
+
+    private void SkipUpdate()
+    {
+        var result = _pendingUpdate;
+        HideUpdateBanner();
+
+        if (result is null)
+        {
+            return;
+        }
+
+        TrySave(settings => UpdateStartupPolicy.SkipVersion(settings, result));
+    }
+
+    private void DisableUpdateChecks()
+    {
+        HideUpdateBanner();
+        TrySave(UpdateStartupPolicy.DisableChecks);
+    }
+
+    // Guarda sobre una lectura fresca para no pisar cambios hechos en "Acerca
+    // de" u otra ventana. Un fallo de disco no debe romper la interfaz.
+    private void TrySave(Func<AppSettings, AppSettings> change)
+    {
+        try
+        {
+            var current = _services.Settings.Load();
+            _services.Settings.Save(change(current));
+        }
+        catch (Exception)
+        {
+            // Mejor esfuerzo: el aviso ya se ocultó para esta sesión.
+        }
+    }
+
+    private void HideUpdateBanner()
+    {
+        _pendingUpdate = null;
+        IsUpdateBannerVisible = false;
+    }
+
+    private static string BuildBannerDetail(ReleaseInfo? release)
+    {
+        if (release is null)
+        {
+            return string.Empty;
+        }
+
+        if (release.PublishedAt is DateTimeOffset published)
+        {
+            return "Publicada el " +
+                published.ToLocalTime().ToString("d 'de' MMMM 'de' yyyy", SpanishCulture);
+        }
+
+        var notes = CollapseWhitespace(release.Notes);
+        if (notes.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        return notes.Length <= UpdateDetailMaxLength
+            ? notes
+            : notes[..(UpdateDetailMaxLength - 1)].TrimEnd() + "…";
+    }
+
+    // Las notas de GitHub son Markdown con saltos de línea: el banner muestra
+    // una sola línea de texto corrido.
+    private static string CollapseWhitespace(string? text)
+    {
+        return string.Join(
+            ' ',
+            (text ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 
     private static string ResolveVersion()

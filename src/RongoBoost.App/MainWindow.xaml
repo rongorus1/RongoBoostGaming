@@ -11,6 +11,14 @@
         Background="{StaticResource Brush.Background}"
         Foreground="{StaticResource Brush.Text}">
 
+    <Window.Resources>
+        <!--
+            bool -> Visibility para el banner de versión nueva. Se declara aquí
+            (y no en Styles.xaml) porque es el único punto de la app que lo usa.
+        -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+
     <Grid Background="{StaticResource Brush.Background}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="236" />
@@ -71,7 +79,7 @@
                 <StackPanel Grid.Row="2" Margin="20,16,20,20">
                     <Border Height="1" Background="{StaticResource Brush.Border}" Margin="0,0,0,14" />
                     <TextBlock Text="{Binding VersionText}" Style="{StaticResource Text.Caption}" />
-                    <TextBlock Text="Sin dependencias · Sin red" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
+                    <TextBlock Text="Sin telemetría · Comprobación de versión desactivable" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -80,10 +88,57 @@
         <Grid Grid.Column="1" Background="{StaticResource Brush.Background}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
+            <!--
+                Banner de versión nueva. Oculto por defecto: solo se muestra
+                cuando el ViewModel confirma una release posterior que el
+                usuario no omitió.
+            -->
             <Border Grid.Row="0"
+                    Style="{StaticResource UpdateBanner}"
+                    Margin="28,20,28,0"
+                    AutomationProperties.Name="Aviso de versión nueva"
+                    Visibility="{Binding IsUpdateBannerVisible, Converter={StaticResource BoolToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding UpdateBannerTitle}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource Brush.Text}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding UpdateBannerDetail}"
+                                   Style="{StaticResource Text.Caption}"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="16,0,0,0">
+                        <Button Content="Ver novedades"
+                                Style="{StaticResource Button.Banner}"
+                                Command="{Binding OpenReleaseCommand}" />
+                        <Button Content="Ahora no"
+                                Style="{StaticResource Button.BannerSubtle}"
+                                Command="{Binding SkipUpdateCommand}"
+                                Margin="8,0,0,0" />
+                        <Button Content="Desactivar"
+                                Style="{StaticResource Button.BannerSubtle}"
+                                Command="{Binding DisableUpdateChecksCommand}"
+                                Margin="8,0,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1"
                     Background="{StaticResource Brush.Background}"
                     Padding="28,18,28,16"
                     BorderBrush="{StaticResource Brush.Border}"
@@ -134,7 +189,7 @@
                 </Grid>
             </Border>
 
-            <ScrollViewer Grid.Row="1"
+            <ScrollViewer Grid.Row="2"
                           Background="Transparent"
                           Padding="28,24,28,28"
                           VerticalScrollBarVisibility="Auto"

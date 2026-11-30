@@ -1,7 +1,24 @@
 <UserControl x:Class="RongoBoost.App.Views.AcercaView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:RongoBoost.App.ViewModels"
              Background="Transparent">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Color del mensaje de estado: verde si hay versión nueva, rojo si falló. -->
+        <Style x:Key="UpdateStatusText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Caption}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:UpdateCheckState.UpdateAvailable}">
+                    <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:UpdateCheckState.Failed}">
+                    <Setter Property="Foreground" Value="{StaticResource Brush.DangerText}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
     <StackPanel MaxWidth="900" HorizontalAlignment="Left">
 
         <TextBlock Style="{StaticResource Text.H1}" Text="{Binding Title}" />
@@ -57,7 +74,45 @@
                 <TextBlock Style="{StaticResource Text.Label}" Text="REGISTROS" Margin="0,12,0,4" />
                 <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding LogDirectory}" />
                 <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
-                           Text="Sin red, sin telemetría y sin dependencias externas. Todo lo que se guarda queda en este equipo." />
+                           Text="Sin telemetría. Única conexión: comprobación de versión en GitHub, desactivable." />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Actualizaciones" FontSize="16" />
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,8,0,0"
+                           Text="La comprobación solo lee la última release publicada en GitHub. No envía datos del equipo." />
+
+                <CheckBox Style="{StaticResource ToggleSwitch}"
+                          Content="Comprobar actualizaciones al iniciar"
+                          IsChecked="{Binding CheckUpdatesOnStartup, Mode=TwoWay}"
+                          Margin="0,14,0,0" />
+
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Foreground="{StaticResource Brush.Warning}"
+                           Text="{Binding NoticeText}"
+                           Margin="0,8,0,0"
+                           Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                    <Button Content="Buscar actualizaciones"
+                            Command="{Binding CheckForUpdatesCommand}" />
+                    <TextBlock Style="{StaticResource UpdateStatusText}"
+                               Text="{Binding UpdateStatusText}"
+                               Margin="14,0,0,0"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Margin="0,10,0,0"
+                           Visibility="{Binding HasReleaseLink, Converter={StaticResource BoolToVis}}">
+                    <Hyperlink Command="{Binding OpenReleaseCommand}"
+                               Foreground="{StaticResource Brush.Cyan}">
+                        <Run Text="Ver la release en GitHub" />
+                    </Hyperlink>
+                </TextBlock>
             </StackPanel>
         </Border>
 
