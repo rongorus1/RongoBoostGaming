@@ -1,16 +1,23 @@
 using System.IO;
+using RongoBoost.App.Services;
 using RongoBoost.Core.Models;
 using RongoBoost.Core.Services;
 
 namespace RongoBoost.App.Cli;
 
 /// <summary>
-/// Ejecuta una petición elevada sin abrir ninguna ventana.
+/// Ejecuta una petición de la línea de comandos sin abrir ninguna ventana.
 ///
-/// Contrato de salida:
+/// Modo plan, contrato de salida:
 /// - 0: plan válido y ejecutado; el informe JSON está en <c>--result</c>.
 /// - 2: argumentos o plan inválidos (formato o validación); no se tocó nada.
 /// - 3: error inesperado al ejecutar o al escribir el informe.
+///
+/// Modo salud (<c>--health &lt;id&gt; --result &lt;ruta&gt;</c>):
+/// - sale con el código de salida del comando cuando llega a ejecutarse;
+/// - 4 si el comando necesita administrador y el proceso no está elevado;
+/// - 124 si se agotó el tiempo;
+/// - 2 y 3 como arriba.
 ///
 /// El historial no se escribe aquí: el ejecutor no puede medir el espacio
 /// libre de después mientras corre, y la app sin privilegios sí puede hacerlo
@@ -36,6 +43,11 @@ public static class CliRunner
     public static int Run(CliParseResult request)
     {
         ArgumentNullException.ThrowIfNull(request);
+
+        if (request.Status == CliParseStatus.Valid && request.Health is not null)
+        {
+            return HealthLauncher.Run(request.Health);
+        }
 
         if (request.Status == CliParseStatus.Invalid)
         {

@@ -2160,6 +2160,12 @@ Check(
     Directory.GetDirectories(Path.GetTempPath(), "omega-deep-" + profGuid + "*").Length == 0);
 
 // ---------------------------------------------------------------------
+// Suites externas: cada archivo de Suites/ se descubre por [SelfTestSuite]
+// y reporta a traves del Check de arriba, sin alterar el conteo existente.
+// ---------------------------------------------------------------------
+RongoBoost.SelfTest.SelfTestHarness.RunAll(typeof(Program).Assembly, Check);
+
+// ---------------------------------------------------------------------
 // Resumen
 // ---------------------------------------------------------------------
 Console.WriteLine($"{checks} comprobaciones: {checks - failures} PASS, {failures} FAIL");

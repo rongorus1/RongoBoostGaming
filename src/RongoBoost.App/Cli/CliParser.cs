@@ -1,3 +1,5 @@
+using RongoBoost.Core.Health;
+
 namespace RongoBoost.App.Cli;
 
 /// <summary>
@@ -7,6 +9,10 @@ namespace RongoBoost.App.Cli;
 /// Es el contrato fijo que construye
 /// <c>RongoBoost.Core.Services.ElevationLauncher</c>. No se admiten rutas
 /// sueltas: el plan (y solo el plan) decide qué se toca.
+///
+/// Tambien se admite el modo salud, que delega en
+/// <see cref="HealthCliParser"/>:
+/// <code>RongoBoost.App.exe --health &lt;id&gt; --result &lt;ruta&gt; [--log &lt;ruta&gt;]</code>
 /// </summary>
 public sealed record CliOptions
 {
@@ -40,13 +46,18 @@ public enum CliParseStatus
 public sealed record CliParseResult(
     CliParseStatus Status,
     CliOptions? Options = null,
-    string? Error = null)
+    string? Error = null,
+    HealthCliRequest? Health = null)
 {
     /// <summary>No se pidió ejecución: toca mostrar la interfaz.</summary>
     public static CliParseResult NoRequest() => new(CliParseStatus.None);
 
     /// <summary>Petición válida lista para ejecutar.</summary>
     public static CliParseResult Valid(CliOptions options) => new(CliParseStatus.Valid, options);
+
+    /// <summary>Petición de salud válida, ya resuelta contra el catálogo.</summary>
+    public static CliParseResult ValidHealth(HealthCliRequest request) =>
+        new(CliParseStatus.Valid, Health: request);
 
     /// <summary>Petición mal formada; el mensaje explica qué falta o sobra.</summary>
     public static CliParseResult Invalid(string error) => new(CliParseStatus.Invalid, Error: error);
@@ -83,6 +94,20 @@ public static class CliParser
         if (args.Count == 0)
         {
             return CliParseResult.NoRequest();
+        }
+
+        // El modo salud tiene su propio contrato y su propia lista blanca. Se
+        // detecta primero para no mezclarlo con la ejecucion de un plan.
+        if (args.Contains(HealthCliParser.HealthArgument, StringComparer.Ordinal))
+        {
+            var health = HealthCliParser.Parse(args);
+            return health.Status switch
+            {
+                HealthCliStatus.Valid => CliParseResult.ValidHealth(health.Request!),
+                HealthCliStatus.None => CliParseResult.NoRequest(),
+                _ => CliParseResult.Invalid(
+                    health.Error ?? "Solicitud de salud no valida."),
+            };
         }
 
         string? planPath = null;
