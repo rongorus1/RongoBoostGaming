@@ -4,87 +4,13 @@
                     xmlns:core="clr-namespace:RongoBoost.Core.Models;assembly=RongoBoost.Core">
 
     <!--
-        Tema oscuro de Rongo Gaming Boost.
+        Estilos, plantillas y converters de Rongo Gaming Boost.
 
-        Paleta (única fuente de verdad):
-          fondo            #0B1220
-          fondo alterno    #0F1B2D
-          fila de tabla    #121F33
-          superficie       #16233A
-          superficie hover #1E2E4A
-          borde            #24344F
-          control          #1E2C44   (botón secundario)
-          control borde    #2E4260
-          control hover    #26395A
-          texto            #E6EDF7
-          texto título     #C9D6E8
-          texto secundario #9FB0C7
-          acento verde     #38E07B
-          acento cian      #35C2D6
-          violeta          #A78BFA
-          peligro          #E5534B
-          aviso            #E3B341
-          selección        #1F3A5C
+        Los pinceles NO viven aqui: estan en Theme.Dark.xaml y
+        Theme.Light.xaml con las mismas claves (Brush.*). Las plantillas los
+        referencian con DynamicResource para que ThemeService pueda cambiar
+        de tema en caliente sin recrear estilos ni ventanas.
     -->
-
-    <!-- ============================== Paleta ============================== -->
-
-    <SolidColorBrush x:Key="Brush.Background" Color="#0B1220" />
-    <SolidColorBrush x:Key="Brush.BackgroundAlt" Color="#0F1B2D" />
-    <SolidColorBrush x:Key="Brush.Row" Color="#121F33" />
-    <SolidColorBrush x:Key="Brush.Surface" Color="#16233A" />
-    <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#1E2E4A" />
-    <SolidColorBrush x:Key="Brush.Border" Color="#24344F" />
-    <SolidColorBrush x:Key="Brush.Control" Color="#1E2C44" />
-    <SolidColorBrush x:Key="Brush.ControlBorder" Color="#2E4260" />
-    <SolidColorBrush x:Key="Brush.ControlHover" Color="#26395A" />
-    <SolidColorBrush x:Key="Brush.Text" Color="#E6EDF7" />
-    <SolidColorBrush x:Key="Brush.TextHeading" Color="#C9D6E8" />
-    <SolidColorBrush x:Key="Brush.TextSecondary" Color="#9FB0C7" />
-    <SolidColorBrush x:Key="Brush.Accent" Color="#38E07B" />
-    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#1F38E07B" />
-    <SolidColorBrush x:Key="Brush.AccentHover" Color="#2FCB6E" />
-    <SolidColorBrush x:Key="Brush.Cyan" Color="#35C2D6" />
-    <SolidColorBrush x:Key="Brush.CyanSoft" Color="#1F35C2D6" />
-    <SolidColorBrush x:Key="Brush.Violet" Color="#A78BFA" />
-    <SolidColorBrush x:Key="Brush.VioletSoft" Color="#1FA78BFA" />
-    <SolidColorBrush x:Key="Brush.Danger" Color="#E5534B" />
-    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#1FE5534B" />
-    <SolidColorBrush x:Key="Brush.DangerHover" Color="#F0655C" />
-    <!--
-        Texto de los badges Importante. #E5534B sobre la tarjeta da 4.25:1 y
-        no alcanza AA para texto pequeño; #F0655C sube a ~4.9:1 sin tocar el
-        rojo base, que sigue usándose en bordes, errores y botones.
-    -->
-    <SolidColorBrush x:Key="Brush.DangerText" Color="#F0655C" />
-    <SolidColorBrush x:Key="Brush.Warning" Color="#E3B341" />
-    <SolidColorBrush x:Key="Brush.WarningSoft" Color="#1FE3B341" />
-    <SolidColorBrush x:Key="Brush.OnAccent" Color="#06121F" />
-    <!--
-        Texto sobre superficie de peligro. Oscuro en lugar de blanco: blanco
-        sobre #E5534B solo da 3.7:1 (por debajo de AA para texto pequeño);
-        #06121F sobre #E5534B da 5.1:1.
-    -->
-    <SolidColorBrush x:Key="Brush.OnDanger" Color="#06121F" />
-    <SolidColorBrush x:Key="Brush.Selection" Color="#1F3A5C" />
-    <SolidColorBrush x:Key="Brush.SelectionText" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="Brush.ScrollThumb" Color="#2E4260" />
-    <SolidColorBrush x:Key="Brush.ScrollThumbHover" Color="#3C5478" />
-    <SolidColorBrush x:Key="Brush.White" Color="#FFFFFF" />
-
-    <!--
-        Colores del sistema que usan las plantillas del tema de Windows. Se
-        sustituyen para que ninguna parte de un control sin plantilla propia
-        (cabeceras, selección de filas, menús) vuelva al gris o al blanco.
-    -->
-    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#0B1220" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#E6EDF7" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#16233A" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#E6EDF7" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#1F3A5C" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#1F3A5C" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#FFFFFF" />
 
     <!-- ============================= Ventana ============================= -->
 
@@ -95,8 +21,8 @@
         Foreground del tema no llegaban al shell.
     -->
     <Style x:Key="Window.Shell" TargetType="{x:Type Window}">
-        <Setter Property="Background" Value="{StaticResource Brush.Background}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Background}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="UseLayoutRounding" Value="True" />
@@ -113,7 +39,7 @@
         <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI" />
         <Setter Property="FontSize" Value="28" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
@@ -121,34 +47,34 @@
         <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextHeading}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextHeading}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="Text.Label" TargetType="{x:Type TextBlock}">
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="Text.Body" TargetType="{x:Type TextBlock}">
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="LineHeight" Value="20" />
     </Style>
 
     <Style x:Key="Text.Caption" TargetType="{x:Type TextBlock}">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="Text.Mono" TargetType="{x:Type TextBlock}">
         <Setter Property="FontFamily" Value="Consolas, Cascadia Mono, Courier New" />
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
@@ -161,8 +87,8 @@
     <!-- ============================== Tarjetas ============================ -->
 
     <Style x:Key="Card" TargetType="{x:Type Border}">
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Padding" Value="20" />
@@ -170,7 +96,7 @@
 
     <Style x:Key="Divider" TargetType="{x:Type Border}">
         <Setter Property="Height" Value="1" />
-        <Setter Property="Background" Value="{StaticResource Brush.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Border}" />
         <Setter Property="Margin" Value="0,12" />
     </Style>
 
@@ -185,32 +111,32 @@
     </Style>
 
     <Style x:Key="Badge.Neutral" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge}">
-        <Setter Property="Background" Value="{StaticResource Brush.BackgroundAlt}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.BackgroundAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
     </Style>
 
     <Style x:Key="Badge.Accent" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge}">
-        <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
         <Setter Property="BorderBrush" Value="#6638E07B" />
     </Style>
 
     <Style x:Key="Badge.Info" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge}">
-        <Setter Property="Background" Value="{StaticResource Brush.CyanSoft}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.CyanSoft}" />
         <Setter Property="BorderBrush" Value="#6635C2D6" />
     </Style>
 
     <Style x:Key="Badge.Warning" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge}">
-        <Setter Property="Background" Value="{StaticResource Brush.WarningSoft}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
         <Setter Property="BorderBrush" Value="#66E3B341" />
     </Style>
 
     <Style x:Key="Badge.Danger" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge}">
-        <Setter Property="Background" Value="{StaticResource Brush.DangerSoft}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
         <Setter Property="BorderBrush" Value="#66E5534B" />
     </Style>
 
     <Style x:Key="Badge.Violet" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge}">
-        <Setter Property="Background" Value="{StaticResource Brush.VioletSoft}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.VioletSoft}" />
         <Setter Property="BorderBrush" Value="#66A78BFA" />
     </Style>
 
@@ -222,34 +148,34 @@
     <Style x:Key="Badge.Trabajo" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge.Violet}" />
 
     <Style x:Key="BadgeText.Neutral" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Badge}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
     </Style>
 
     <Style x:Key="BadgeText.Accent" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Badge}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
     </Style>
 
     <Style x:Key="BadgeText.Info" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Badge}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Cyan}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Cyan}" />
     </Style>
 
     <Style x:Key="BadgeText.Warning" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Badge}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
     </Style>
 
     <Style x:Key="BadgeText.Danger" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Badge}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
     </Style>
 
     <Style x:Key="BadgeText.Violet" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Badge}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Violet}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Violet}" />
     </Style>
 
     <Style x:Key="BadgeText.Seguro" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Accent}" />
     <Style x:Key="BadgeText.Medio" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Warning}" />
     <!-- Texto del badge Importante: rojo aclarado para cumplir AA sobre tarjeta. -->
     <Style x:Key="BadgeText.Importante" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Danger}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.DangerText}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
     </Style>
     <Style x:Key="BadgeText.Trabajo" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Violet}" />
 
@@ -262,19 +188,19 @@
     <Style x:Key="RiskBadge" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge.Neutral}">
         <Style.Triggers>
             <DataTrigger Binding="{Binding Risk}" Value="{x:Static core:RiskLevel.Safe}">
-                <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
                 <Setter Property="BorderBrush" Value="#6638E07B" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Risk}" Value="{x:Static core:RiskLevel.Medium}">
-                <Setter Property="Background" Value="{StaticResource Brush.WarningSoft}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
                 <Setter Property="BorderBrush" Value="#66E3B341" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Risk}" Value="{x:Static core:RiskLevel.Important}">
-                <Setter Property="Background" Value="{StaticResource Brush.DangerSoft}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
                 <Setter Property="BorderBrush" Value="#66E5534B" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Risk}" Value="{x:Static core:RiskLevel.Work}">
-                <Setter Property="Background" Value="{StaticResource Brush.VioletSoft}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.VioletSoft}" />
                 <Setter Property="BorderBrush" Value="#66A78BFA" />
             </DataTrigger>
         </Style.Triggers>
@@ -283,16 +209,16 @@
     <Style x:Key="RiskBadgeText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Neutral}">
         <Style.Triggers>
             <DataTrigger Binding="{Binding Risk}" Value="{x:Static core:RiskLevel.Safe}">
-                <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Risk}" Value="{x:Static core:RiskLevel.Medium}">
-                <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Risk}" Value="{x:Static core:RiskLevel.Important}">
-                <Setter Property="Foreground" Value="{StaticResource Brush.DangerText}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Risk}" Value="{x:Static core:RiskLevel.Work}">
-                <Setter Property="Foreground" Value="{StaticResource Brush.Violet}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Violet}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -302,7 +228,7 @@
     <Style x:Key="PrivilegeBadge" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge.Warning}">
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsElevated}" Value="True">
-                <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
                 <Setter Property="BorderBrush" Value="#6638E07B" />
             </DataTrigger>
         </Style.Triggers>
@@ -311,7 +237,7 @@
     <Style x:Key="PrivilegeText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Warning}">
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsElevated}" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -319,9 +245,9 @@
     <!-- ============================== Botones ============================ -->
 
     <Style x:Key="Button.Base" TargetType="{x:Type Button}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-        <Setter Property="Background" Value="{StaticResource Brush.Control}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.ControlBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.ControlBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="16,9" />
         <Setter Property="FontSize" Value="13" />
@@ -362,34 +288,34 @@
     <Style x:Key="Button.Secondary" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Brush.ControlHover}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Brush.ScrollThumbHover}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.ControlHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.ScrollThumbHover}" />
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <!-- Primario: verde #38E07B con texto #06121F, hover #2FCB6E. -->
     <Style x:Key="Button.Primary" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
-        <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.OnAccent}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Brush.AccentHover}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Brush.AccentHover}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentHover}" />
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <!-- Peligro: rojo #E5534B con texto blanco. -->
     <Style x:Key="Button.Danger" TargetType="{x:Type Button}" BasedOn="{StaticResource Button.Base}">
-        <Setter Property="Background" Value="{StaticResource Brush.Danger}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.OnDanger}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Danger}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.OnDanger}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Brush.DangerHover}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Brush.DangerHover}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.DangerHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.DangerHover}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -400,7 +326,7 @@
     <!-- ========================= ToggleSwitch (CheckBox) ================= -->
 
     <Style x:Key="ToggleSwitch" TargetType="{x:Type CheckBox}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
@@ -415,7 +341,7 @@
                                 Width="38"
                                 Height="21"
                                 VerticalAlignment="Center"
-                                Background="{StaticResource Brush.ControlBorder}"
+                                Background="{DynamicResource Brush.ControlBorder}"
                                 CornerRadius="11">
                             <Ellipse x:Name="Knob"
                                      Width="15"
@@ -423,7 +349,7 @@
                                      Margin="3,0"
                                      HorizontalAlignment="Left"
                                      VerticalAlignment="Center"
-                                     Fill="{StaticResource Brush.White}" />
+                                     Fill="{DynamicResource Brush.White}" />
                         </Border>
                         <ContentPresenter Grid.Column="1"
                                           Margin="10,0,0,0"
@@ -432,9 +358,9 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Brush.Accent}" />
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource Brush.Accent}" />
                             <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
-                            <Setter TargetName="Knob" Property="Fill" Value="{StaticResource Brush.White}" />
+                            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Brush.White}" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Track" Property="Opacity" Value="0.88" />
@@ -453,8 +379,8 @@
 
     <Style TargetType="{x:Type ProgressBar}">
         <Setter Property="Height" Value="6" />
-        <Setter Property="Background" Value="{StaticResource Brush.Border}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template">
             <Setter.Value>
@@ -496,14 +422,14 @@
                 <ControlTemplate TargetType="{x:Type Thumb}">
                     <Border x:Name="ThumbChrome"
                             Margin="2"
-                            Background="{StaticResource Brush.ScrollThumb}"
+                            Background="{DynamicResource Brush.ScrollThumb}"
                             CornerRadius="4" />
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ThumbChrome" Property="Background" Value="{StaticResource Brush.ScrollThumbHover}" />
+                            <Setter TargetName="ThumbChrome" Property="Background" Value="{DynamicResource Brush.ScrollThumbHover}" />
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="ThumbChrome" Property="Background" Value="{StaticResource Brush.ScrollThumbHover}" />
+                            <Setter TargetName="ThumbChrome" Property="Background" Value="{DynamicResource Brush.ScrollThumbHover}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -577,35 +503,35 @@
     <!-- ============================ ListView ============================= -->
 
     <Style TargetType="{x:Type ListView}">
-        <Setter Property="Background" Value="{StaticResource Brush.BackgroundAlt}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.BackgroundAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
     </Style>
 
     <Style TargetType="{x:Type ListViewItem}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-        <Setter Property="Background" Value="{StaticResource Brush.Row}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Row}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Brush.SurfaceHover}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="{StaticResource Brush.Selection}" />
-                <Setter Property="Foreground" Value="{StaticResource Brush.SelectionText}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Selection}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.SelectionText}" />
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <Style TargetType="{x:Type GridViewColumnHeader}">
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextHeading}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextHeading}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -636,14 +562,14 @@
     <!-- ============================= DataGrid ============================ -->
 
     <Style TargetType="{x:Type DataGrid}">
-        <Setter Property="Background" Value="{StaticResource Brush.BackgroundAlt}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-        <Setter Property="RowBackground" Value="{StaticResource Brush.Row}" />
-        <Setter Property="AlternatingRowBackground" Value="{StaticResource Brush.BackgroundAlt}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.BackgroundAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+        <Setter Property="RowBackground" Value="{DynamicResource Brush.Row}" />
+        <Setter Property="AlternatingRowBackground" Value="{DynamicResource Brush.BackgroundAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource Brush.Border}" />
-        <Setter Property="VerticalGridLinesBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource Brush.Border}" />
         <Setter Property="GridLinesVisibility" Value="Horizontal" />
         <Setter Property="HeadersVisibility" Value="Column" />
         <Setter Property="SelectionUnit" Value="FullRow" />
@@ -655,9 +581,9 @@
     </Style>
 
     <Style TargetType="{x:Type DataGridColumnHeader}">
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextHeading}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextHeading}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -686,7 +612,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{StaticResource Brush.SurfaceHover}" />
+                            <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -695,12 +621,12 @@
     </Style>
 
     <Style TargetType="{x:Type DataGridRow}">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="BorderThickness" Value="0" />
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="{StaticResource Brush.Selection}" />
-                <Setter Property="Foreground" Value="{StaticResource Brush.SelectionText}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Selection}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.SelectionText}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -709,7 +635,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="12,6" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DataGridCell}">
@@ -726,8 +652,8 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="{StaticResource Brush.Selection}" />
-                <Setter Property="Foreground" Value="{StaticResource Brush.SelectionText}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Selection}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.SelectionText}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -735,24 +661,24 @@
     <!-- ============================== Entradas =========================== -->
 
     <Style TargetType="{x:Type TextBox}">
-        <Setter Property="Background" Value="{StaticResource Brush.BackgroundAlt}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.ControlBorder}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.BackgroundAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.ControlBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="9,7" />
-        <Setter Property="CaretBrush" Value="{StaticResource Brush.Text}" />
-        <Setter Property="SelectionBrush" Value="{StaticResource Brush.Accent}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Brush.Text}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Brush.Accent}" />
         <Style.Triggers>
             <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <Style TargetType="{x:Type ToolTip}">
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="9,6" />
     </Style>
@@ -762,7 +688,7 @@
     <Style x:Key="NavItem" TargetType="{x:Type ListBoxItem}">
         <Setter Property="Margin" Value="10,2" />
         <Setter Property="Padding" Value="12,10" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <!-- Los lectores de pantalla anuncian el título, no el nombre del tipo. -->
@@ -798,13 +724,13 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Chrome" Property="Background" Value="{StaticResource Brush.Surface}" />
-                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Surface}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Chrome" Property="Background" Value="{StaticResource Brush.Surface}" />
-                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
-                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Surface}" />
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -819,8 +745,8 @@
         cuando hay una versión publicada que el usuario no omitió.
     -->
     <Style x:Key="UpdateBanner" TargetType="{x:Type Border}">
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Padding" Value="16" />
@@ -840,13 +766,13 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="Padding" Value="12,7" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Brush.SurfaceHover}" />
-                <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
             </Trigger>
         </Style.Triggers>
     </Style>

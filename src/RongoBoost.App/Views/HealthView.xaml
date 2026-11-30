@@ -10,27 +10,27 @@
             <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI" />
             <Setter Property="FontSize" Value="15" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource Brush.TextHeading}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextHeading}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
 
         <!-- Etiqueta de riesgo: verde si solo lee, ambar si repara. -->
         <Style x:Key="HealthRiskBadge" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge}">
-            <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+            <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
             <Setter Property="BorderBrush" Value="#6638E07B" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsRepair}" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Brush.WarningSoft}" />
+                    <Setter Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
                     <Setter Property="BorderBrush" Value="#66E3B341" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="HealthRiskText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Text.Badge}">
-            <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsRepair}" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -39,7 +39,7 @@
         <Style x:Key="HealthStateBadge" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge.Accent}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding TimedOut}" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Brush.DangerSoft}" />
+                    <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
                     <Setter Property="BorderBrush" Value="#66E5534B" />
                 </DataTrigger>
             </Style.Triggers>
@@ -48,7 +48,7 @@
         <Style x:Key="HealthStateText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Accent}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding TimedOut}" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource Brush.DangerText}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -63,14 +63,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ProgressBar}">
-                        <Border Background="{StaticResource Brush.Border}"
+                        <Border Background="{DynamicResource Brush.Border}"
                                 CornerRadius="3"
                                 ClipToBounds="True">
                             <Grid>
                                 <Border x:Name="Sweep"
                                         Width="160"
                                         HorizontalAlignment="Left"
-                                        Background="{StaticResource Brush.Accent}"
+                                        Background="{DynamicResource Brush.Accent}"
                                         CornerRadius="3"
                                         Opacity="0.9">
                                     <Border.RenderTransform>
@@ -165,7 +165,7 @@
         </Border>
 
         <!-- ===================== Falta elevacion (UAC) ==================== -->
-        <Border Background="{StaticResource Brush.WarningSoft}"
+        <Border Background="{DynamicResource Brush.WarningSoft}"
                 BorderBrush="#66E3B341"
                 BorderThickness="1"
                 CornerRadius="8"
@@ -182,7 +182,7 @@
                     <TextBlock Text="Hace falta administrador"
                                FontSize="13"
                                FontWeight="SemiBold"
-                               Foreground="{StaticResource Brush.Warning}" />
+                               Foreground="{DynamicResource Brush.Warning}" />
                     <TextBlock Text="{Binding ElevationMessage}"
                                Style="{StaticResource Text.Caption}"
                                Margin="0,4,0,0" />
@@ -199,7 +199,7 @@
         </Border>
 
         <!-- ============================= Error ============================ -->
-        <Border Background="{StaticResource Brush.DangerSoft}"
+        <Border Background="{DynamicResource Brush.DangerSoft}"
                 BorderBrush="#66E5534B"
                 BorderThickness="1"
                 CornerRadius="8"
@@ -207,7 +207,7 @@
                 Margin="0,16,0,0"
                 Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
             <TextBlock Text="{Binding ErrorText}"
-                       Foreground="{StaticResource Brush.Danger}"
+                       Foreground="{DynamicResource Brush.Danger}"
                        FontSize="12"
                        TextWrapping="Wrap" />
         </Border>
@@ -244,7 +244,7 @@
                         <TextBlock Text="{Binding ExitCodeText}"
                                    FontSize="22"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource Brush.Text}" />
+                                   Foreground="{DynamicResource Brush.Text}" />
                     </StackPanel>
 
                     <StackPanel Margin="0,0,16,0">
@@ -252,7 +252,7 @@
                         <TextBlock Text="{Binding DurationText}"
                                    FontSize="22"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource Brush.Text}" />
+                                   Foreground="{DynamicResource Brush.Text}" />
                     </StackPanel>
 
                     <StackPanel>
@@ -260,7 +260,7 @@
                         <TextBlock Text="{Binding CompletionLabel}"
                                    FontSize="15"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource Brush.TextHeading}"
+                                   Foreground="{DynamicResource Brush.TextHeading}"
                                    Margin="0,5,0,0" />
                     </StackPanel>
                 </UniformGrid>
@@ -283,8 +283,8 @@
                            Text="ÚLTIMAS 20 LÍNEAS DEL REGISTRO"
                            Margin="0,16,0,0" />
 
-                <Border Background="{StaticResource Brush.BackgroundAlt}"
-                        BorderBrush="{StaticResource Brush.Border}"
+                <Border Background="{DynamicResource Brush.BackgroundAlt}"
+                        BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="12"

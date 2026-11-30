@@ -81,6 +81,7 @@ public sealed class SettingsStore : ISettingsStore
             {
                 CheckUpdatesOnStartup = document.CheckUpdatesOnStartup ?? true,
                 SkippedVersion = string.IsNullOrEmpty(skipped) ? null : skipped,
+                ThemeMode = AppSettings.NormalizeThemeMode(document.ThemeMode),
             };
         }
         catch (JsonException)
@@ -126,6 +127,7 @@ public sealed class SettingsStore : ISettingsStore
                 SkippedVersion = string.IsNullOrWhiteSpace(settings.SkippedVersion)
                     ? null
                     : settings.SkippedVersion.Trim(),
+                ThemeMode = AppSettings.NormalizeThemeMode(settings.ThemeMode),
             };
 
             var json = JsonSerializer.Serialize(document, JsonOptions);
@@ -183,5 +185,7 @@ public sealed class SettingsStore : ISettingsStore
         public bool? CheckUpdatesOnStartup { get; set; }
 
         public string? SkippedVersion { get; set; }
+
+        public string? ThemeMode { get; set; }
     }
 }

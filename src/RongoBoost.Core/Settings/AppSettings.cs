@@ -10,6 +10,12 @@ namespace RongoBoost.Core.Settings;
 /// </summary>
 public sealed record AppSettings
 {
+    /// <summary>Modo oscuro del tema; es el valor de fábrica.</summary>
+    public const string DarkTheme = "Dark";
+
+    /// <summary>Modo claro del tema.</summary>
+    public const string LightTheme = "Light";
+
     /// <summary>Valores de fábrica: comprobar actualizaciones sí, nada omitido.</summary>
     public static AppSettings Default { get; } = new();
 
@@ -24,4 +30,22 @@ public sealed record AppSettings
     /// ("Ahora no"). Se guarda sin el prefijo "v" ("1.2.3").
     /// </summary>
     public string? SkippedVersion { get; init; }
+
+    /// <summary>
+    /// Tema de la interfaz: <see cref="DarkTheme"/> o <see cref="LightTheme"/>.
+    /// Cualquier otro valor se normaliza a oscuro al leer el archivo, de modo
+    /// que un ajuste manipulado no rompe el arranque.
+    /// </summary>
+    public string ThemeMode { get; init; } = DarkTheme;
+
+    /// <summary>
+    /// Devuelve siempre un tema conocido. Solo "Light" (sin distinguir
+    /// mayúsculas) activa el tema claro; el resto, incluido null, es oscuro.
+    /// </summary>
+    public static string NormalizeThemeMode(string? mode)
+    {
+        return string.Equals(mode?.Trim(), LightTheme, StringComparison.OrdinalIgnoreCase)
+            ? LightTheme
+            : DarkTheme;
+    }
 }

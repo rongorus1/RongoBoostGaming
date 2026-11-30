@@ -6,6 +6,12 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!--
+                    El tema va primero: sus pinceles (Brush.*) deben existir
+                    antes de que Styles.xaml los consuma. ThemeService sustituye
+                    este diccionario por Theme.Light.xaml en caliente.
+                -->
+                <ResourceDictionary Source="Resources/Theme.Dark.xaml" />
                 <ResourceDictionary Source="Resources/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 

@@ -10,7 +10,7 @@
             fondo y borde de peligro; la antiguedad se marca con un badge.
         -->
         <Style x:Key="DriverCard" TargetType="{x:Type Border}">
-            <Setter Property="Background" Value="{StaticResource Brush.Row}" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Row}" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
@@ -18,7 +18,7 @@
             <Setter Property="Margin" Value="0,0,0,6" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsProblem}" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Brush.DangerSoft}" />
+                    <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
                     <Setter Property="BorderBrush" Value="#66E5534B" />
                 </DataTrigger>
             </Style.Triggers>
@@ -33,15 +33,15 @@
                         <Condition Binding="{Binding ProblemsUnavailable}" Value="False" />
                         <Condition Binding="{Binding HasProblemDevices}" Value="False" />
                     </MultiDataTrigger.Conditions>
-                    <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+                    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
                     <Setter Property="BorderBrush" Value="#6638E07B" />
                 </MultiDataTrigger>
                 <DataTrigger Binding="{Binding ProblemsUnavailable}" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Brush.WarningSoft}" />
+                    <Setter Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
                     <Setter Property="BorderBrush" Value="#66E3B341" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding HasProblemDevices}" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Brush.DangerSoft}" />
+                    <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
                     <Setter Property="BorderBrush" Value="#66E5534B" />
                 </DataTrigger>
             </Style.Triggers>
@@ -55,13 +55,13 @@
                         <Condition Binding="{Binding ProblemsUnavailable}" Value="False" />
                         <Condition Binding="{Binding HasProblemDevices}" Value="False" />
                     </MultiDataTrigger.Conditions>
-                    <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
                 </MultiDataTrigger>
                 <DataTrigger Binding="{Binding ProblemsUnavailable}" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding HasProblemDevices}" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource Brush.DangerText}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -70,7 +70,7 @@
         <Style x:Key="RuntimeStatusBadge" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge.Warning}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsInstalled}" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+                    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
                     <Setter Property="BorderBrush" Value="#6638E07B" />
                 </DataTrigger>
             </Style.Triggers>
@@ -79,7 +79,7 @@
         <Style x:Key="RuntimeStatusText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Warning}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsInstalled}" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource Brush.Accent}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -123,7 +123,7 @@
                              Margin="0,12,0,0"
                              Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" />
 
-                <Border Background="{StaticResource Brush.DangerSoft}"
+                <Border Background="{DynamicResource Brush.DangerSoft}"
                         BorderBrush="#66E5534B"
                         BorderThickness="1"
                         CornerRadius="8"
@@ -131,7 +131,7 @@
                         Margin="0,12,0,0"
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{Binding ErrorText}"
-                               Foreground="{StaticResource Brush.Danger}"
+                               Foreground="{DynamicResource Brush.Danger}"
                                FontSize="12"
                                TextWrapping="Wrap" />
                 </Border>
@@ -155,7 +155,7 @@
                                Text="GPU" Margin="0,0,0,10" />
                     <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Text.Body}"
                                Text="{Binding GpuText}" FontWeight="SemiBold"
-                               Foreground="{StaticResource Brush.Text}" Margin="0,0,0,10" />
+                               Foreground="{DynamicResource Brush.Text}" Margin="0,0,0,10" />
 
                     <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Text.Label}"
                                Text="VERSIÓN Y FECHA" Margin="0,0,0,10" />
@@ -173,7 +173,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Text.Body}"
                                        Text="{Binding ProblemText}"
-                                       Foreground="{StaticResource Brush.Text}"
+                                       Foreground="{DynamicResource Brush.Text}"
                                        VerticalAlignment="Center" />
                             <Border Style="{StaticResource ProblemBadge}" Margin="10,0,0,0">
                                 <TextBlock Style="{StaticResource ProblemBadgeText}"
@@ -227,7 +227,7 @@
                                    Margin="11,0,0,0"
                                    VerticalAlignment="Center"
                                    IsHitTestVisible="False"
-                                   Foreground="{StaticResource Brush.TextSecondary}"
+                                   Foreground="{DynamicResource Brush.TextSecondary}"
                                    Opacity="0.75">
                             <TextBlock.Style>
                                 <Style TargetType="{x:Type TextBlock}">
@@ -278,7 +278,7 @@
                                                    Text="{Binding Name}"
                                                    FontSize="12"
                                                    FontWeight="SemiBold"
-                                                   Foreground="{StaticResource Brush.TextHeading}"
+                                                   Foreground="{DynamicResource Brush.TextHeading}"
                                                    VerticalAlignment="Center" />
                                         <Border Grid.Column="1"
                                                 Style="{StaticResource Badge.Neutral}"
@@ -306,7 +306,7 @@
                                         <TextBlock Text="{Binding Name}"
                                                    FontSize="13"
                                                    FontWeight="SemiBold"
-                                                   Foreground="{StaticResource Brush.Text}"
+                                                   Foreground="{DynamicResource Brush.Text}"
                                                    TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding ProviderText}"
                                                    Style="{StaticResource Text.Caption}"
@@ -380,7 +380,7 @@
                               AutomationProperties.Name="Redistribuibles revisados">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{StaticResource Brush.Row}"
+                            <Border Background="{DynamicResource Brush.Row}"
                                     BorderBrush="Transparent"
                                     BorderThickness="1"
                                     CornerRadius="8"
@@ -399,7 +399,7 @@
                                             <TextBlock Text="{Binding Name}"
                                                        FontSize="13"
                                                        FontWeight="SemiBold"
-                                                       Foreground="{StaticResource Brush.Text}"
+                                                       Foreground="{DynamicResource Brush.Text}"
                                                        TextWrapping="Wrap"
                                                        VerticalAlignment="Center" />
                                             <Border Style="{StaticResource Badge.Warning}"

@@ -30,6 +30,12 @@ public partial class App : Application
         }
 
         var services = new AppServices();
+
+        // El tema se aplica antes de crear la ventana: si el usuario guardó el
+        // modo claro, la ventana nace ya clara (sin parpadeo de tema oscuro).
+        var theme = ThemeService.FromSettings(services.Settings);
+        theme.Apply(theme.Current);
+
         var viewModel = new MainViewModel(services);
 
         var window = new MainWindow

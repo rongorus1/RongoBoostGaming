@@ -17,27 +17,27 @@
                     <ControlTemplate TargetType="{x:Type CheckBox}">
                         <Grid Width="20" Height="20" Background="Transparent">
                             <Border x:Name="Box"
-                                    Background="{StaticResource Brush.BackgroundAlt}"
-                                    BorderBrush="{StaticResource Brush.Border}"
+                                    Background="{DynamicResource Brush.BackgroundAlt}"
+                                    BorderBrush="{DynamicResource Brush.Border}"
                                     BorderThickness="1"
                                     CornerRadius="5" />
                             <TextBlock x:Name="Mark"
                                        Text="&#xE73E;"
                                        FontFamily="Segoe MDL2 Assets"
                                        FontSize="11"
-                                       Foreground="{StaticResource Brush.OnAccent}"
+                                       Foreground="{DynamicResource Brush.OnAccent}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        Visibility="Collapsed" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="{StaticResource Brush.Accent}" />
-                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
                                 <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.3" />
@@ -88,7 +88,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,12,0,0"
                             Visibility="{Binding HasProgress, Converter={StaticResource BoolToVis}}">
                     <TextBlock Style="{StaticResource Text.Caption}"
-                               Foreground="{StaticResource Brush.Accent}"
+                               Foreground="{DynamicResource Brush.Accent}"
                                Text="{Binding ProgressText}"
                                VerticalAlignment="Center" />
                     <Button Content="Cancelar espera"
@@ -98,7 +98,7 @@
                             Padding="12,5" />
                 </StackPanel>
 
-                <Border Background="{StaticResource Brush.DangerSoft}"
+                <Border Background="{DynamicResource Brush.DangerSoft}"
                         BorderBrush="#66E5534B"
                         BorderThickness="1"
                         CornerRadius="8"
@@ -106,7 +106,7 @@
                         Margin="0,12,0,0"
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{Binding ErrorText}"
-                               Foreground="{StaticResource Brush.Danger}"
+                               Foreground="{DynamicResource Brush.Danger}"
                                FontSize="12"
                                TextWrapping="Wrap" />
                 </Border>
@@ -139,7 +139,7 @@
                             <TextBlock Text="{Binding TotalSelectedText}"
                                        FontSize="22"
                                        FontWeight="SemiBold"
-                                       Foreground="{StaticResource Brush.Text}" />
+                                       Foreground="{DynamicResource Brush.Text}" />
                             <TextBlock Text="{Binding SelectionSummary}"
                                        Style="{StaticResource Text.Caption}"
                                        Margin="12,0,0,0"
@@ -218,7 +218,7 @@
                                 <DataTemplate>
                                     <TextBlock Text="{Binding StatusText}"
                                                FontSize="12"
-                                               Foreground="{StaticResource Brush.TextSecondary}"
+                                               Foreground="{DynamicResource Brush.TextSecondary}"
                                                VerticalAlignment="Center"
                                                ToolTip="{Binding Warning}" />
                                 </DataTemplate>
@@ -248,7 +248,7 @@
                                         <TextBlock Text="{Binding Path}"
                                                    FontFamily="Consolas, Cascadia Mono, Courier New"
                                                    FontSize="12"
-                                                   Foreground="{StaticResource Brush.TextSecondary}"
+                                                   Foreground="{DynamicResource Brush.TextSecondary}"
                                                    TextTrimming="CharacterEllipsis"
                                                    ToolTip="{Binding Path}" />
                                     </DataTemplate>
@@ -260,7 +260,7 @@
                                         <TextBlock Text="{Binding SizeBytes, Converter={StaticResource BytesToText}}"
                                                    FontFamily="Consolas, Cascadia Mono, Courier New"
                                                    FontSize="12"
-                                                   Foreground="{StaticResource Brush.TextSecondary}" />
+                                                   Foreground="{DynamicResource Brush.TextSecondary}" />
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>

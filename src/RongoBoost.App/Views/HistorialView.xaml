@@ -38,7 +38,7 @@
                             MinWidth="120" />
                 </Grid>
 
-                <Border Background="{StaticResource Brush.DangerSoft}"
+                <Border Background="{DynamicResource Brush.DangerSoft}"
                         BorderBrush="#66E5534B"
                         BorderThickness="1"
                         CornerRadius="8"
@@ -46,7 +46,7 @@
                         Margin="0,14,0,0"
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{Binding ErrorText}"
-                               Foreground="{StaticResource Brush.Danger}"
+                               Foreground="{DynamicResource Brush.Danger}"
                                FontSize="12"
                                TextWrapping="Wrap" />
                 </Border>
@@ -79,8 +79,8 @@
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <Border Background="{StaticResource Brush.BackgroundAlt}"
-                        BorderBrush="{StaticResource Brush.Border}"
+                <Border Background="{DynamicResource Brush.BackgroundAlt}"
+                        BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="16,14"
@@ -90,7 +90,7 @@
                         <TextBlock Text="Sin limpiezas registradas"
                                    FontSize="14"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource Brush.Text}" />
+                                   Foreground="{DynamicResource Brush.Text}" />
                         <TextBlock Style="{StaticResource Text.Caption}"
                                    Margin="0,6,0,0"
                                    Text="En cuanto ejecutes una simulación o una limpieza real, la pasada aparecerá aquí con el espacio libre antes y después." />

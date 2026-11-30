@@ -8,8 +8,8 @@
         MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Style="{StaticResource Window.Shell}"
-        Background="{StaticResource Brush.Background}"
-        Foreground="{StaticResource Brush.Text}">
+        Background="{DynamicResource Brush.Background}"
+        Foreground="{DynamicResource Brush.Text}">
 
     <Window.Resources>
         <!--
@@ -19,7 +19,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     </Window.Resources>
 
-    <Grid Background="{StaticResource Brush.Background}">
+    <Grid Background="{DynamicResource Brush.Background}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="236" />
             <ColumnDefinition Width="*" />
@@ -27,8 +27,8 @@
 
         <!-- Barra lateral -->
         <Border Grid.Column="0"
-                Background="{StaticResource Brush.BackgroundAlt}"
-                BorderBrush="{StaticResource Brush.Border}"
+                Background="{DynamicResource Brush.BackgroundAlt}"
+                BorderBrush="{DynamicResource Brush.Border}"
                 BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
@@ -50,7 +50,7 @@
                                        FontFamily="Segoe UI Variable Display, Segoe UI"
                                        FontSize="20"
                                        FontWeight="Bold"
-                                       Foreground="{StaticResource Brush.OnAccent}"
+                                       Foreground="{DynamicResource Brush.OnAccent}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />
                         </Border>
@@ -58,10 +58,10 @@
                             <TextBlock Text="Rongo"
                                        FontSize="15"
                                        FontWeight="SemiBold"
-                                       Foreground="{StaticResource Brush.Text}" />
+                                       Foreground="{DynamicResource Brush.Text}" />
                             <TextBlock Text="Gaming Boost"
                                        FontSize="12"
-                                       Foreground="{StaticResource Brush.TextSecondary}" />
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -77,7 +77,7 @@
                          ScrollViewer.VerticalScrollBarVisibility="Auto" />
 
                 <StackPanel Grid.Row="2" Margin="20,16,20,20">
-                    <Border Height="1" Background="{StaticResource Brush.Border}" Margin="0,0,0,14" />
+                    <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,0,0,14" />
                     <TextBlock Text="{Binding VersionText}" Style="{StaticResource Text.Caption}" />
                     <TextBlock Text="Sin telemetría · Comprobación de versión desactivable" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
                 </StackPanel>
@@ -85,7 +85,7 @@
         </Border>
 
         <!-- Contenido -->
-        <Grid Grid.Column="1" Background="{StaticResource Brush.Background}">
+        <Grid Grid.Column="1" Background="{DynamicResource Brush.Background}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -112,7 +112,7 @@
                         <TextBlock Text="{Binding UpdateBannerTitle}"
                                    FontSize="13"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource Brush.Text}"
+                                   Foreground="{DynamicResource Brush.Text}"
                                    TextWrapping="Wrap" />
                         <TextBlock Text="{Binding UpdateBannerDetail}"
                                    Style="{StaticResource Text.Caption}"
@@ -139,9 +139,9 @@
             </Border>
 
             <Border Grid.Row="1"
-                    Background="{StaticResource Brush.Background}"
+                    Background="{DynamicResource Brush.Background}"
                     Padding="28,18,28,16"
-                    BorderBrush="{StaticResource Brush.Border}"
+                    BorderBrush="{DynamicResource Brush.Border}"
                     BorderThickness="0,0,0,1">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -154,10 +154,10 @@
                             <TextBlock Text="Rongo Gaming Boost"
                                        FontSize="12"
                                        FontWeight="SemiBold"
-                                       Foreground="{StaticResource Brush.TextSecondary}" />
+                                       Foreground="{DynamicResource Brush.TextSecondary}" />
                             <TextBlock Text="{Binding VersionText}"
                                        FontSize="12"
-                                       Foreground="{StaticResource Brush.TextSecondary}"
+                                       Foreground="{DynamicResource Brush.TextSecondary}"
                                        Margin="8,0,0,0" />
                         </StackPanel>
                         <TextBlock Text="{Binding PageTitle}" Style="{StaticResource Text.H2}" Margin="0,4,0,0" />
@@ -172,10 +172,10 @@
                             <Ellipse Width="8" Height="8" VerticalAlignment="Center">
                                 <Ellipse.Style>
                                     <Style TargetType="{x:Type Ellipse}">
-                                        <Setter Property="Fill" Value="{StaticResource Brush.Warning}" />
+                                        <Setter Property="Fill" Value="{DynamicResource Brush.Warning}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsElevated}" Value="True">
-                                                <Setter Property="Fill" Value="{StaticResource Brush.Accent}" />
+                                                <Setter Property="Fill" Value="{DynamicResource Brush.Accent}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>

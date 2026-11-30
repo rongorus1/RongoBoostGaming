@@ -11,9 +11,9 @@
                BasedOn="{StaticResource Button.Primary}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsDryRun}" Value="False">
-                    <Setter Property="Background" Value="{StaticResource Brush.Danger}" />
-                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}" />
-                    <Setter Property="Foreground" Value="{StaticResource Brush.OnDanger}" />
+                    <Setter Property="Background" Value="{DynamicResource Brush.Danger}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.OnDanger}" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -58,7 +58,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,12,0,0"
                             Visibility="{Binding HasProgress, Converter={StaticResource BoolToVis}}">
                     <TextBlock Style="{StaticResource Text.Caption}"
-                               Foreground="{StaticResource Brush.Accent}"
+                               Foreground="{DynamicResource Brush.Accent}"
                                Text="{Binding ProgressText}"
                                VerticalAlignment="Center" />
                     <Button Content="Cancelar espera"
@@ -72,7 +72,7 @@
                              Margin="0,10,0,0"
                              Visibility="{Binding HasProgress, Converter={StaticResource BoolToVis}}" />
 
-                <Border Background="{StaticResource Brush.DangerSoft}"
+                <Border Background="{DynamicResource Brush.DangerSoft}"
                         BorderBrush="#66E5534B"
                         BorderThickness="1"
                         CornerRadius="8"
@@ -80,7 +80,7 @@
                         Margin="0,12,0,0"
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{Binding ErrorText}"
-                               Foreground="{StaticResource Brush.Danger}"
+                               Foreground="{DynamicResource Brush.Danger}"
                                FontSize="12"
                                TextWrapping="Wrap" />
                 </Border>
@@ -97,7 +97,7 @@
                     </Border>
                 </StackPanel>
 
-                <Border Background="{StaticResource Brush.WarningSoft}"
+                <Border Background="{DynamicResource Brush.WarningSoft}"
                         BorderBrush="#66E3B341"
                         BorderThickness="1"
                         CornerRadius="8"
@@ -105,7 +105,7 @@
                         Margin="0,14,0,0">
                     <StackPanel>
                         <TextBlock Style="{StaticResource Text.Body}"
-                                   Foreground="{StaticResource Brush.Text}"
+                                   Foreground="{DynamicResource Brush.Text}"
                                    FontWeight="SemiBold"
                                    Text="Windows.old elimina la opción de volver atrás" />
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0"
@@ -113,7 +113,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Background="{StaticResource Brush.WarningSoft}"
+                <Border Background="{DynamicResource Brush.WarningSoft}"
                         BorderBrush="#66E3B341"
                         BorderThickness="1"
                         CornerRadius="8"
@@ -121,7 +121,7 @@
                         Margin="0,10,0,0">
                     <StackPanel>
                         <TextBlock Style="{StaticResource Text.Body}"
-                                   Foreground="{StaticResource Brush.Text}"
+                                   Foreground="{DynamicResource Brush.Text}"
                                    FontWeight="SemiBold"
                                    Text="DISM tarda entre 10 y 30 minutos y no se puede cancelar" />
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0"
@@ -208,7 +208,7 @@
                                            Margin="10,0,0,0"
                                            VerticalAlignment="Center"
                                            IsHitTestVisible="False"
-                                           Foreground="{StaticResource Brush.TextSecondary}"
+                                           Foreground="{DynamicResource Brush.TextSecondary}"
                                            Opacity="0.7">
                                     <TextBlock.Style>
                                         <Style TargetType="{x:Type TextBlock}">

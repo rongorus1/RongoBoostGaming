@@ -36,10 +36,12 @@ public sealed class SettingsViewModel : PageViewModel
     private readonly ISettingsStore? _settingsStore;
     private readonly WallpaperService _wallpaper;
     private readonly WallpaperPreferenceStore _preferences;
+    private readonly ThemeService _theme;
 
     private WallpaperPreference _preference;
     private int _sizeRequest;
     private bool _isBusy;
+    private string _themeMode;
     private string _localDataSizeText = "Calculando…";
     private string _noticeText = string.Empty;
     private bool _noticeIsError;
@@ -56,9 +58,12 @@ public sealed class SettingsViewModel : PageViewModel
     {
     }
 
-    /// <summary>Crea la página con los servicios del producto, sin argumentos.</summary>
+    /// <summary>
+    /// Crea la página con los servicios del producto, sin argumentos: usa el
+    /// almacén real de <c>%LOCALAPPDATA%</c> para que el tema elegido persista.
+    /// </summary>
     public SettingsViewModel()
-        : this(null, new WallpaperService(), new WallpaperPreferenceStore())
+        : this(new SettingsStore(), new WallpaperService(), new WallpaperPreferenceStore())
     {
     }
 
@@ -82,6 +87,11 @@ public sealed class SettingsViewModel : PageViewModel
         _settingsStore = settingsStore;
         _wallpaper = wallpaper;
         _preferences = preferences;
+
+        // El tema vivo coincide con el que App.OnStartup aplicó antes de crear
+        // la ventana; el selector arranca marcando esa opción.
+        _theme = ThemeService.FromSettings(settingsStore);
+        _themeMode = _theme.Current;
 
         _preference = _preferences.Load();
         _canRestoreWallpaper = !string.IsNullOrWhiteSpace(_preference.PreviousPath);
@@ -145,6 +155,40 @@ public sealed class SettingsViewModel : PageViewModel
 
     /// <summary>Nota fija: cambiar el fondo no toca nada más del sistema.</summary>
     public string WallpaperNote { get; }
+
+    // -----------------------------------------------------------------
+    // Tema (oscuro / claro)
+    // -----------------------------------------------------------------
+
+    /// <summary>
+    /// True si el tema activo es el oscuro. La vista enlaza esta propiedad al
+    /// primer botón del selector; cambiar a false no hace nada (el otro botón
+    /// ya se encarga de activar el claro).
+    /// </summary>
+    public bool IsDarkTheme
+    {
+        get => string.Equals(_themeMode, ThemeService.Dark, StringComparison.Ordinal);
+        set
+        {
+            if (value)
+            {
+                SelectTheme(ThemeService.Dark);
+            }
+        }
+    }
+
+    /// <summary>True si el tema activo es el claro.</summary>
+    public bool IsLightTheme
+    {
+        get => string.Equals(_themeMode, ThemeService.Light, StringComparison.Ordinal);
+        set
+        {
+            if (value)
+            {
+                SelectTheme(ThemeService.Light);
+            }
+        }
+    }
 
     /// <summary>Fondo aplicado por el producto, o "Ninguno".</summary>
     public string AppliedWallpaperText
@@ -300,6 +344,73 @@ public sealed class SettingsViewModel : PageViewModel
     // -----------------------------------------------------------------
     // Implementación
     // -----------------------------------------------------------------
+
+    /// <summary>
+    /// Cambia el tema en caliente y lo persiste. El orden importa: primero se
+    /// pinta (si el diccionario del tema no aparece, no se guarda nada) y
+    /// después se escribe. Si el disco falla, se deshace el cambio visual y el
+    /// selector vuelve a la opción anterior; el usuario ve el aviso.
+    /// </summary>
+    private void SelectTheme(string mode)
+    {
+        if (string.Equals(_themeMode, mode, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var previous = _themeMode;
+
+        if (!_theme.Apply(mode))
+        {
+            SetNotice("No se pudo aplicar el tema en esta ventana.", isError: true);
+            RaiseThemeChanged();
+            return;
+        }
+
+        if (!TrySaveTheme(mode))
+        {
+            // El cambio visual se revierte para que la interfaz no mienta:
+            // lo que se ve es lo que está guardado.
+            _theme.Apply(previous);
+            SetNotice("No se pudo guardar el tema; se mantiene el anterior.", isError: true);
+            RaiseThemeChanged();
+            return;
+        }
+
+        _themeMode = mode;
+        SetNotice(
+            string.Equals(mode, ThemeService.Light, StringComparison.Ordinal)
+                ? "Tema claro aplicado y guardado."
+                : "Tema oscuro aplicado y guardado.",
+            isError: false);
+        RaiseThemeChanged();
+    }
+
+    // Se guarda sobre una lectura fresca para no pisar el ajuste de
+    // actualizaciones que administra "Acerca de".
+    private bool TrySaveTheme(string mode)
+    {
+        if (_settingsStore is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            var current = _settingsStore.Load();
+            return _settingsStore.Save(current with { ThemeMode = mode });
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    private void RaiseThemeChanged()
+    {
+        OnPropertyChanged(nameof(IsDarkTheme));
+        OnPropertyChanged(nameof(IsLightTheme));
+    }
 
     private async Task ApplyWallpaperAsync(WallpaperOption option)
     {

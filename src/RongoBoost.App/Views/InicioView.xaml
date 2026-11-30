@@ -62,7 +62,7 @@
                                Text="EQUIPO" Margin="0,0,0,10" />
                     <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Text.Body}"
                                Text="{Binding DeviceNameText}" FontWeight="SemiBold"
-                               Foreground="{StaticResource Brush.Text}" Margin="0,0,0,10" />
+                               Foreground="{DynamicResource Brush.Text}" Margin="0,0,0,10" />
 
                     <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Text.Label}"
                                Text="TIPO" Margin="0,0,0,10" />
@@ -80,7 +80,7 @@
                                Text="{Binding FreeSpaceText}" />
                 </Grid>
 
-                <Border Background="{StaticResource Brush.DangerSoft}"
+                <Border Background="{DynamicResource Brush.DangerSoft}"
                         BorderBrush="#66E5534B"
                         BorderThickness="1"
                         CornerRadius="8"
@@ -88,7 +88,7 @@
                         Margin="0,14,0,0"
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{Binding ErrorText}"
-                               Foreground="{StaticResource Brush.Danger}"
+                               Foreground="{DynamicResource Brush.Danger}"
                                FontSize="12"
                                TextWrapping="Wrap" />
                 </Border>

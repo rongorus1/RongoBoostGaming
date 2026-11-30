@@ -4,6 +4,58 @@
              Background="Transparent">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!--
+            Selector de tema: dos botones de segmento. La opción activa usa el
+            verde de acento con el texto OnAccent; la inactiva, la superficie de
+            control con su borde. Todo con DynamicResource para que el propio
+            selector cambie de aspecto junto con el resto de la ventana.
+        -->
+        <Style x:Key="Theme.Segment" TargetType="{x:Type RadioButton}">
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.ControlBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="20,8" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RadioButton}">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.ControlHover}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Cyan}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.5" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <StackPanel MaxWidth="920" HorizontalAlignment="Stretch">
@@ -12,8 +64,8 @@
         <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Subtitle}" Margin="0,6,0,0" />
 
         <!-- Resultado de la última acción: borrado, cambio de fondo o error. -->
-        <Border Background="{StaticResource Brush.BackgroundAlt}"
-                BorderBrush="{StaticResource Brush.Border}"
+        <Border Background="{DynamicResource Brush.BackgroundAlt}"
+                BorderBrush="{DynamicResource Brush.Border}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="12,9"
@@ -22,10 +74,10 @@
             <TextBlock Text="{Binding NoticeText}" FontSize="12" TextWrapping="Wrap">
                 <TextBlock.Style>
                     <Style TargetType="{x:Type TextBlock}">
-                        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding NoticeIsError}" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Brush.DangerText}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -91,6 +143,25 @@
                     </StackPanel>
                 </Grid>
 
+                <!-- Tema de la interfaz: dos opciones, cambio inmediato. -->
+                <Border Style="{StaticResource Divider}" />
+                <TextBlock Style="{StaticResource Text.Label}" Text="TEMA" Margin="0,0,0,6" />
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Theme.Segment}"
+                                 GroupName="ThemeMode"
+                                 Content="Oscuro"
+                                 AutomationProperties.Name="Tema oscuro"
+                                 IsChecked="{Binding IsDarkTheme, Mode=TwoWay}" />
+                    <RadioButton Style="{StaticResource Theme.Segment}"
+                                 GroupName="ThemeMode"
+                                 Content="Claro"
+                                 AutomationProperties.Name="Tema claro"
+                                 IsChecked="{Binding IsLightTheme, Mode=TwoWay}"
+                                 Margin="8,0,0,0" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,8,0,0"
+                           Text="El cambio se aplica al instante y se recuerda al volver a abrir la aplicación. No reinicia nada." />
+
                 <ItemsControl ItemsSource="{Binding Wallpapers}" Margin="0,14,0,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -99,14 +170,14 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{StaticResource Brush.BackgroundAlt}"
-                                    BorderBrush="{StaticResource Brush.Border}"
+                            <Border Background="{DynamicResource Brush.BackgroundAlt}"
+                                    BorderBrush="{DynamicResource Brush.Border}"
                                     BorderThickness="1"
                                     CornerRadius="10"
                                     Padding="12"
                                     Margin="0,0,10,0">
                                 <StackPanel>
-                                    <Border CornerRadius="7" Background="{StaticResource Brush.Background}"
+                                    <Border CornerRadius="7" Background="{DynamicResource Brush.Background}"
                                             Height="160" ClipToBounds="True">
                                         <Grid>
                                             <TextBlock Text="Vista previa no disponible"
@@ -156,7 +227,7 @@
 
                 <TextBlock Style="{StaticResource Text.Body}" Margin="0,10,0,0">
                     <Hyperlink Command="{Binding OpenPrivacyCommand}"
-                               Foreground="{StaticResource Brush.Cyan}">
+                               Foreground="{DynamicResource Brush.Cyan}">
                         <Run Text="Leer PRIVACY.md en el repositorio" />
                     </Hyperlink>
                 </TextBlock>
