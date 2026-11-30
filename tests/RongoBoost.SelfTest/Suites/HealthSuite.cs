@@ -76,6 +76,7 @@ public static class HealthSuite
         check(
             "Health: TryGet rechaza ids desconocidos, vacios o en blanco",
             !HealthCommandCatalog.TryGet("sfc-repair-all", out _) &&
+            !HealthCommandCatalog.TryGet(" sfc-scannow", out _) &&
             !HealthCommandCatalog.TryGet(string.Empty, out _) &&
             !HealthCommandCatalog.TryGet("   ", out _) &&
             !HealthCommandCatalog.TryGet(null, out _), null);

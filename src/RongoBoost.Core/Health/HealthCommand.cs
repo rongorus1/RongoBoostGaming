@@ -179,7 +179,7 @@ public static class HealthCommandCatalog
 
         foreach (var candidate in Commands)
         {
-            if (candidate.Id.Equals(id.Trim(), StringComparison.OrdinalIgnoreCase))
+            if (candidate.Id.Equals(id, StringComparison.OrdinalIgnoreCase))
             {
                 command = candidate;
                 return true;
