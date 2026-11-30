@@ -35,23 +35,28 @@ Ninguna combinación de la identidad baja de 4.5:1: no hace falta texto alternat
 
 ---
 
-## 2. Marca primaria — A · R Tile
+## 2. Marca primaria — R con marco y cuchilla
 
-Es la marca recomendada porque es la única que sobrevive a 16 px (ver §5), y a 16 px se dibuja el
-icono en la barra de tareas.
+Adaptación del concepto aportado por el usuario: marco degradado, panel oscuro, R angulosa cortada
+por una cuchilla diagonal y marcas HUD. Se conserva la geometría real de la R (Segoe UI Black en
+curvas) para no perder la legibilidad ya medida; lo que cambia es el envoltorio.
 
-**Construcción** (`concept-a-r-tile.svg`, lienzo 1024 × 1024):
+**Construcción** (`logo.svg`, lienzo 1024 × 1024):
 
 | Elemento | Valor |
 |---|---|
-| Baldosa | `x=24 y=24 w=976 h=976`, radio `232` (23.8 % del lado) → margen de 24 px, 2.3 % |
-| Relleno | degradado lineal 135° `#38E07B` → `#35C2D6` |
-| Brillo | blanco al 20 % que cae a 0 % al 55 % de altura (una sola pasada, sin relieve) |
-| Monograma | `R` en curvas (`logo.svg`), tinta `#06121F`, caja 328.1–695.9 × 297.7–726.3 |
-| Centrado | márgenes 304.07 px (lados) y 273.74 px (arriba/abajo): la tinta, no el avance, queda en el centro |
+| Marco | `x=24 y=24 w=976 h=976`, radio `232`, degradado 135° `#38E07B` → `#35C2D6`, grosor 56 px |
+| Panel | `x=80 y=80 w=864 h=864`, radio `184`, relleno `#0F1B2D` con brillo blanco al 14 % |
+| Monograma | R en curvas, escalada **1,32×** sobre su centro, gradiente del marco, caja ≈ 269–755 × 229–795 |
+| Cuchilla | banda de 52 px a −45° que corta la R (recortada a su silueta), filo cian `#35C2D6` de 4 px al 60 % |
+| Marcas HUD | 3 por lado, 20 × 56 px, radio 10, `#38E07B` al 45 %, a 28 px del borde del panel |
 
-El radio no es arbitrario: 232/976 ≈ 0.238, la proporción de las baldosas del propio tema. A 16 px
-el icono sigue siendo un cuadrado redondeado reconocible, no un punto.
+**Variante compacta** (`logo-compact.svg`): baldosa degradada con la R en `#06121F` y sin marco,
+cuchilla ni marcas. Es la que se usa de 16 a 48 px, donde el marco mediría menos de 2 px y solo
+produciría un borde sucio.
+
+Los dos niveles son la misma marca: mismo cuadrado redondeado, misma paleta, misma R. Cambia el
+detalle, no el símbolo. El `.ico` lleva ambos: 16–48 px compacta, 64–256 px completa.
 
 ---
 
@@ -88,15 +93,17 @@ Reglas:
 
 ## 5. Tamaños mínimos (medido)
 
-`legibility-test.png` reduce cada marca a 16, 24, 32 y 48 px y la amplía con vecino más cercano:
+| Marca | Uso | Mínimo |
+|---|---|---|
+| Completa (`logo.svg`) | Icono de 64 a 256 px, presentaciones, web | **64 px** |
+| Compacta (`logo-compact.svg`) | Icono de 16 a 48 px, barra de tareas y bandeja | **16 px** |
+| B · R Boost | Splash y redes, donde la marca se ve grande | **24 px** |
+| C · R Gauge | Material técnico, documentación | **32 px** |
 
-| Marca | 16 px | 24 px | 32 px | 48 px | Mínimo |
-|---|---|---|---|---|---|
-| A · R Tile | R limpia | limpia | limpia | limpia | **16 px** |
-| B · R Boost | chevrones ilegibles | aceptable | buena | buena | **24 px** |
-| C · R Gauge | anillo roto | aceptable | buena | buena | **32 px** |
+La evidencia de 16, 24, 32 y 48 px está en `legibility-test.png` (propuestas A/B/C) y la de los
+siete tamaños del icono, en `icon-sizes.png` sobre fondo claro y oscuro.
 
-- Icono de app / barra de tareas / favicon: **A**.
+- Icono de app: compacta por debajo de 64 px, completa desde 64. El `.ico` lleva las dos.
 - Logotipo D: no por debajo de **200 px de ancho** (el subtítulo bajaría de 10 px).
 - Lockup E: no por debajo de **240 px de ancho**.
 
@@ -144,7 +151,8 @@ Pedirlas junto con el `.ico` final para no generarlas dos veces.
 
 | Archivo | Formato | Tamaño | Función |
 |---|---|---|---|
-| `logo.svg` | SVG | 1024² | **Marca de producción**: R en curvas, sin dependencia de fuente |
+| `logo.svg` | SVG | 1024² | **Marca de producción completa**: marco, panel, R en curvas y cuchilla |
+| `logo-compact.svg` | SVG | 1024² | Variante para 16–48 px: baldosa y R, sin marco ni cuchilla |
 | `concept-a-r-tile.svg` | SVG | 1024² | Concepto A aprobado (R como texto, editable) |
 | `concept-b-r-chevrons.svg` | SVG | 1024² | Alternativa B |
 | `concept-c-r-gauge.svg` | SVG | 1024² | Alternativa C |

@@ -15,7 +15,9 @@
 3. **Guardas en el punto de uso.** Cada capa que toca disco revalida; no se
    confía en validaciones previas.
 4. **Sin dependencias externas.** Solo BCL y WPF.
-5. **Sin red.** Ninguna capa abre conexiones.
+5. **Una sola conexión, acotada.** Ninguna capa abre conexiones salvo
+   `RongoBoost.Core.Updates`, que consulta la API pública de GitHub para
+   comprobar la versión; el usuario puede desactivarla.
 
 ## Capas
 
@@ -408,7 +410,7 @@ Resumen; el detalle está en [SAFETY.md](SAFETY.md):
 - Rechazo de *reparse points* y de rutas UNC o de dispositivo.
 - Validación total del plan antes de cualquier borrado.
 - Registro local de la operación.
-- Sin red, sin telemetría, sin dependencias externas.
+- Sin telemetría; única conexión acotada a la comprobación de versión, desactivable.
 
 ## Decisiones
 

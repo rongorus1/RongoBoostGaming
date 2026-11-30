@@ -15,7 +15,7 @@ docs/wiki/
 ├─ Architecture.md       # capas, flujo, plan y elevación
 ├─ Safety.md             # niveles, raíces, vetos, reglas inmutables
 ├─ Groups.md             # los 44 grupos del catálogo
-├─ Privacy.md            # sin red ni telemetría; datos locales
+├─ Privacy.md            # sin telemetría; única salida, GitHub
 ├─ Build-and-Release.md  # build, publish, CI y versionado
 ├─ FAQ.md                # dudas típicas
 ├─ Troubleshooting.md    # UAC, SmartScreen, DISM, runtime

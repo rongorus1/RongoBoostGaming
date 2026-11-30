@@ -253,7 +253,7 @@ Ejecutar antes de cada entrega, en una máquina virtual o perfil desechable.
 - [ ] Un junction dentro de la raíz no se atraviesa.
 - [ ] Un archivo bloqueado se omite y se informa, sin error fatal.
 - [ ] El log local refleja el resultado por elemento.
-- [ ] La app no abre conexiones de red (verificar con Monitor de recursos).
+- [ ] La app solo abre la conexión de comprobación de versión (`api.github.com`) y solo si está activada; con ella desactivada, ninguna (verificar con Monitor de recursos).
 - [ ] Ejecutar dos veces seguidas no falla ni duplica el trabajo.
 
 ### Accesibilidad y DPI

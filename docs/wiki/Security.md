@@ -70,7 +70,7 @@ los datos del usuario, la integridad del sistema y la cadena de ejecución.
 | Ruta fuera de raíz | Normalización canónica, contención por segmento, vetos | Implementado |
 | *Reparse point* o TOCTOU | Rechazo de enlaces y revalidación antes de borrar | Implementado |
 | Borrado parcial con plan inválido | Validación todo o nada | Implementado |
-| Dependencia comprometida | Cero paquetes NuGet, sin red | Implementado |
+| Dependencia comprometida | Cero paquetes NuGet; Ãºnica salida HTTPS a api.github.com | Implementado |
 | Binario sustituido en disco | Instalación en ruta no escribible + firma | **Planificado** |
 | Logs con rutas personales | Logs locales; el usuario debe revisarlos antes de compartir | Parcial |
 | Plan alterado entre revisión y ejecución | Hash del plan aprobado | **Planificado** |

@@ -97,7 +97,8 @@ Un junction o symlink puede apuntar fuera de la raíz y convertir un borrado
 8. No se fuerzan archivos bloqueados: se omiten y se informan.
 9. No se salta entre unidades respecto a la raíz del plan.
 10. Toda operación queda en un log local con resultado por grupo.
-11. Sin red: el ejecutor no descarga ni valida nada en línea.
+11. Sin descargas: el ejecutor no descarga ni valida nada en línea. La
+    comprobación de versión no se ejecuta en el proceso elevado.
 12. Toda categoría o raíz nueva exige revisión de seguridad y un ADR.
 
 ## Qué nunca se toca

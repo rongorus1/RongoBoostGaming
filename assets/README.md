@@ -13,7 +13,7 @@ Icono de la aplicación. Se usa en dos sitios:
 | Formato | ICO con 7 entradas PNG (16, 24, 32, 48, 64, 128, 256 px) |
 | Tamaño | 32 127 bytes |
 | Alfa | Sí, esquinas transparentes reales |
-| Origen | `branding/logo.svg` (marca A), rasterizado con WPF |
+| Origen | `branding/logo.svg` (marca completa) y `logo-compact.svg` (16–48 px), rasterizados con WPF |
 
 Se regenera desde el vector, no se edita a mano. El comando y los criterios de
 verificación están en [branding/BRAND.md](branding/BRAND.md).
@@ -24,7 +24,8 @@ Identidad de la marca. Resumen:
 
 | Archivo | Función |
 | --- | --- |
-| `logo.svg` | Marca de producción: monograma R en curvas sobre baldosa verde‑cian |
+| `logo.svg` | Marca de producción completa: marco degradado, panel oscuro, R y cuchilla |
+| `logo-compact.svg` | Variante compacta para 16–48 px |
 | `concept-a-r-tile.svg` | Concepto A aprobado, con la R como texto editable |
 | `concept-b-r-chevrons.svg` · `concept-c-r-gauge.svg` | Alternativas descartadas para el icono |
 | `wordmark.svg` · `lockup.svg` | Logotipo y lockup horizontal |

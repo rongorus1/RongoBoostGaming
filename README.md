@@ -9,15 +9,15 @@ explícitas.
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](#compilar-y-ejecutar)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.0.0)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 [![Privacidad](https://img.shields.io/badge/telemetr%C3%ADa-ninguna-success)](PRIVACY.md)
-[![Red](https://img.shields.io/badge/red-ninguna-success)](PRIVACY.md)
+[![Red](https://img.shields.io/badge/red-solo%20actualizaciones-success)](PRIVACY.md)
 
-> **Estado: v1.0.0 publicada el 29/11/2026.** El motor de limpieza de
-> `RongoBoost.Core` está completo y cubierto por el SelfTest; la interfaz tiene
-> Inicio, Limpiar, Avanzado, Historial y Acerca de implementadas, con tema
-> oscuro. Descarga en [Releases](https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.0.0);
+> **Estado: v1.1.0 publicada el 30/11/2026.** Limpieza con plan, salud del sistema
+> (SFC/DISM/CHKDSK), diagnóstico de drivers y redistribuibles, recomendaciones con
+> fuente y comprobación de actualizaciones desde GitHub. Descarga en
+> [Releases](https://github.com/rongorus1/RongoBoostGaming/releases/latest);
 > sin instalador (ZIP portable). Ver [Estado](#estado).
 
 ---
@@ -64,7 +64,8 @@ Principios de diseño:
   plan que contiene **IDs de grupo, nunca rutas**.
 - **Guardas en el punto de uso.** El proceso elevado revalida el plan completo
   y cada ruta antes de tocar el disco.
-- **Sin red, sin telemetría y sin paquetes NuGet.** Solo BCL y WPF.
+- **Sin telemetría y sin paquetes NuGet.** La única salida es la comprobación de
+  versión contra GitHub, desactivable. Solo BCL y WPF.
 
 ## Qué no es
 
@@ -82,8 +83,8 @@ Principios de diseño:
 
 ## Estado
 
-Versión: **1.0.0**, publicada el **29/11/2026** en
-[GitHub Releases](https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.0.0)
+Versión: **1.1.0**, publicada el **30/11/2026** en
+[GitHub Releases](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
 (portable, sin instalador).
 
 ### Implementado
@@ -117,7 +118,7 @@ El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Capturas
 
-Capturas reales de la versión 1.0.0 en un equipo de pruebas. El proceso y la
+Capturas reales de la versión 1.1.0 en un equipo de pruebas. El proceso y la
 lista de comprobación están en [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
 | Inicio | Limpiar |
@@ -267,8 +268,9 @@ Reglas inmutables, listas de raíces y comprobaciones por elemento en
 
 ## Privacidad
 
-**Sin telemetría, sin analítica, sin red.** La aplicación no abre conexiones,
-no comprueba actualizaciones y no envía datos. Todo ocurre en el equipo local.
+**Sin telemetría y sin analítica.** La única conexión es la comprobación de
+versión contra la API pública de GitHub, desactivable desde Acerca de; no se
+envía ningún dato tuyo. Todo lo demás ocurre en el equipo local.
 
 Datos locales que puede generar:
 
@@ -277,6 +279,8 @@ Datos locales que puede generar:
 | `%LOCALAPPDATA%\RongoBoostApp\historial.csv` | Historial de pasadas (fecha, modo, espacio antes/después, grupos). |
 | `%LOCALAPPDATA%\RongoBoostApp\logs\run_*.log` | Registro por pasada con resultado por grupo. |
 | `%TEMP%\RongoBoostApp\plan-<guid>\` | Plan temporal e informe; se elimina al terminar. |
+| `%LOCALAPPDATA%\RongoBoostApp\settings.json` | Preferencias de actualización y versión omitida. |
+| `%LOCALAPPDATA%\RongoBoostApp\update-cache.json` | Última respuesta de GitHub, para no repetir la consulta. |
 
 Se leen metadatos (nombres, tamaños, fechas y atributos), nunca el contenido de
 los archivos. Detalle en [PRIVACY.md](PRIVACY.md).
@@ -303,14 +307,14 @@ paleta paralela: fondo `#0B1220`, superficie `#16233A`, verde `#38E07B`, cian
 (`#06121F` sobre `#38E07B`) y el par más bajo de la paleta es 8.48:1, el texto
 secundario sobre el fondo: todos por encima de AA.
 
-El icono de la aplicación es el monograma **A · R Tile**: una R en tinta
-`#06121F` centrada sobre una baldosa con degradado verde‑cian. Es la única de
-las propuestas que sigue siendo legible a 16 px, que es el tamaño al que
-Windows dibuja el icono en la barra de tareas. `assets/rongo.ico` incluye los
-siete tamaños (16–256 px) con transparencia real.
+El icono de la aplicación es el monograma con marco degradado, panel oscuro y
+cuchilla diagonal: la marca completa de 64 a 256 px y una variante compacta
+—baldosa y R, sin marco— de 16 a 48 px, que es el tamaño al que Windows dibuja
+la barra de tareas. `assets/rongo.ico` incluye los siete tamaños con
+transparencia real.
 
-- Marca de producción: [assets/branding/logo.svg](assets/branding/logo.svg)
-  (R convertida a curvas, sin dependencia de fuente).
+- Marca de producción: [assets/branding/logo.svg](assets/branding/logo.svg) y su
+  variante compacta [logo-compact.svg](assets/branding/logo-compact.svg).
 - Logotipo y lockup: `wordmark.svg` y `lockup.svg`.
 - Manual completo —construcción, tamaños mínimos medidos, espacio de respeto y
   usos prohibidos— en [assets/branding/BRAND.md](assets/branding/BRAND.md).

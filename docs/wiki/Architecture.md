@@ -155,9 +155,11 @@ Solo para grupos **Importante** y solo con `AllowProtected = true`:
 
 En la página Avanzado, el modo real exige escribir exactamente `BORRAR`.
 
-## Sin red y sin dependencias
+## Una sola conexión y sin dependencias
 
-- No hay `HttpClient`, sockets ni actualizador en la aplicación.
+- El único cliente HTTP está en `Core/Updates` y solo consulta la API pública de
+  GitHub para comprobar la versión; se desactiva desde Acerca de. No hay sockets
+  ni actualizador automático.
 - No hay paquetes NuGet: `NuGet.config` no declara fuentes.
 - Las llamadas nativas (SMBIOS, DXGI, `IsUserAnAdmin`) están encapsuladas y
   degradan a un valor de reserva si fallan.

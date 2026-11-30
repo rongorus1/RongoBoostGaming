@@ -75,7 +75,7 @@ cadena de ejecución.
 | Ruta fuera de raíz | Normalización canónica, contención por segmento, vetos | Implementado |
 | *Reparse point* o TOCTOU | Rechazo de enlaces y revalidación antes de borrar | Implementado |
 | Borrado parcial con plan inválido | Validación todo o nada | Implementado |
-| Dependencia comprometida | Cero paquetes NuGet, sin red | Implementado |
+| Dependencia comprometida | Cero paquetes NuGet; única salida HTTPS a `api.github.com`, sin cuerpo ni identificadores | Implementado |
 | Binario sustituido en disco | Instalación en ruta no escribible + firma | **Planificado** |
 | Logs con rutas personales | Logs locales; el usuario debe revisarlos antes de compartir | Parcial |
 | Plan alterado entre revisión y ejecución | Hash del plan aprobado | **Planificado** |
@@ -141,7 +141,7 @@ cadena de ejecución.
 
 - **Riesgo:** los logs locales contienen rutas con nombres de usuario y se
   comparten en un reporte de error.
-- **Mitigación aplicada:** logs locales, sin red, en
+- **Mitigación aplicada:** logs locales, sin envío a ningún servidor, en
   `%LOCALAPPDATA%\RongoBoostApp\logs`, que el usuario puede borrar.
 - **Pendiente:** retención automática limitada y opción de limpiar logs desde la
   interfaz. Mientras tanto, revisa los logs antes de adjuntarlos a un issue.

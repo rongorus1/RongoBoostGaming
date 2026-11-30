@@ -1,8 +1,9 @@
 # Privacidad
 
-Rongo Gaming Boost funciona **sin conexión**: no envía datos a ningún servidor,
-no incluye telemetría ni analítica y no comprueba actualizaciones. Todo el
-procesamiento ocurre en el equipo del usuario.
+Rongo Gaming Boost **no envía datos personales**: no incluye telemetría ni
+analítica. Su única conexión saliente es la comprobación de versión contra la API
+pública de GitHub, que se puede desactivar; con ella desactivada, no abre ninguna
+conexión. Todo lo demás ocurre en el equipo del usuario.
 
 ## Resumen
 
@@ -10,7 +11,7 @@ procesamiento ocurre en el equipo del usuario.
 | --- | --- |
 | ¿Recoge datos personales? | No. |
 | ¿Usa telemetría o analítica? | No. |
-| ¿Abre conexiones de red? | No, la aplicación no incluye cliente HTTP ni sockets. |
+| ¿Abre conexiones de red? | Solo la comprobación de versión (`api.github.com`), desactivable. |
 | ¿Lee el contenido de archivos? | No; solo metadatos (nombre, tamaño, fechas, atributos). |
 | ¿Envía logs? | No; se quedan en `%LOCALAPPDATA%`. |
 | ¿Se puede usar sin cuenta? | Sí; no hay cuentas ni identificadores. |
@@ -42,9 +43,11 @@ de navegación, credenciales ni documentos personales.
 | `%TEMP%\RongoBoostApp\plan-<guid>\plan.json` | Plan con IDs de grupo, `DryRun` y `AllowProtected`. | No |
 | `%TEMP%\RongoBoostApp\plan-<guid>\` (informe) | Informe JSON de la pasada: resultados por grupo y recuentos. | No |
 | `%TEMP%\RongoBoostApp\plan-<guid>\` | Se elimina al terminar; si el proceso elevado sigue escribiendo, Windows la limpia después. | — |
+| `%LOCALAPPDATA%\RongoBoostApp\settings.json` | Preferencias: comprobar actualizaciones al iniciar y versión omitida. | No |
+| `%LOCALAPPDATA%\RongoBoostApp\update-cache.json` | Última respuesta de GitHub: versión, notas, URL y ETag. | No |
 
-No hay archivo de ajustes ni base de datos. No se crea ninguna entrada en el
-registro, servicio, controlador ni tarea programada.
+No hay base de datos ni más ajustes que los dos archivos anteriores. No se crea
+ninguna entrada en el registro, servicio, controlador ni tarea programada.
 
 ### Los logs contienen rutas
 
@@ -64,11 +67,15 @@ no modifica su tipo de inicio.
 
 ## Red
 
-- La aplicación **no** abre conexiones.
+- La única conexión es un `GET` a
+  `https://api.github.com/repos/rongorus1/RongoBoostGaming/releases/latest` con el
+  `User-Agent` del producto. Sin cuerpo, sin identificadores y sin cookies.
+- Ocurre al iniciar (límite de 6 s) si la comprobación está activa, y al pulsar
+  «Buscar actualizaciones». Se desactiva en Acerca de.
+- La respuesta se cachea en `update-cache.json` para no repetir la consulta.
 - El build es offline: `NuGet.config` no declara fuentes y no hay paquetes.
 - Excepción de desarrollo: publicar self-contained puede requerir descargar los
-  *runtime packs* de .NET. Eso lo hace `dotnet publish`, no la aplicación, y solo
-  si habilitas una fuente NuGet.
+  *runtime packs* de .NET. Eso lo hace `dotnet publish`, no la aplicación.
 
 ## Menores y datos sensibles
 
@@ -91,8 +98,8 @@ sistema.
 
 Cualquier cambio se anota en
 [CHANGELOG.md](https://github.com/rongorus1/RongoBoostGaming/blob/main/CHANGELOG.md).
-Si en el futuro se añadiera cualquier forma de conexión de red, se documentará
-aquí y requerirá consentimiento explícito del usuario.
+Si en el futuro se añadiera cualquier otra conexión de red, se documentará aquí
+antes de publicarla.
 
 ## Contacto
 

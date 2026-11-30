@@ -133,7 +133,8 @@ Estas reglas no admiten excepción, ni parámetro, ni "modo avanzado":
 9. No se borra nada que esté fuera del volumen de la raíz del plan (sin saltos
    entre unidades).
 10. Toda operación queda registrada en un log local con resultado por elemento.
-11. Sin red: el ejecutor no descarga nada, ni valida nada online.
+11. Sin descargas: el ejecutor no descarga ni valida nada en línea. La
+    comprobación de versión vive en el proceso no elevado y es desactivable.
 12. Cualquier nueva categoría o raíz requiere revisión de seguridad y un ADR.
 
 ## Comprobaciones antes de borrar (por elemento)

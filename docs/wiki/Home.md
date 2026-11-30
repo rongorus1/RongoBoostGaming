@@ -4,8 +4,8 @@ Documentación de usuario y de proyecto de **Rongo Gaming Boost**, una utilidad
 de escritorio para Windows que libera espacio eliminando residuos del sistema
 con un plan que el usuario revisa y aprueba.
 
-> **Versión 1.0.0 publicada el 29/11/2026.** Descarga el ZIP portable desde
-> [Releases](https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.0.0).
+> **Versión 1.1.0 publicada el 30/11/2026.** Descarga el ZIP portable desde
+> [Releases](https://github.com/rongorus1/RongoBoostGaming/releases/latest).
 > No hay instalador: `self-contained` no requiere .NET; `framework-dependent`
 > requiere .NET 8 Desktop Runtime.
 
@@ -51,7 +51,8 @@ con un plan que el usuario revisa y aprueba.
    el plan.
 3. **Guardas en el punto de uso.** El ejecutor revalida plan y rutas antes de
    tocar el disco.
-4. **Sin red, sin telemetría, sin dependencias NuGet.** Solo BCL y WPF.
+4. **Sin telemetría ni dependencias NuGet.** La única conexión es la comprobación
+   de versión, desactivable. Solo BCL y WPF.
 
 ## Enlaces del repositorio
 

@@ -19,7 +19,7 @@ Limpieza segura para Windows: plan aprobado, simulación y sin telemetría.
 ```
 
 ```text
-Libera espacio en Windows 10/11 con un plan que tú revisas. WPF, .NET 8, sin red.
+Libera espacio en Windows 10/11 con un plan que tú revisas. WPF, .NET 8, sin telemetría.
 ```
 
 Evita en la descripción: promesas de FPS, «optimizador», «todo en uno»,

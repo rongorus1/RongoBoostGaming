@@ -6,10 +6,27 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.1.0] — 2026-11-30
 
 ### Added
 
+- **Comprobación de actualizaciones.** La aplicación consulta la última release en
+  GitHub al iniciar y avisa en pantalla si hay una versión nueva, con enlace a las
+  notas y opción de omitir esa versión o desactivar la comprobación. El comando
+  `--check-updates` permite comprobarlo sin abrir la interfaz.
+- **Salud del sistema.** Seis comandos oficiales de Microsoft (SFC, DISM
+  CheckHealth/ScanHealth/RestoreHealth/AnalyzeComponentStore y CHKDSK /scan) con
+  lista blanca, salida en vivo y elevación por ayudante; ninguno se ejecuta sin
+  una acción explícita.
+- **Diagnóstico del equipo.** Inventario de drivers por `pnputil` con respaldo por
+  registro, detección de dispositivos con problemas y comprobación de los
+  redistribuibles que piden los juegos (Visual C++ x64/x86, DirectX heredado,
+  .NET Desktop 8 y Media Feature Pack).
+- **Recomendaciones.** Trece reglas basadas en el equipo, cada una con su fuente,
+  su riesgo y si es reversible; ninguna promete FPS y ninguna se aplica sola.
+- **Marca nueva.** Monograma con marco degradado, panel oscuro y cuchilla
+  diagonal, en dos niveles de detalle; `assets/rongo.ico` regenerado con siete
+  tamaños y transparencia real.
 - `SUPPORT.md` con canales de ayuda, qué incluir en un reporte y qué datos no
   publicar.
 - `.github/CODEOWNERS` con `@rongorus1` como propietario por defecto.
@@ -30,9 +47,14 @@ y el proyecto se adhiere a
 
 ### Changed
 
-- **Icono de la aplicación.** `assets/rongo.ico` pasa a la marca A (`R` en
-  curvas sobre baldosa verde‑cian) con siete tamaños de 16 a 256 px y alfa real,
-  en lugar del icono heredado. README y `assets/README.md` documentan la marca.
+- **Privacidad y red.** La comprobación de versión es la única conexión saliente
+  (`api.github.com`, sin cuerpo ni identificadores) y se puede desactivar. README,
+  PRIVACY, SECURITY, ARCHITECTURE, SAFETY, la wiki y la interfaz dejan de afirmar
+  "sin red" y describen la conexión real.
+- **Icono de la aplicación.** `assets/rongo.ico` pasa al monograma con marco
+  degradado, panel oscuro y cuchilla diagonal, en dos niveles de detalle (silueta
+  simple de 16 a 48 px, marca completa de 64 a 256 px). README, `assets/README.md`
+  y `BRAND.md` documentan la marca.
 - **Licencia MIT.** `LICENSE` pasa del texto propietario al texto estándar MIT
   (`Copyright (c) 2026 Rongorus`). README, CONTRIBUTING, SECURITY, PRIVACY y la
   wiki se actualizan para reflejarlo.

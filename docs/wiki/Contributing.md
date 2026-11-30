@@ -47,7 +47,8 @@ Requisitos para fusionar:
 - **0 errores y 0 advertencias.**
 - `SELFTEST OK` y código de salida `0`.
 - Cobertura nueva en el SelfTest para cada guarda, grupo o regla del plan.
-- Sin red, sin telemetría y sin paquetes externos.
+- Sin telemetría ni paquetes externos; la única conexión es la comprobación de
+  versión, desactivable.
 
 ### Qué probar según el cambio
 

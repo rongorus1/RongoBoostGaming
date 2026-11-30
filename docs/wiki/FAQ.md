@@ -18,9 +18,12 @@ soporte comercial ni garantías. Ver
 
 ### ¿Necesita internet?
 
-No. La aplicación no abre conexiones, no comprueba actualizaciones y no tiene
-telemetría. Solo el desarrollo necesita red para clonar el repositorio y, si
-publicas self-contained, para los *runtime packs* de .NET.
+No para funcionar. La aplicación no envía datos a ningún servidor y no tiene
+telemetría. Si la comprobación de actualizaciones está activa, hace una petición
+`GET` a la API pública de GitHub para leer la última versión publicada; no envía
+nada tuyo y puedes desactivarla en Acerca de. Solo el desarrollo necesita red
+para clonar el repositorio y, si publicas self-contained, para los *runtime
+packs* de .NET.
 
 ### ¿Funciona en Windows 10 y 11?
 

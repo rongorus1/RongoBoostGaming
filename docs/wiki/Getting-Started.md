@@ -6,10 +6,10 @@ hacer una primera pasada **sin borrar nada**.
 ## Descargar (sin compilar)
 
 Descarga el ZIP portable de
-[Releases](https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.0.0):
+[Releases](https://github.com/rongorus1/RongoBoostGaming/releases/latest):
 
-- `RongoBoost-1.0.0-win-x64-self-contained.zip`: no requiere instalar .NET.
-- `RongoBoost-1.0.0-win-x64-framework-dependent.zip`: requiere .NET 8 Desktop Runtime.
+- `RongoBoost-1.1.0-win-x64-self-contained.zip`: no requiere instalar .NET.
+- `RongoBoost-1.1.0-win-x64-framework-dependent.zip`: requiere .NET 8 Desktop Runtime.
 
 Descomprime y ejecuta `RongoBoost.App.exe`. La app arranca sin administrador;
 pedirá UAC al limpiar. Si SmartScreen avisa, usa «Más información → Ejecutar de

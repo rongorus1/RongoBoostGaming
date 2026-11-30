@@ -2,7 +2,7 @@
 
 Procedimiento para versionar, compilar y publicar Rongo Gaming Boost. Nada de
 este documento implica que exista una release publicada: a día de hoy la versión
-1.0.0 está **en preparación**.
+1.1.0 está **publicada**.
 
 ## Versionado
 

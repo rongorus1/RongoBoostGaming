@@ -2,14 +2,14 @@
 
 ## Resumen
 
-Rongo Gaming Boost funciona **sin conexión**: no envía datos a ningún servidor,
-no incluye telemetría ni analítica y no comprueba actualizaciones. Todo el
-procesamiento ocurre en el equipo del usuario.
+Rongo Gaming Boost **no envía datos personales**: no incluye telemetría ni
+analítica, y no hay cuentas ni identificadores. Su única conexión saliente es la
+comprobación de versión contra la API pública de GitHub, que se puede desactivar;
+con ella desactivada, la aplicación no abre ninguna conexión.
 
-> Estado: v1.0.0 en preparación. El motor de limpieza está completo y la interfaz
-> tiene Inicio, Limpiar e Historial implementadas; Avanzado sigue en
-> implementación. Esta política describe el comportamiento real del código
-> actual y se actualizará si cambia.
+> Estado: v1.1.0 (30/11/2026). La interfaz tiene las cinco páginas, el ejecutor
+> de salud y el diagnóstico del equipo. Esta política describe el comportamiento
+> real del código actual y se actualizará si cambia.
 
 ## Qué datos recoge la aplicación
 
@@ -18,15 +18,27 @@ instalación. No se recogen estadísticas de uso ni se crean cuentas.
 
 ## Qué datos se transmiten
 
-**Ninguno.** La aplicación no abre conexiones de red: no hay cliente HTTP, ni
-sockets, ni actualizador. Tampoco se incluyen SDK de terceros que puedan
-hacerlo.
+**Una sola petición, y solo para comprobar la versión.** La aplicación hace un
+`GET` a `https://api.github.com/repos/rongorus1/RongoBoostGaming/releases/latest`
+con el `User-Agent` del producto (`RongoBoost/<versión>`) y las cabeceras
+estándar de HTTP. No envía cuerpo, ni identificadores de usuario, equipo o
+instalación, ni cookies, ni parámetros propios.
 
-Las únicas comunicaciones posibles son las de las herramientas de desarrollo al
-construir el proyecto (`dotnet restore`, `dotnet build`, `dotnet publish`). Este
-repositorio no declara fuentes NuGet, así que el build es offline; publicar
-self-contained puede requerir descargar los *runtime packs* de .NET, y eso es una
-decisión explícita del desarrollador.
+Cuándo ocurre: al iniciar la aplicación, si la comprobación está activa, con un
+límite de 6 segundos; y cuando pulsas «Buscar actualizaciones» en Acerca de.
+GitHub ve la dirección IP de origen, como en cualquier petición web. La respuesta
+se guarda en caché local (`update-cache.json`) para no repetirla.
+
+Cómo se desactiva: interruptor «Comprobar actualizaciones al iniciar» en Acerca
+de, o el botón «Desactivar» del aviso de versión nueva. Con la comprobación
+desactivada no se abre ninguna conexión.
+
+No hay ningún otro cliente HTTP, socket, SDK de terceros ni actualizador
+automático. Las únicas comunicaciones restantes son las de las herramientas de
+desarrollo al construir el proyecto (`dotnet restore`, `dotnet build`,
+`dotnet publish`); el repositorio no declara fuentes NuGet, así que el build es
+offline, y publicar self-contained puede requerir descargar los *runtime packs*
+de .NET, decisión explícita del desarrollador.
 
 ## Qué se lee del sistema
 
@@ -53,10 +65,12 @@ personales, correo, historial de navegación ni credenciales.
 | `%LOCALAPPDATA%\RongoBoostApp\logs\run_*.log` | Resultado por grupo y por entrada, con rutas afectadas y motivos de omisión. | **Sí** |
 | `%TEMP%\RongoBoostApp\plan-<guid>\plan.json` | Plan con IDs de grupo, `DryRun`, `AllowProtected`, versión y fecha. | No |
 | `%TEMP%\RongoBoostApp\plan-<guid>\` (informe) | Informe JSON: resultados por grupo y recuentos. | No |
+| `%LOCALAPPDATA%\RongoBoostApp\settings.json` | Preferencias: comprobar actualizaciones al iniciar y versión omitida. | No |
+| `%LOCALAPPDATA%\RongoBoostApp\update-cache.json` | Última respuesta de GitHub: versión, notas, URL y ETag. | No |
 
 La carpeta temporal del plan se elimina al terminar; si el proceso elevado sigue
-escribiendo, Windows la limpia después. No hay archivo de ajustes ni base de
-datos.
+escribiendo, Windows la limpia después. No hay base de datos ni más ajustes que
+los dos archivos anteriores.
 
 ### Los logs contienen rutas
 

@@ -12,7 +12,7 @@ Guía para capturar, revisar y publicar las imágenes de la aplicación.
 | `docs/assets/screenshots/acerca.png` | Acerca de | Disponible |
 | `docs/assets/screenshots/avanzado.png` | Avanzado | Disponible |
 
-Las capturas actuales son de la versión 1.0.0, con el tema oscuro corregido y
+Las capturas actuales son de la versión 1.1.0, con el tema oscuro corregido y
 un tamaño de **1100 × 720**. La de Avanzado se tomó con `PrintWindow` para que
 la ventana pueda estar tapada por otras aplicaciones.
 
