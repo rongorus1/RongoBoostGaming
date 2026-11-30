@@ -8,7 +8,7 @@
 La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](.github/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.2.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.3.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
@@ -25,7 +25,8 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 |---|---|
 | **Limpieza con plan.** 44 grupos en cuatro niveles: 13 Seguro, 18 Medio, 3 Importante y 10 Trabajo. Los de Trabajo están bloqueados por construcción. | **Salud del sistema.** SFC, DISM y CHKDSK con lista blanca, riesgo visible y elevación solo al ejecutar. |
 | **Diagnóstico.** Drivers por clase, dispositivos con problemas y los redistribuibles que piden los juegos: Visual C++, DirectX heredado, .NET y Media Pack. | **Recomendaciones.** Trece reglas con fuente, riesgo y reversibilidad. Ninguna promete FPS y ninguna se aplica sola. |
-| **Actualizaciones.** Aviso al arrancar si hay versión nueva, con notas, opción de omitir y de desactivar. | **Historial.** Cada pasada en CSV y un log por ejecución, en `%LOCALAPPDATA%\RongoBoostApp`. |
+| **Actualizaciones.** Aviso al arrancar si hay versión nueva, con notas, opción de omitir y de desactivar. | **Tema claro y oscuro.** Cambio en caliente desde Ajustes, con la paleta clara medida para no perder contraste. |
+| **Historial.** Cada pasada en CSV y un log por ejecución, en `%LOCALAPPDATA%\RongoBoostApp`. | **Ajustes.** Datos locales y dos fondos de escritorio de marca, con restauración del anterior. |
 
 ## Cómo funciona
 
@@ -64,6 +65,10 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 |:---:|:---:|
 | ![Recomendaciones](docs/assets/screenshots/recomendaciones.png) | ![Ajustes](docs/assets/screenshots/ajustes.png) |
 
+| Ajustes en claro | Inicio en claro |
+|:---:|:---:|
+| ![Ajustes con el tema claro](docs/assets/screenshots/ajustes-claro.png) | ![Inicio con el tema claro](docs/assets/screenshots/inicio-claro.png) |
+
 | Inicio | Avanzado |
 |:---:|:---:|
 | ![Inicio](docs/assets/screenshots/inicio.png) | ![Avanzado](docs/assets/screenshots/avanzado.png) |
@@ -80,7 +85,7 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 |---|---|---|
 | **1.0** | Limpieza con plan, elevación por plan, historial y limpieza profunda. | Publicada |
 | **1.1** | Actualizaciones, motores de salud/diagnóstico/recomendaciones y marca nueva. | Publicada |
-| **1.2** | Páginas de Salud, Diagnóstico, Recomendaciones y Ajustes, con fondos de marca. | Publicada |
+| **1.3** | Tema claro y oscuro, cultura es-ES y correcciones de fondo y salud. | Publicada |
 
 El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -112,7 +117,7 @@ RongoBoostApp/
 ├─ src/
 │  ├─ RongoBoost.Core/        # net8.0 · motor, guardas y diagnósticos (sin UI)
 │  └─ RongoBoost.App/         # net8.0-windows · WPF, MVVM y CLI
-├─ tests/RongoBoost.SelfTest/ # net8.0 · 633 comprobaciones, sin frameworks
+├─ tests/RongoBoost.SelfTest/ # net8.0 · 643 comprobaciones, sin frameworks
 ├─ assets/                    # icono y material de marca
 ├─ docs/                      # arquitectura, seguridad, release, ADR y wiki
 ├─ build/                     # build.ps1 y publish.ps1

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using RongoBoost.App.Cli;
 using RongoBoost.App.Services;
@@ -19,6 +20,10 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // La interfaz esta escrita en espanol: sin fijar la cultura, los
+        // numeros salen con punto decimal y las fechas en formato ingles.
+        ApplyCulture();
 
         var request = CliParser.Parse(e.Args);
         if (request.Status != CliParseStatus.None)
@@ -45,5 +50,17 @@ public partial class App : Application
 
         MainWindow = window;
         window.Show();
+
+        // La barra de titulo necesita el HWND, que solo existe tras Show.
+        TitleBarTheme.Apply(window, string.Equals(theme.Current, ThemeService.Dark, StringComparison.Ordinal));
+    }
+
+    private static void ApplyCulture()
+    {
+        var spanish = new CultureInfo("es-ES");
+        CultureInfo.CurrentCulture = spanish;
+        CultureInfo.CurrentUICulture = spanish;
+        CultureInfo.DefaultThreadCurrentCulture = spanish;
+        CultureInfo.DefaultThreadCurrentUICulture = spanish;
     }
 }

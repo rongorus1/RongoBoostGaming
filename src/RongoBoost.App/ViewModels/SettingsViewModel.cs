@@ -537,7 +537,8 @@ public sealed class SettingsViewModel : PageViewModel
 
         LocalDataSizeText = size.Files == 0
             ? "0 B · 0 archivos"
-            : $"{SizeFormatter.Format(size.Bytes)} en {size.Files} archivo(s)";
+            : $"{SizeFormatter.Format(size.Bytes)} en " +
+              (size.Files == 1 ? "1 archivo" : size.Files + " archivos");
     }
 
     private void OpenDataFolder()

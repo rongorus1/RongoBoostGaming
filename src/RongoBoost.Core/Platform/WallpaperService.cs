@@ -183,6 +183,16 @@ public sealed class WallpaperService
                     canonical,
                     "El archivo del fondo ya no existe.");
             }
+
+            // Un enlace dentro de la carpeta permitida podria apuntar fuera:
+            // se exige un archivo real, no un punto de reanalisis.
+            if ((File.GetAttributes(canonical) & FileAttributes.ReparsePoint) != 0)
+            {
+                return new WallpaperResult(
+                    WallpaperStatus.InvalidPath,
+                    canonical,
+                    "El fondo debe ser un archivo real, no un enlace.");
+            }
         }
         catch (Exception)
         {

@@ -100,6 +100,7 @@ public sealed class ThemeService
             if (string.Equals(found, desired, StringComparison.OrdinalIgnoreCase))
             {
                 // Ya está el tema pedido: no se recarga para no parpadear.
+                TitleBarTheme.Apply(string.Equals(target, Dark, StringComparison.Ordinal));
                 return true;
             }
 
@@ -111,6 +112,7 @@ public sealed class ThemeService
             {
                 Source = new Uri(prefix + desired, UriKind.RelativeOrAbsolute),
             };
+            TitleBarTheme.Apply(string.Equals(target, Dark, StringComparison.Ordinal));
             return true;
         }
 

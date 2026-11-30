@@ -6,6 +6,31 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.3.0] — 2026-11-30
+
+### Added
+
+- **Tema claro y oscuro, con cambio en caliente.** Selector en *Ajustes* que se
+  aplica sin reiniciar y se recuerda entre sesiones. Los pinceles viven en dos
+  diccionarios y el resto de la interfaz los consume de forma dinámica.
+- La **barra de título** sigue al tema mediante el modo inmersivo de DWM.
+- Paleta clara medida: el acento pasa a `#0E7A4B` porque el verde de marca
+  `#38E07B` da 1.73:1 sobre blanco; el contraste renderizado queda en 14.66:1
+  (texto/fondo) y 5.38:1 (blanco sobre el botón primario).
+
+### Changed
+
+- **Cultura es-ES al arrancar.** Los tamaños usan coma decimal («4,2 KB») y las
+  fechas salen en formato español; antes el proceso corría en inglés.
+- El tamaño de los datos locales usa singular y plural correctos.
+
+### Fixed
+
+- **Fondo de escritorio.** Aplicar y restaurar dejaba el fondo de la app puesto
+  en algunos flujos; el servicio ahora rechaza enlaces y conserva el original.
+- **Salud con informe preexistente.** Devolvía 3 sin escribir el motivo; ahora
+  borra el informe previo y devuelve 4 con `RequiresElevation`.
+
 ## [1.2.0] — 2026-11-30
 
 ### Added
