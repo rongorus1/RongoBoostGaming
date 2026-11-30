@@ -68,12 +68,14 @@ B y C comparten lienzo y márgenes con A, así que se pueden intercambiar sin re
 
 ## 4. Logotipo y lockup
 
-**D · Logotipo** (`wordmark.svg`, 1000 × 440). Márgenes medidos: 34 px izquierda y 33.5 px derecha
-a escala 1×; superior 100.5, inferior 101.5. Barra de acento `#38E07B` de 14 × 176, `RONGO` en
-Segoe UI Black 226 con tracking +10, `GAMING BOOST` en Segoe UI Bold 54 con tracking +17.
+**D · Logotipo** (`wordmark.svg`, 1000 × 440). Márgenes medidos sobre el PNG a 2× con alfa ≥ 128:
+34 px izquierda y 33.5 px derecha a escala 1×; superior 100, inferior 101 (el borde antialiasado
+mueve ±0.5 px). Barra de acento `#38E07B` de 14 × 176, `RONGO` en Segoe UI Black 226 con tracking
++10, `GAMING BOOST` en Segoe UI Bold 54 con tracking +17.
 
 **E · Lockup** (`lockup.svg`, 800 × 420). Baldosa de 240 px, texto a 96 px de la baldosa. Márgenes
-medidos: 40 px izquierda, 41.5 derecha, 90 arriba y abajo. Es la versión para README, cabecera y web.
+medidos con el mismo método: 40 izquierda, 41.5 derecha, 90 arriba y 90.5 abajo. Es la versión
+para README, cabecera y web.
 
 Reglas:
 

@@ -299,8 +299,9 @@ Nada de lo planificado está implementado. Ver [docs/ROADMAP.md](docs/ROADMAP.md
 
 La identidad se construye con la paleta de la propia aplicación, no con una
 paleta paralela: fondo `#0B1220`, superficie `#16233A`, verde `#38E07B`, cian
-`#35C2D6` y texto `#E6EDF7`. El contraste mínimo de la marca es 10.88:1
-(`#06121F` sobre `#38E07B`).
+`#35C2D6` y texto `#E6EDF7`. La R sobre la baldosa queda en 10.88:1
+(`#06121F` sobre `#38E07B`) y el par más bajo de la paleta es 8.48:1, el texto
+secundario sobre el fondo: todos por encima de AA.
 
 El icono de la aplicación es el monograma **A · R Tile**: una R en tinta
 `#06121F` centrada sobre una baldosa con degradado verde‑cian. Es la única de
