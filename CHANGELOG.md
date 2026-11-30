@@ -29,8 +29,7 @@ y el proyecto se adhiere a
   Recomendaciones, Avanzado, Historial, Ajustes y Acerca de.
 - **README rediseñado**: de 377 a 129 líneas, con la marca al frente, captura
   principal, funciones en tabla y el detalle plegado en desplegables.
-- El contador de comprobaciones del SelfTest pasa a 633 (41 del colector de
-  hechos y 39 del servicio de fondos).
+- El contador de comprobaciones del SelfTest pasa a 633.
 
 ## [1.1.0] — 2026-11-30
 
