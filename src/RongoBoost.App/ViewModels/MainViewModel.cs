@@ -63,8 +63,12 @@ public sealed class MainViewModel : ObservableObject
                 "\uE80F",
                 new InicioViewModel(services, () => NavigateTo("Limpiar"))),
             new NavigationItem("Limpiar", "\uE74D", new LimpiarViewModel(services)),
+            new NavigationItem("Salud", "\uE930", new HealthViewModel()),
+            new NavigationItem("Diagnóstico", "\uE9D9", new DriversViewModel()),
+            new NavigationItem("Recomendaciones", "\uE82F", new RecommendationsViewModel()),
             new NavigationItem("Avanzado", "\uE713", new AvanzadoViewModel(services)),
             new NavigationItem("Historial", "\uE81C", new HistorialViewModel(services)),
+            new NavigationItem("Ajustes", "\uE115", new SettingsViewModel()),
             new NavigationItem("Acerca de", "\uE946", new AcercaViewModel(services)),
         };
 

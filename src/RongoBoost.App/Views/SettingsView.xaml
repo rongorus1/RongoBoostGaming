@@ -1,0 +1,171 @@
+<UserControl x:Class="RongoBoost.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <StackPanel MaxWidth="920" HorizontalAlignment="Stretch">
+
+        <TextBlock Style="{StaticResource Text.H1}" Text="{Binding Title}" />
+        <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Subtitle}" Margin="0,6,0,0" />
+
+        <!-- Resultado de la última acción: borrado, cambio de fondo o error. -->
+        <Border Background="{StaticResource Brush.BackgroundAlt}"
+                BorderBrush="{StaticResource Brush.Border}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,9"
+                Margin="0,14,0,0"
+                Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding NoticeText}" FontSize="12" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="{x:Type TextBlock}">
+                        <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding NoticeIsError}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Brush.DangerText}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Border>
+
+        <!-- ======================= Datos locales ========================== -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Datos locales" FontSize="16" />
+                <TextBlock Style="{StaticResource Text.Body}" Margin="0,8,0,0"
+                           Text="Todo lo que el producto guarda en este equipo vive en una sola carpeta. No hay nada fuera de ella." />
+
+                <TextBlock Style="{StaticResource Text.Label}" Text="CARPETA" Margin="0,14,0,4" />
+                <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding LocalDataPath}" />
+
+                <TextBlock Style="{StaticResource Text.Label}" Text="TAMAÑO APROXIMADO" Margin="0,12,0,4" />
+                <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding LocalDataSizeText}" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <Button Content="Abrir carpeta"
+                            Command="{Binding OpenDataFolderCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            MinWidth="130" />
+                    <Button Content="Recalcular"
+                            Command="{Binding RefreshCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            MinWidth="110"
+                            Margin="10,0,0,0" />
+                    <Button Content="Borrar datos locales"
+                            Style="{StaticResource Button.Danger}"
+                            Click="DeleteLocalData_Click"
+                            IsEnabled="{Binding IsNotBusy}"
+                            MinWidth="170"
+                            Margin="10,0,0,0" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
+                           Text="Borrar esa carpeta elimina el historial de limpiezas, los registros, los ajustes, el fondo elegido y la caché de actualización. El programa no se toca." />
+            </StackPanel>
+        </Border>
+
+        <!-- ========================= Apariencia ============================= -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource Text.H2}" Text="Apariencia" FontSize="16" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,8,0,0"
+                                   Text="Fondos de escritorio de la marca, a 1920 × 1080." />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Style="{StaticResource Text.Label}" Text="FONDO APLICADO" HorizontalAlignment="Right" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding AppliedWallpaperText}"
+                                   HorizontalAlignment="Right" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding Wallpapers}" Margin="0,14,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource Brush.BackgroundAlt}"
+                                    BorderBrush="{StaticResource Brush.Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="12"
+                                    Margin="0,0,10,0">
+                                <StackPanel>
+                                    <Border CornerRadius="7" Background="{StaticResource Brush.Background}"
+                                            Height="160" ClipToBounds="True">
+                                        <Grid>
+                                            <TextBlock Text="Vista previa no disponible"
+                                                       Style="{StaticResource Text.Caption}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}" />
+                                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                        </Grid>
+                                    </Border>
+
+                                    <TextBlock Style="{StaticResource Text.H2}" FontSize="15"
+                                               Text="{Binding Title}" Margin="0,12,0,0" />
+                                    <TextBlock Style="{StaticResource Text.Caption}"
+                                               Text="{Binding Description}"
+                                               Margin="0,6,0,0" Height="52" />
+                                    <Button Content="Aplicar"
+                                            Command="{Binding ApplyCommand}"
+                                            IsEnabled="{Binding IsAvailable}"
+                                            MinWidth="120"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,12,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                    <Button Content="Restaurar el fondo anterior"
+                            Command="{Binding RestoreWallpaperCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            MinWidth="210" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
+                           Text="{Binding WallpaperNote}" />
+            </StackPanel>
+        </Border>
+
+        <!-- ================= Privacidad y actualizaciones ================== -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Privacidad y actualizaciones" FontSize="16" />
+                <TextBlock Style="{StaticResource Text.Body}" Margin="0,8,0,0"
+                           Text="Sin telemetría ni cuentas. La política completa está en el repositorio y describe exactamente lo que hace el código." />
+
+                <TextBlock Style="{StaticResource Text.Body}" Margin="0,10,0,0">
+                    <Hyperlink Command="{Binding OpenPrivacyCommand}"
+                               Foreground="{StaticResource Brush.Cyan}">
+                        <Run Text="Leer PRIVACY.md en el repositorio" />
+                    </Hyperlink>
+                </TextBlock>
+
+                <Border Style="{StaticResource Divider}" />
+
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding UpdateCheckReminder}" />
+            </StackPanel>
+        </Border>
+
+    </StackPanel>
+</UserControl>

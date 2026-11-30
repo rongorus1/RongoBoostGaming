@@ -15,4 +15,14 @@
     <ProjectReference Include="..\RongoBoost.Core\RongoBoost.Core.csproj" />
   </ItemGroup>
 
+  <!-- Los fondos de marca viajan con el ejecutable: en el publish quedan en
+       assets\wallpapers junto al .exe, que es donde los busca el servicio. -->
+  <ItemGroup>
+    <Content Include="..\..\assets\wallpapers\*.png"
+             Link="assets\wallpapers\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+
 </Project>

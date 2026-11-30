@@ -6,6 +6,32 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.2.0] — 2026-11-30
+
+### Added
+
+- **Página Salud.** Los seis comandos oficiales (SFC, DISM ×4 y CHKDSK) con riesgo
+  visible, confirmación en los que reparan, estado de ejecución, resultado con las
+  últimas líneas del registro y camino alternativo cuando se cancela el UAC.
+- **Página Diagnóstico.** Drivers agrupados por clase con filtro, antigüedad y
+  dispositivos con problema; redistribuibles con estado y enlace oficial.
+- **Página Recomendaciones.** Colector de 13 hechos del equipo (Game Mode, HAGS,
+  paginación, apps de inicio, efectos visuales, temporales, drivers y runtimes) y
+  las 13 reglas del motor, agrupadas por impacto, con fuente y reversibilidad.
+- **Página Ajustes.** Datos locales (ruta, tamaño, abrir, borrar con confirmación)
+  y dos fondos de escritorio de marca (1920 × 1080) con aplicación y restauración
+  del fondo anterior.
+- Los fondos viajan con el ejecutable publicado (`assets\wallpapers`).
+
+### Changed
+
+- **Navegación de nueve secciones**: Inicio, Limpiar, Salud, Diagnóstico,
+  Recomendaciones, Avanzado, Historial, Ajustes y Acerca de.
+- **README rediseñado**: de 377 a 129 líneas, con la marca al frente, captura
+  principal, funciones en tabla y el detalle plegado en desplegables.
+- El contador de comprobaciones del SelfTest pasa a 633 (41 del colector de
+  hechos y 39 del servicio de fondos).
+
 ## [1.1.0] — 2026-11-30
 
 ### Added

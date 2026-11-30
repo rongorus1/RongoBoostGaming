@@ -16,6 +16,15 @@
             <DataTemplate DataType="{x:Type vm:LimpiarViewModel}">
                 <views:LimpiarView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:HealthViewModel}">
+                <views:HealthView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DriversViewModel}">
+                <views:DriversView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RecommendationsViewModel}">
+                <views:RecommendationsView />
+            </DataTemplate>
             <DataTemplate DataType="{x:Type vm:AvanzadoViewModel}">
                 <views:AvanzadoView />
             </DataTemplate>
@@ -24,6 +33,9 @@
             </DataTemplate>
             <DataTemplate DataType="{x:Type vm:AcercaViewModel}">
                 <views:AcercaView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsView />
             </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
