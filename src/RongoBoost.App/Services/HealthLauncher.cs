@@ -75,6 +75,22 @@ public static class HealthLauncher
             return InvalidRequest;
         }
 
+        // Un informe de otra ejecucion no debe parecer el de esta: se borra
+        // antes de lanzar el comando. La ruta ya esta validada y contenida.
+        try
+        {
+            if (File.Exists(request.ResultPath))
+            {
+                File.Delete(request.ResultPath);
+            }
+        }
+        catch (Exception)
+        {
+            // Si el archivo previo no se puede reemplazar, no hay donde dejar
+            // el informe: se trata como peticion invalida, no como fallo interno.
+            return InvalidRequest;
+        }
+
         string? logPath = null;
         if (!string.IsNullOrWhiteSpace(request.LogPath) &&
             !HealthPaths.TryResolve(
