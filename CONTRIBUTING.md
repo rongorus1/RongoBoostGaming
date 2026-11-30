@@ -1,6 +1,6 @@
 # Contribuir a Rongo Gaming Boost
 
-Gracias por el interés. El proyecto está en marcha (v1.1.0, todavía sin
+Gracias por el interés. El proyecto está en marcha (v1.2.0, todavía sin
 publicar), así que las contribuciones más útiles ahora son: reportes de errores
 reproducibles, pruebas en equipos reales y mejoras de documentación.
 
