@@ -311,6 +311,11 @@
                                         <TextBlock Text="{Binding ProviderText}"
                                                    Style="{StaticResource Text.Caption}"
                                                    Margin="0,3,0,0" />
+                                        <TextBlock Text="{Binding HiddenText}"
+                                                   Style="{StaticResource Text.Caption}"
+                                                   Margin="0,2,0,0"
+                                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                                   Visibility="{Binding IsTruncated, Converter={StaticResource BoolToVis}}" />
                                     </StackPanel>
 
                                     <TextBlock Grid.Column="1"
@@ -328,6 +333,25 @@
                                                 Orientation="Horizontal"
                                                 HorizontalAlignment="Right"
                                                 VerticalAlignment="Center">
+                                        <Border Padding="8,2" CornerRadius="9" Margin="0,0,6,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Importance}" Value="Critical">
+                                                            <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Importance}" Value="High">
+                                                            <Setter Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding ImportanceText}"
+                                                       FontSize="10"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                                        </Border>
                                         <Border Style="{StaticResource Badge.Danger}"
                                                 Padding="8,2"
                                                 Visibility="{Binding IsProblem, Converter={StaticResource BoolToVis}}">
@@ -341,6 +365,13 @@
                                             <TextBlock Style="{StaticResource BadgeText.Warning}"
                                                        Text="Desactualizado" />
                                         </Border>
+                                        <Button Content="{Binding UpdateLabel}"
+                                                Command="{Binding OpenUpdateCommand}"
+                                                Style="{StaticResource Button.BannerSubtle}"
+                                                Margin="8,0,0,0"
+                                                Padding="10,4"
+                                                FontSize="11"
+                                                Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>

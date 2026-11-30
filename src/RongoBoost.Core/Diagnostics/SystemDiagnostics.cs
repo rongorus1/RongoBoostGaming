@@ -1,21 +1,23 @@
-using RongoBoost.Core.Models;
 using RongoBoost.Core.Services;
 
 namespace RongoBoost.Core.Diagnostics;
 
 /// <summary>
-/// Diagnostico real de drivers y redistribuibles. Es de solo lectura: no
-/// instala, no descarga y no modifica el registro.
+/// Diagnostico real de dispositivos instalados y redistribuibles. Es de solo
+/// lectura: no instala, no descarga y no modifica el registro.
 ///
 /// Fuentes, en este orden:
-/// - Drivers: <c>pnputil /enum-drivers /format xml</c>; si falla o no encaja,
-///   las claves de clase del registro (Display, Media, Net).
-/// - GPU: <see cref="EnvironmentProbe.CaptureDevice"/> para adaptador y
-///   proveedor, y la clase Display del registro para version y fecha.
+/// - Inventario: claves de clase del registro
+///   (<c>HKLM\SYSTEM\CurrentControlSet\Control\Class\{GUID}\NNNN</c>). Cada
+///   subclave con <c>DriverDesc</c> es un dispositivo instalado, igual que en
+///   el Administrador de dispositivos. Los paquetes fantasma del DriverStore
+///   no tienen entrada de clase, asi que no aparecen.
 /// - Dispositivos con problema: <c>pnputil /enum-devices /problem /format xml</c>.
 ///   No se interpreta texto localizado ni se lee el arbol <c>Enum</c>.
 /// - Redistribuibles: registro (VC++), System32/SysWOW64 (DirectX heredado),
 ///   <c>dotnet --list-runtimes</c> (.NET Desktop 8) y EditionID (ediciones N).
+///
+/// <c>pnputil /enum-drivers</c> ya no se usa: enumera paquetes, no dispositivos.
 ///
 /// Todas las fuentes se pueden inyectar. Ningun fallo sale hacia arriba: la
 /// foto se devuelve parcial con el motivo en <see cref="DiagnosticsSnapshot.Notes"/>.
@@ -25,9 +27,6 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
     /// <summary>Tiempo maximo por comando externo.</summary>
     public static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(20);
 
-    /// <summary>Argumentos de la enumeracion de paquetes de driver.</summary>
-    public const string PnputilDriversArguments = "/enum-drivers /format xml";
-
     /// <summary>Argumentos de la enumeracion de dispositivos con problema.</summary>
     public const string PnputilProblemArguments = "/enum-devices /problem /format xml";
 
@@ -35,12 +34,7 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
     private const string DotnetExecutable = "dotnet";
     private const string DotnetListRuntimesArguments = "--list-runtimes";
 
-    private const string DisplayClassName = "Display";
-    private const string DisplayClassGuid = "4d36e968-e325-11ce-bfc1-08002be10318";
-    private const string MediaClassGuid = "4d36e96c-e325-11ce-bfc1-08002be10318";
-    private const string NetClassGuid = "4d36e972-e325-11ce-bfc1-08002be10318";
-
-    private const string ClassKeyPrefix = @"SYSTEM\CurrentControlSet\Control\Class\";
+    private const string ClassRootKey = @"SYSTEM\CurrentControlSet\Control\Class";
 
     private const string VisualStudioRuntimeKey =
         @"SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes";
@@ -56,25 +50,11 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
 
     private const string CurrentVersionKey = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
 
-    /// <summary>
-    /// Clases de reserva si <c>pnputil</c> no responde. Los nombres de valor
-    /// (DriverVersion, DriverDate, DriverDesc, ProviderName) no estan
-    /// documentados y Microsoft avisa de que pueden cambiar: se leen de forma
-    /// tolerante y la fila se omite si no hay nada util.
-    /// </summary>
-    private static readonly (string ClassName, string Guid)[] FallbackClasses =
-    {
-        (DisplayClassName, DisplayClassGuid),
-        ("Media", MediaClassGuid),
-        ("Net", NetClassGuid),
-    };
-
-    private readonly IEnvironmentProbe _probe;
     private readonly ICommandRunner _commands;
     private readonly IRegistryReader _registry;
     private readonly Func<DateTimeOffset> _clock;
 
-    /// <summary>Servicio real: sonda de entorno, procesos, registro y reloj.</summary>
+    /// <summary>Servicio real: procesos, registro y reloj del equipo.</summary>
     public SystemDiagnostics()
         : this(null, null, null)
     {
@@ -84,7 +64,10 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
     /// Servicio con costuras inyectables. Cualquier argumento nulo usa la
     /// implementacion real, de modo que la construccion nunca falla.
     /// </summary>
-    /// <param name="probe">Sonda del equipo (adaptador grafico y proveedor).</param>
+    /// <param name="probe">
+    /// Sonda del equipo. Se conserva en la firma por compatibilidad, pero el
+    /// inventario ya no depende de ella: la fuente de verdad es el registro.
+    /// </param>
     /// <param name="commands">Ejecutor de procesos (pnputil, dotnet).</param>
     /// <param name="registry">Lector del registro.</param>
     /// <param name="clock">Reloj de la captura; por defecto la hora local.</param>
@@ -94,7 +77,7 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
         IRegistryReader? registry,
         Func<DateTimeOffset>? clock = null)
     {
-        _probe = probe ?? new EnvironmentProbe();
+        _ = probe;
         _commands = commands ?? new ProcessCommandRunner();
         _registry = registry ?? new WindowsRegistryReader();
         _clock = clock ?? (() => DateTimeOffset.Now);
@@ -109,13 +92,15 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
         var problemDevicesAvailable = false;
         var capturedAt = DateTimeOffset.Now;
 
-        // Los drivers y los redistribuibles son fuentes independientes: un
-        // fallo en una no debe impedir la otra.
+        // Los dispositivos y los redistribuibles son fuentes independientes:
+        // un fallo en una no debe impedir la otra.
         try
         {
-            var device = CaptureDevice(notes);
-            drivers.AddRange(CollectDrivers(device, notes));
+            drivers.AddRange(CollectDrivers(notes));
             problemDevicesAvailable = AppendProblemDevices(drivers, notes);
+
+            // Los problemas se quedan al final; el resto, por importancia.
+            drivers.Sort(CompareDrivers);
         }
         catch (Exception ex)
         {
@@ -151,191 +136,238 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
     }
 
     // -----------------------------------------------------------------
-    // Drivers
+    // Dispositivos instalados (claves de clase)
     // -----------------------------------------------------------------
 
-    private List<DriverInfo> CollectDrivers(DeviceInfo device, List<string> notes)
+    private List<DriverInfo> CollectDrivers(List<string> notes)
+    {
+        var installed = ReadInstalledDevices(notes);
+        var unique = Deduplicate(installed, notes);
+        return ApplyClassLimit(unique, notes);
+    }
+
+    /// <summary>
+    /// Recorre <c>Control\Class</c>. Solo se abren las clases de hardware
+    /// relevantes; cada subclave con <c>DriverDesc</c> se convierte en una
+    /// fila. Un valor ausente queda vacio o null, nunca inventado.
+    /// </summary>
+    private List<DriverInfo> ReadInstalledDevices(List<string> notes)
     {
         var result = new List<DriverInfo>();
-        var packages = CollectDriverPackages(notes);
-        var gpu = BuildGpuDriver(device, notes);
 
-        if (gpu is not null)
+        IReadOnlyList<string> classIds;
+        try
         {
-            result.Add(gpu);
+            classIds = _registry.GetSubKeyNames(ClassRootKey);
+        }
+        catch (Exception ex)
+        {
+            notes.Add("No se pudo enumerar las clases de dispositivo: " + ex.Message);
+            return result;
         }
 
-        foreach (var package in packages)
+        if (classIds.Count == 0)
         {
-            // La clase Display se representa una sola vez: con el adaptador
-            // real (nombre legible y version del registro) cuando DXGI lo
-            // identifica. Si no, se conservan las filas de la enumeracion.
-            if (gpu is not null &&
-                package.Class.Equals(DisplayClassName, StringComparison.OrdinalIgnoreCase))
+            notes.Add("El registro no devolvio clases de dispositivo; el inventario queda vacio.");
+            return result;
+        }
+
+        var readableClasses = 0;
+        var withoutDescription = 0;
+
+        foreach (var classId in classIds)
+        {
+            if (string.IsNullOrWhiteSpace(classId))
             {
                 continue;
             }
 
-            result.Add(package);
+            var classKey = ClassRootKey + "\\" + classId;
+            var className = ReadString(classKey, "Class")?.Trim();
+            if (string.IsNullOrWhiteSpace(className))
+            {
+                className = DriverCatalog.KnownClassName(classId);
+            }
+
+            // Extension, SoftwareComponent, Volume y demas servicio o
+            // virtuales se descartan antes de leer sus instancias.
+            if (string.IsNullOrWhiteSpace(className) ||
+                !DriverCatalog.IsRelevant(className))
+            {
+                continue;
+            }
+
+            IReadOnlyList<string> instances;
+            try
+            {
+                instances = _registry.GetSubKeyNames(classKey);
+            }
+            catch (Exception ex)
+            {
+                notes.Add($"No se pudo enumerar la clase {className}: {ex.Message}");
+                continue;
+            }
+
+            var importance = DriverCatalog.Classify(className) ?? DriverImportance.Low;
+            var foundInClass = false;
+
+            foreach (var instance in instances)
+            {
+                if (string.IsNullOrWhiteSpace(instance))
+                {
+                    continue;
+                }
+
+                var instanceKey = classKey + "\\" + instance;
+                var description = ReadString(instanceKey, "DriverDesc")?.Trim();
+                if (string.IsNullOrWhiteSpace(description))
+                {
+                    withoutDescription++;
+                    continue;
+                }
+
+                var provider = ReadString(instanceKey, "ProviderName")?.Trim() ?? string.Empty;
+                var update = DriverCatalog.ResolveUpdate(className, provider);
+
+                result.Add(new DriverInfo
+                {
+                    Class = className,
+                    Name = description,
+                    Provider = provider,
+                    Version = ReadString(instanceKey, "DriverVersion")?.Trim() ?? string.Empty,
+                    Date = DriverDateText.TryParse(ReadString(instanceKey, "DriverDate")),
+                    MatchingDeviceId = ReadString(instanceKey, "MatchingDeviceId")?.Trim(),
+                    InfPath = ReadString(instanceKey, "InfPath")?.Trim(),
+                    Importance = importance,
+                    UpdateKind = update.Kind,
+                    UpdateUrl = update.Url,
+                    UpdateLabel = update.Label,
+                });
+                foundInClass = true;
+            }
+
+            if (foundInClass)
+            {
+                readableClasses++;
+            }
+        }
+
+        notes.Add(
+            $"Inventario de dispositivos instalados desde el registro: " +
+            $"{result.Count} dispositivos en {readableClasses} clases " +
+            $"({withoutDescription} subclaves sin DriverDesc).");
+
+        return result;
+    }
+
+    /// <summary>
+    /// Misma clase + nombre + version = mismo dispositivo. Windows repite la
+    /// misma descripcion en varias instancias (HID, USB, teclados virtuales) y
+    /// el usuario solo ve una entrada logica en el Administrador de dispositivos.
+    /// </summary>
+    private static List<DriverInfo> Deduplicate(List<DriverInfo> rows, List<string> notes)
+    {
+        if (rows.Count == 0)
+        {
+            return rows;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var unique = new List<DriverInfo>(rows.Count);
+
+        foreach (var row in rows)
+        {
+            var key = row.Class + "\u001f" + row.Name + "\u001f" + row.Version;
+            if (seen.Add(key))
+            {
+                unique.Add(row);
+            }
+        }
+
+        var removed = rows.Count - unique.Count;
+        if (removed > 0)
+        {
+            notes.Add(
+                $"Inventario: {removed} filas duplicadas descartadas " +
+                "(misma clase, nombre y version).");
+        }
+
+        return unique;
+    }
+
+    /// <summary>
+    /// Tope por clase. La ultima fila conservada de una clase recortada queda
+    /// marcada con <see cref="DriverInfo.IsTruncated"/> y el numero de filas
+    /// ocultas, para que la UI pueda decir "y N mas".
+    /// </summary>
+    private static List<DriverInfo> ApplyClassLimit(List<DriverInfo> rows, List<string> notes)
+    {
+        var result = new List<DriverInfo>(rows.Count);
+        var truncatedClasses = 0;
+
+        foreach (var group in rows.GroupBy(row => row.Class, StringComparer.OrdinalIgnoreCase))
+        {
+            var ordered = group
+                .OrderBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(row => row.Version, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var take = Math.Min(DriverCatalog.MaxRowsPerClass, ordered.Count);
+            for (var index = 0; index < take; index++)
+            {
+                var row = ordered[index];
+                if (index == take - 1 && ordered.Count > take)
+                {
+                    row = row with
+                    {
+                        IsTruncated = true,
+                        HiddenCount = ordered.Count - take,
+                    };
+                    truncatedClasses++;
+                }
+
+                result.Add(row);
+            }
+        }
+
+        if (truncatedClasses > 0)
+        {
+            notes.Add(
+                $"Inventario: {truncatedClasses} clases recortadas a " +
+                $"{DriverCatalog.MaxRowsPerClass} filas por clase.");
         }
 
         return result;
     }
 
-    private List<DriverInfo> CollectDriverPackages(List<string> notes)
-    {
-        var command = TryRun(PnputilExecutable, PnputilDriversArguments);
-        if (command.Started &&
-            command.ExitCode == 0 &&
-            PnputilParser.TryParseDrivers(command.Output, out var parsed))
-        {
-            if (parsed.Count > 0)
-            {
-                return parsed;
-            }
-
-            notes.Add("pnputil no enumero ningun paquete de driver; se consulta el registro.");
-        }
-        else
-        {
-            notes.Add(DescribeFailure("pnputil /enum-drivers /format xml", command));
-        }
-
-        var fallback = new List<DriverInfo>();
-        foreach (var (className, classGuid) in FallbackClasses)
-        {
-            fallback.AddRange(ReadClassEntries(className, classGuid, notes));
-        }
-
-        notes.Add(fallback.Count > 0
-            ? $"Inventario de drivers desde el registro ({fallback.Count} entradas de Display, Media y Net)."
-            : "Tampoco se pudo leer el inventario de drivers desde el registro.");
-
-        return fallback;
-    }
-
     /// <summary>
-    /// Entradas de una clase del registro: subclaves numericas (0000, 0001...)
-    /// con DriverDesc, ProviderName, DriverVersion y DriverDate.
+    /// Orden del snapshot: dispositivos sanos primero, por importancia, clase y
+    /// nombre; los dispositivos con problema se agrupan al final.
     /// </summary>
-    private List<DriverInfo> ReadClassEntries(string className, string classGuid, List<string> notes)
+    private static int CompareDrivers(DriverInfo left, DriverInfo right)
     {
-        var entries = new List<DriverInfo>();
-        var classKey = ClassKeyPrefix + "{" + classGuid + "}";
-
-        IReadOnlyList<string> subKeys;
-        try
+        var byProblem = left.IsProblem.CompareTo(right.IsProblem);
+        if (byProblem != 0)
         {
-            subKeys = _registry.GetSubKeyNames(classKey);
-        }
-        catch (Exception ex)
-        {
-            notes.Add($"No se pudo enumerar la clase {className}: {ex.Message}");
-            return entries;
+            return byProblem;
         }
 
-        foreach (var subKey in subKeys)
+        var byImportance = left.Importance.CompareTo(right.Importance);
+        if (byImportance != 0)
         {
-            if (string.IsNullOrWhiteSpace(subKey) || !subKey.All(char.IsAsciiDigit))
-            {
-                continue;
-            }
-
-            var instanceKey = classKey + "\\" + subKey;
-            var description = ReadString(instanceKey, "DriverDesc");
-            var version = ReadString(instanceKey, "DriverVersion");
-            if (string.IsNullOrWhiteSpace(description) && string.IsNullOrWhiteSpace(version))
-            {
-                continue;
-            }
-
-            entries.Add(new DriverInfo
-            {
-                Class = className,
-                Name = description ?? string.Empty,
-                Provider = ReadString(instanceKey, "ProviderName") ?? string.Empty,
-                Version = version ?? string.Empty,
-                Date = DriverDateText.TryParse(ReadString(instanceKey, "DriverDate")),
-            });
+            return byImportance;
         }
 
-        return entries;
-    }
-
-    private DriverInfo? BuildGpuDriver(DeviceInfo device, List<string> notes)
-    {
-        var name = device.GpuName?.Trim();
-        if (string.IsNullOrWhiteSpace(name) ||
-            name.Equals("Desconocido", StringComparison.OrdinalIgnoreCase))
+        var byClass = string.Compare(left.Class, right.Class, StringComparison.OrdinalIgnoreCase);
+        if (byClass != 0)
         {
-            notes.Add(
-                "No se identifico el adaptador grafico (DXGI); la clase Display " +
-                "se informa tal como la enumera Windows.");
-            return null;
+            return byClass;
         }
 
-        var display = FindDisplayDriver(name, notes);
-        if (display is null)
-        {
-            notes.Add(
-                "No se encontro la entrada de la clase Display en el registro; " +
-                "la GPU se informa sin version ni fecha.");
-        }
-
-        return new DriverInfo
-        {
-            Class = DisplayClassName,
-            Name = name,
-            Provider = string.IsNullOrWhiteSpace(device.GpuVendor)
-                ? "Desconocido"
-                : device.GpuVendor.Trim(),
-            Version = display?.Version ?? string.Empty,
-            Date = display?.Date,
-        };
-    }
-
-    private DriverInfo? FindDisplayDriver(string adapterName, List<string> notes)
-    {
-        var candidates = ReadClassEntries(DisplayClassName, DisplayClassGuid, notes)
-            .Where(candidate => candidate.Name.Length > 0)
-            .ToList();
-
-        if (candidates.Count == 0)
-        {
-            return null;
-        }
-
-        var exact = candidates.FirstOrDefault(candidate =>
-            candidate.Name.Equals(adapterName, StringComparison.OrdinalIgnoreCase));
-        if (exact is not null)
-        {
-            return exact;
-        }
-
-        var relaxed = candidates.FirstOrDefault(candidate =>
-            candidate.Name.Contains(adapterName, StringComparison.OrdinalIgnoreCase) ||
-            adapterName.Contains(candidate.Name, StringComparison.OrdinalIgnoreCase));
-        if (relaxed is not null)
-        {
-            return relaxed;
-        }
-
-        return candidates.FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate.Version));
-    }
-
-    private DeviceInfo CaptureDevice(List<string> notes)
-    {
-        try
-        {
-            // Probe() reutiliza EnvironmentProbe.CaptureDevice() por dentro: la
-            // misma fuente de adaptador y proveedor que el resto del producto.
-            return _probe.Probe()?.Device ?? new DeviceInfo();
-        }
-        catch (Exception ex)
-        {
-            notes.Add("No se pudo leer el adaptador grafico: " + ex.Message);
-            return new DeviceInfo();
-        }
+        var byName = string.Compare(left.Name, right.Name, StringComparison.OrdinalIgnoreCase);
+        return byName != 0
+            ? byName
+            : string.Compare(left.Version, right.Version, StringComparison.OrdinalIgnoreCase);
     }
 
     // -----------------------------------------------------------------
@@ -357,8 +389,28 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
             return false;
         }
 
-        drivers.AddRange(devices);
+        foreach (var device in devices)
+        {
+            drivers.Add(Enrich(device));
+        }
+
         return true;
+    }
+
+    /// <summary>
+    /// Completa una fila de pnputil con la importancia y la fuente de
+    /// actualizacion que ya usan los dispositivos del registro.
+    /// </summary>
+    private static DriverInfo Enrich(DriverInfo driver)
+    {
+        var update = DriverCatalog.ResolveUpdate(driver.Class, driver.Provider);
+        return driver with
+        {
+            Importance = DriverCatalog.Classify(driver.Class) ?? driver.Importance,
+            UpdateKind = update.Kind,
+            UpdateUrl = update.Url,
+            UpdateLabel = update.Label,
+        };
     }
 
     // -----------------------------------------------------------------

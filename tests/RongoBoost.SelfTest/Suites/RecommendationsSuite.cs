@@ -37,6 +37,9 @@ public static class RecommendationsSuite
     private const string MediaFeaturePack =
         "https://support.microsoft.com/en-us/windows/experience/platform-variants/media-feature-pack-for-windows-n";
 
+    private const string WinUtil =
+        "https://github.com/ChrisTitusTech/winutil";
+
     private static readonly string[] AllowedSources =
     {
         PerformanceTips,
@@ -47,6 +50,7 @@ public static class RecommendationsSuite
         VcRedist,
         DirectXLegacy,
         MediaFeaturePack,
+        WinUtil,
     };
 
     /// <summary>Punto de entrada que descubre <see cref="SelfTestHarness"/>.</summary>
@@ -82,8 +86,10 @@ public static class RecommendationsSuite
 
         var healthyResult = RecommendationEngine.Evaluate(healthy);
         Check(
-            "recommendations: un equipo sano solo recibe la nota informativa",
-            healthyResult.Count == 1 && healthyResult[0].Id == "registry_cleaners_note",
+            "recommendations: un equipo sano solo recibe las notas informativas",
+            healthyResult.Count == 2 &&
+            healthyResult.Any(recommendation => recommendation.Id == "registry_cleaners_note") &&
+            healthyResult.Any(recommendation => recommendation.Id == "winutil_external"),
             Describe(healthyResult));
 
         var triggers = new (string Rule, SystemFacts Facts)[]
@@ -326,9 +332,9 @@ public static class RecommendationsSuite
             !Has(healthy with { VisualEffectsBestAppearance = true }, "visual_effects_full"));
         Check(
             "recommendations: Windows Update pendiente por si solo no inventa una regla",
-            RecommendationEngine.Evaluate(healthy with { WindowsUpdatePending = true }).Count == 1);
+            RecommendationEngine.Evaluate(healthy with { WindowsUpdatePending = true }).Count == 2);
 
-        // --- Conjunto completo: 13 reglas, 14 recomendaciones ---
+        // --- Conjunto completo: 14 reglas, 15 recomendaciones ---
         var everything = new SystemFacts
         {
             TotalRamBytes = 8 * Gib,
@@ -352,8 +358,8 @@ public static class RecommendationsSuite
 
         var all = RecommendationEngine.Evaluate(everything);
         Check(
-            "recommendations: el conjunto completo devuelve las 13 reglas (14 recomendaciones)",
-            all.Count == 14 && all.Select(recommendation => recommendation.Id).Distinct().Count() == 14,
+            "recommendations: el conjunto completo devuelve las 14 reglas (15 recomendaciones)",
+            all.Count == 15 && all.Select(recommendation => recommendation.Id).Distinct().Count() == 15,
             Describe(all));
 
         var expectedRules = new[]
@@ -372,6 +378,7 @@ public static class RecommendationsSuite
             "visual_effects_full",
             "temp_files_large",
             "registry_cleaners_note",
+            "winutil_external",
         };
         Check(
             "recommendations: todas las reglas tienen un Id estable presente en el conjunto completo",

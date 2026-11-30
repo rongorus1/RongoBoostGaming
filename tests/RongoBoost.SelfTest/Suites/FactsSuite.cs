@@ -511,7 +511,9 @@ internal static class FactsSuite
 
         check(
             "facts: los hechos neutros no disparan ninguna recomendacion",
-            RecommendationEngine.Evaluate(collection.Facts).Count == 1,
+            RecommendationEngine.Evaluate(collection.Facts).Count == 2 &&
+            RecommendationEngine.Evaluate(collection.Facts)
+                .All(rule => rule.Id is "registry_cleaners_note" or "winutil_external"),
             string.Join(
                 ",",
                 RecommendationEngine.Evaluate(collection.Facts).Select(rule => rule.Id)));
@@ -558,8 +560,10 @@ internal static class FactsSuite
             $" | total={collection.Unavailable.Count}");
 
         check(
-            "facts: con todas las fuentes caidas solo queda la nota informativa",
-            RecommendationEngine.Evaluate(collection.Facts).Count == 1,
+            "facts: con todas las fuentes caidas solo quedan las notas informativas",
+            RecommendationEngine.Evaluate(collection.Facts).Count == 2 &&
+            RecommendationEngine.Evaluate(collection.Facts)
+                .All(rule => rule.Id is "registry_cleaners_note" or "winutil_external"),
             string.Join(
                 ",",
                 RecommendationEngine.Evaluate(collection.Facts).Select(rule => rule.Id)));

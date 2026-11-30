@@ -42,6 +42,7 @@ public static class RecommendationEngine
         AddVisualEffects(facts, recommendations);
         AddLargeTempFiles(facts, recommendations);
         AddRegistryCleanerNote(recommendations);
+        AddWinUtilNote(facts, recommendations);
 
         return recommendations
             .OrderBy(recommendation => recommendation.Impact)
@@ -330,6 +331,35 @@ public static class RecommendationEngine
             string.Empty));
     }
 
+    /// <summary>
+    /// Recomienda una herramienta externa de ajustes (WinUtil de Chris Titus)
+    /// como complemento, nunca como sustituto. Es informativa: la aplicacion no
+    /// descarga ni ejecuta el script; solo enlaza a su repositorio.
+    /// </summary>
+    private static void AddWinUtilNote(SystemFacts facts, List<Recommendation> recommendations)
+    {
+        var context = facts.StartupAppCount > 0 && facts.GpuDriverAgeDays > 0
+            ? $"En este equipo hay {facts.StartupAppCount} apps de inicio y el driver de GPU " +
+              $"tiene {facts.GpuDriverAgeDays} dias. "
+            : "En este equipo no hay datos suficientes de inicio o del driver. ";
+
+        recommendations.Add(new Recommendation(
+            "winutil_external",
+            "Herramienta externa: WinUtil de Chris Titus",
+            "Script de codigo abierto (MIT) que reune instalacion de programas, desbloat, ajustes " +
+            "y configuracion de Windows Update. Se lanza como administrador con " +
+            "\"irm https://christitus.com/win | iex\" y conviene empezar por el preset Standard. " +
+            "No forma parte de Rongo y la aplicacion no lo ejecuta.",
+            context + "Rongo mide y limpia; WinUtil aplica ajustes. Usalos en ese orden y revisa " +
+            "cada cambio antes de aplicarlo.",
+            RecommendationImpact.Low,
+            RecommendationRisk.Medium,
+            false,
+            Sources.WinUtil,
+            RecommendationActionKind.OpenLink,
+            Sources.WinUtil));
+    }
+
     private static bool IsRuntimeMissing(SystemFacts facts, string runtimeId) =>
         facts.MissingRuntimes?.Any(id =>
             string.Equals(id, runtimeId, StringComparison.OrdinalIgnoreCase)) == true;
@@ -385,6 +415,9 @@ public static class RecommendationEngine
 
         internal const string RegistryCleaner =
             "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/registry-cleaner-unsupported";
+
+        internal const string WinUtil =
+            "https://github.com/ChrisTitusTech/winutil";
 
         internal const string VcRedist =
             "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist";

@@ -3,10 +3,11 @@ using System.Globalization;
 namespace RongoBoost.Core.Diagnostics;
 
 /// <summary>
-/// Interpreta las fechas de driver que publican Windows, sin fiarse de un
-/// unico formato: <c>pnputil</c> usa <c>MM/dd/yyyy</c> y el valor
-/// <c>DriverDate</c> del registro aparece como <c>MM-dd-yyyy</c>, pero ambos
-/// dependen de la version y de la configuracion regional del equipo.
+/// Interpreta las fechas de driver que publica Windows, sin fiarse de un
+/// unico formato: el valor <c>DriverDate</c> del registro aparece como
+/// <c>MM-dd-yyyy</c>, pero depende de la version y de la configuracion regional
+/// del equipo. Tambien acepta el formato de <c>pnputil</c> (<c>MM/dd/yyyy</c>)
+/// por si se reutiliza con otra fuente.
 ///
 /// El orden de patrones da prioridad al formato de Windows (mes primero); los
 /// valores ambiguos se resuelven igual que en el visor de dispositivos.

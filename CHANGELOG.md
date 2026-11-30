@@ -6,6 +6,30 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.4.0] — 2026-11-30
+
+### Added
+
+- **Diagnóstico basado en dispositivos, no en paquetes.** El inventario se lee de
+  las claves de clase del registro, como el Administrador de dispositivos: en este
+  equipo pasa de 143 entradas a 51, sin las 58 clases `Extension` ni los paquetes
+  antiguos. Los duplicados se descartan (161 filas en la captura real).
+- **Nivel de importancia por clase**: crítico (GPU, almacenamiento), importante
+  (red, audio, Bluetooth, USB), medio (entrada, cámara, monitor) y bajo (impresoras,
+  puertos). La lista se agrupa por clase y se recorta con aviso de cuántos quedan.
+- **Actualización por driver**: botón que abre la página oficial del fabricante
+  (NVIDIA, AMD, Intel) o Windows Update para el resto.
+- **WinUtil de Chris Titus** como recomendación informativa (regla 14): explica qué
+  es, el comando oficial, el preset `Standard` y enlaza al repositorio. La app no lo
+  ejecuta.
+- **Variante pequeña del logo** con el marco nuevo: el icono del ejecutable la usa
+  desde 24 px y la barra lateral de la app también.
+
+### Changed
+
+- El README explica el aviso azul de SmartScreen y cómo continuar, con el enlace al
+  código y a los checksums.
+
 ## [1.3.0] — 2026-11-30
 
 ### Added

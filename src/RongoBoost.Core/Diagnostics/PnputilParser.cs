@@ -4,7 +4,8 @@ using System.Xml.Linq;
 namespace RongoBoost.Core.Diagnostics;
 
 /// <summary>
-/// Interpreta el XML de <c>pnputil</c> de forma tolerante:
+/// Interpreta el XML de <c>pnputil /enum-devices /problem</c> de forma
+/// tolerante:
 /// - se busca por nombre local, de modo que un espacio de nombres nuevo no
 ///   rompa la lectura;
 /// - un XML malformado, vacio o con otra raiz devuelve <c>false</c> y una lista
@@ -17,46 +18,7 @@ namespace RongoBoost.Core.Diagnostics;
 internal static class PnputilParser
 {
     private const string RootName = "PnpUtil";
-    private const string DriverName = "Driver";
     private const string DeviceName = "Device";
-
-    /// <summary>
-    /// Paquetes de driver de <c>/enum-drivers /format xml</c>. Devuelve false
-    /// si la salida no es un XML de pnputil.
-    /// </summary>
-    public static bool TryParseDrivers(string? xml, out List<DriverInfo> drivers)
-    {
-        var parsed = new List<DriverInfo>();
-        drivers = parsed;
-
-        if (!TryLoad(xml, out var root))
-        {
-            return false;
-        }
-
-        foreach (var element in root!.Elements())
-        {
-            if (!IsNamed(element, DriverName))
-            {
-                continue;
-            }
-
-            var (version, date) = SplitVersionAndDate(ChildText(element, "DriverVersion"));
-            parsed.Add(new DriverInfo
-            {
-                Class = ChildText(element, "ClassName") ?? "Desconocido",
-                Name = ChildText(element, "OriginalName")
-                    ?? ChildText(element, "DriverName")
-                    ?? string.Empty,
-                Provider = ChildText(element, "ProviderName") ?? string.Empty,
-                Version = version,
-                Date = date,
-                PublishedName = (string?)element.Attribute("DriverName"),
-            });
-        }
-
-        return true;
-    }
 
     /// <summary>
     /// Dispositivos de <c>/enum-devices /problem /format xml</c>. El filtro
@@ -129,34 +91,6 @@ internal static class PnputilParser
                className.Equals("Unknown", StringComparison.OrdinalIgnoreCase)
             ? "Desconocido"
             : className.Trim();
-    }
-
-    /// <summary>
-    /// <c>pnputil</c> publica la version como "MM/dd/yyyy a.b.c.d". Si no hay
-    /// fecha reconocible, el texto entero se toma como version.
-    /// </summary>
-    private static (string Version, DateTimeOffset? Date) SplitVersionAndDate(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return (string.Empty, null);
-        }
-
-        var value = text.Trim();
-        var space = value.IndexOf(' ');
-        if (space > 0)
-        {
-            var datePart = value[..space];
-            var versionPart = value[(space + 1)..].Trim();
-            if (versionPart.Length > 0 &&
-                versionPart.Any(char.IsAsciiDigit) &&
-                DriverDateText.TryParse(datePart) is { } date)
-            {
-                return (versionPart, date);
-            }
-        }
-
-        return (value, null);
     }
 
     /// <summary>

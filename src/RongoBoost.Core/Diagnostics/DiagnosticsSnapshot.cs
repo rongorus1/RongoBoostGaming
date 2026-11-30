@@ -7,7 +7,11 @@ namespace RongoBoost.Core.Diagnostics;
 /// </summary>
 public sealed record DiagnosticsSnapshot
 {
-    /// <summary>Paquetes de driver, la GPU y los dispositivos con problema.</summary>
+    /// <summary>
+    /// Dispositivos instalados (clases de hardware leidas del registro) y
+    /// dispositivos con problema. No incluye paquetes fantasma del DriverStore.
+    /// Ordenado por importancia, clase y nombre.
+    /// </summary>
     public IReadOnlyList<DriverInfo> Drivers { get; init; } = Array.Empty<DriverInfo>();
 
     /// <summary>Redistribuibles revisados, siempre los mismos cinco Ids.</summary>

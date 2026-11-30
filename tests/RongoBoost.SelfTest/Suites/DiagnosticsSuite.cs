@@ -5,7 +5,7 @@ using RongoBoost.Core.Services;
 namespace RongoBoost.SelfTest;
 
 /// <summary>
-/// Suite de la capa de diagnostico (drivers y redistribuibles).
+/// Suite de la capa de diagnostico (dispositivos instalados y redistribuibles).
 ///
 /// Es completamente hermetica: inyecta el ejecutor de procesos, el lector del
 /// registro y la sonda del equipo, asi que no lanza pnputil ni dotnet y no
@@ -25,53 +25,6 @@ No se encontro ningun dispositivo en el sistema.
 </PnpUtil>
 """;
 
-    private const string ThreeDriversXml = """
-<?xml version="1.0" encoding="utf-8"?>
-<PnpUtil Version="10.0.22621" Command="/enum-drivers /format xml">
-  <Driver DriverName="oem10.inf">
-    <OriginalName>netwtw10.inf</OriginalName>
-    <ProviderName>Intel</ProviderName>
-    <ClassName>Net</ClassName>
-    <ClassGuid>{4d36e972-e325-11ce-bfc1-08002be10318}</ClassGuid>
-    <DriverVersion>02/13/2025 22.250.1.2</DriverVersion>
-  </Driver>
-  <Driver DriverName="oem21.inf">
-    <OriginalName>rt640x64.inf</OriginalName>
-    <ProviderName>Realtek</ProviderName>
-    <ClassName>MEDIA</ClassName>
-    <ClassGuid>{4d36e96c-e325-11ce-bfc1-08002be10318}</ClassGuid>
-    <DriverVersion>11/21/2026 6.0.9689.1</DriverVersion>
-  </Driver>
-  <Driver DriverName="oem32.inf">
-    <OriginalName>usbvideo.inf</OriginalName>
-    <ProviderName>Microsoft</ProviderName>
-    <ClassName>USB</ClassName>
-    <ClassGuid>{36fc9e60-c465-11cf-8056-444553540000}</ClassGuid>
-    <DriverVersion>07/25/2024 10.0.22621.1</DriverVersion>
-  </Driver>
-</PnpUtil>
-""";
-
-    private const string DisplayAndNetXml = """
-<?xml version="1.0" encoding="utf-8"?>
-<PnpUtil Version="10.0.22621" Command="/enum-drivers /format xml">
-  <Driver DriverName="oem70.inf">
-    <OriginalName>nv_dispi.inf</OriginalName>
-    <ProviderName>NVIDIA</ProviderName>
-    <ClassName>Display</ClassName>
-    <ClassGuid>{4d36e968-e325-11ce-bfc1-08002be10318}</ClassGuid>
-    <DriverVersion>11/21/2026 32.0.16.2140</DriverVersion>
-  </Driver>
-  <Driver DriverName="oem10.inf">
-    <OriginalName>netwtw10.inf</OriginalName>
-    <ProviderName>Intel</ProviderName>
-    <ClassName>Net</ClassName>
-    <ClassGuid>{4d36e972-e325-11ce-bfc1-08002be10318}</ClassGuid>
-    <DriverVersion>02/13/2025 22.250.1.2</DriverVersion>
-  </Driver>
-</PnpUtil>
-""";
-
     private const string OneProblemDeviceXml = """
 <?xml version="1.0" encoding="utf-8"?>
 <PnpUtil Version="10.0.22621" Command="/enum-devices /problem /format xml">
@@ -86,14 +39,20 @@ No se encontro ningun dispositivo en el sistema.
 </PnpUtil>
 """;
 
-    private const string DisplayClassKey =
-        @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+    private const string ClassRootKey = @"SYSTEM\CurrentControlSet\Control\Class";
 
-    private const string MediaClassKey =
-        @"SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}";
+    private const string DisplayGuid = "{4d36e968-e325-11ce-bfc1-08002be10318}";
+    private const string MediaGuid = "{4d36e96c-e325-11ce-bfc1-08002be10318}";
+    private const string NetGuid = "{4d36e972-e325-11ce-bfc1-08002be10318}";
+    private const string MouseGuid = "{4d36e96f-e325-11ce-bfc1-08002be10318}";
+    private const string PrinterGuid = "{4d36e979-e325-11ce-bfc1-08002be10318}";
+    private const string ExtensionGuid = "{e2f84ce7-8efa-411c-aa69-97454ca4cb57}";
+    private const string UnknownGuid = "{00000000-0000-0000-0000-000000000000}";
 
-    private const string NetClassKey =
-        @"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
+    private const string NvidiaUrl = "https://www.nvidia.com/Download/index.aspx";
+    private const string AmdUrl = "https://www.amd.com/en/support";
+    private const string IntelUrl =
+        "https://www.intel.com/content/www/us/en/support/detect.html";
 
     private const string VcRuntimeX64Key =
         @"SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64";
@@ -113,190 +72,325 @@ No se encontro ningun dispositivo en el sistema.
     {
         ArgumentNullException.ThrowIfNull(check);
 
-        PnputilParsing(check);
-        RegistryFallback(check);
-        GpuRow(check);
+        InstalledDevices(check);
+        UpdateSources(check);
+        Deduplication(check);
+        ClassLimit(check);
+        CorruptAndEmpty(check);
         ProblemDevices(check);
         Runtimes(check);
         Isolation(check);
     }
 
     // -----------------------------------------------------------------
-    // XML de pnputil
+    // Inventario: solo dispositivos instalados, con importancia por clase
     // -----------------------------------------------------------------
 
-    private static void PnputilParsing(Action<string, bool, string?> check)
+    private static void InstalledDevices(Action<string, bool, string?> check)
     {
-        var snapshot = Collect(Runner(drivers: ThreeDriversXml));
+        var registry = RegistryWithClasses(
+                (DisplayGuid, "Display"),
+                (MediaGuid, "MEDIA"),
+                (NetGuid, "Net"),
+                (MouseGuid, "Mouse"),
+                (PrinterGuid, "Printer"),
+                (ExtensionGuid, "Extension"))
+            .SetSubKeys(ClassKey(DisplayGuid), "0000")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDesc", "NVIDIA GeForce RTX 5060")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "ProviderName", "NVIDIA")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverVersion", "32.0.16.2140")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDate", "11-21-2026")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "MatchingDeviceId", @"pci\ven_10de&dev_2d05")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "InfPath", "oem70.inf")
+            .SetSubKeys(ClassKey(MediaGuid), "0000")
+            .SetString(InstanceKey(MediaGuid, "0000"), "DriverDesc", "Realtek High Definition Audio")
+            .SetString(InstanceKey(MediaGuid, "0000"), "ProviderName", "Realtek Semiconductor Corp.")
+            .SetString(InstanceKey(MediaGuid, "0000"), "DriverVersion", "6.0.10034.1")
+            .SetSubKeys(ClassKey(NetGuid), "0000")
+            .SetString(InstanceKey(NetGuid, "0000"), "DriverDesc", "Intel(R) Wi-Fi 6E AX211")
+            .SetString(InstanceKey(NetGuid, "0000"), "ProviderName", "Intel")
+            .SetString(InstanceKey(NetGuid, "0000"), "DriverVersion", "22.250.1.2")
+            .SetSubKeys(ClassKey(MouseGuid), "0000")
+            .SetString(InstanceKey(MouseGuid, "0000"), "DriverDesc", "HID-compliant mouse")
+            .SetString(InstanceKey(MouseGuid, "0000"), "ProviderName", "Microsoft")
+            .SetString(InstanceKey(MouseGuid, "0000"), "DriverVersion", "10.0.26100.1")
+            .SetSubKeys(ClassKey(PrinterGuid), "0000")
+            .SetString(InstanceKey(PrinterGuid, "0000"), "DriverDesc", "Microsoft Print to PDF")
+            .SetString(InstanceKey(PrinterGuid, "0000"), "ProviderName", "Microsoft")
+            .SetString(InstanceKey(PrinterGuid, "0000"), "DriverVersion", "10.0.22621.1")
+            .SetSubKeys(ClassKey(ExtensionGuid), "0000")
+            .SetString(InstanceKey(ExtensionGuid, "0000"), "DriverDesc", "Paquete Extension")
+            .SetString(InstanceKey(ExtensionGuid, "0000"), "ProviderName", "Microsoft");
+
+        var snapshot = Collect(Runner(), registry);
 
         check(
-            "Diagnostics: el XML de ejemplo produce 3 drivers",
-            snapshot.Drivers.Count == 3,
+            "Diagnostics: el inventario devuelve solo dispositivos instalados",
+            snapshot.Drivers.Count == 5,
             $"{snapshot.Drivers.Count}: {string.Join(",", snapshot.Drivers.Select(driver => driver.Class))}");
 
-        var byClass = new Dictionary<string, DriverInfo>(StringComparer.OrdinalIgnoreCase);
-        foreach (var driver in snapshot.Drivers)
-        {
-            byClass[driver.Class] = driver;
-        }
+        check(
+            "Diagnostics: las clases Extension no se devuelven",
+            snapshot.Drivers.All(driver => !driver.Class.Equals("Extension", StringComparison.OrdinalIgnoreCase)),
+            string.Join(",", snapshot.Drivers.Select(driver => driver.Class)));
 
         check(
-            "Diagnostics: cada driver conserva su clase",
-            byClass.ContainsKey("Net") && byClass.ContainsKey("MEDIA") && byClass.ContainsKey("USB"),
-            string.Join(",", byClass.Keys));
+            "Diagnostics: el orden es importancia, clase y nombre",
+            snapshot.Drivers.Select(driver => driver.Class).SequenceEqual(new[]
+            {
+                "Display",
+                "MEDIA",
+                "Net",
+                "Mouse",
+                "Printer",
+            }),
+            string.Join(",", snapshot.Drivers.Select(driver => $"{driver.Importance}:{driver.Class}")));
 
-        byClass.TryGetValue("Net", out var net);
-        byClass.TryGetValue("MEDIA", out var media);
-        byClass.TryGetValue("USB", out var usb);
-
-        check(
-            "Diagnostics: las versiones se separan de la fecha",
-            net is not null &&
-            media is not null &&
-            usb is not null &&
-            net.Version == "22.250.1.2" &&
-            media.Version == "6.0.9689.1" &&
-            usb.Version == "10.0.22621.1",
-            string.Join(
-                " | ",
-                new[] { net?.Version, media?.Version, usb?.Version }.Select(value => value ?? "(null)")));
+        var byClass = snapshot.Drivers.ToDictionary(driver => driver.Class, StringComparer.OrdinalIgnoreCase);
+        byClass.TryGetValue("Display", out var gpu);
+        byClass.TryGetValue("MEDIA", out var audio);
+        byClass.TryGetValue("Net", out var network);
+        byClass.TryGetValue("Mouse", out var mouse);
+        byClass.TryGetValue("Printer", out var printer);
 
         check(
-            "Diagnostics: las fechas MM/dd/yyyy se interpretan bien",
-            net?.Date?.Date == new DateTime(2025, 2, 13) &&
-            media?.Date?.Date == new DateTime(2026, 11, 21) &&
-            usb?.Date?.Date == new DateTime(2024, 7, 25),
-            $"{net?.Date:yyyy-MM-dd} | {media?.Date:yyyy-MM-dd} | {usb?.Date:yyyy-MM-dd}");
+            "Diagnostics: GPU Critical y audio/red High",
+            gpu?.Importance == DriverImportance.Critical &&
+            audio?.Importance == DriverImportance.High &&
+            network?.Importance == DriverImportance.High,
+            $"{gpu?.Importance} | {audio?.Importance} | {network?.Importance}");
 
         check(
-            "Diagnostics: nombre publicado y proveedor vienen del XML",
-            net is not null &&
-            net.PublishedName == "oem10.inf" &&
-            net.Provider == "Intel" &&
-            net.Name == "netwtw10.inf",
-            $"{net?.PublishedName} | {net?.Provider} | {net?.Name}");
+            "Diagnostics: raton Medium e impresora Low",
+            mouse?.Importance == DriverImportance.Medium &&
+            printer?.Importance == DriverImportance.Low,
+            $"{mouse?.Importance} | {printer?.Importance}");
 
         check(
-            "Diagnostics: ningun paquete se marca como problema",
-            snapshot.Drivers.All(driver => !driver.IsProblem && driver.ProblemCode is null),
-            $"{snapshot.Drivers.Count} filas revisadas");
-
-        var malformed = Collect(Runner(drivers: "<PnpUtil><Driver DriverName=\"oem1.inf\">"));
-
-        check(
-            "Diagnostics: un XML malformado devuelve lista vacia sin excepcion",
-            malformed.Drivers.Count == 0,
-            string.Join(",", malformed.Drivers.Select(driver => driver.Class)));
-
-        check(
-            "Diagnostics: la degradacion deja el motivo en Notes",
-            malformed.Notes.Any(note => note.Contains("pnputil", StringComparison.Ordinal)),
-            string.Join(" | ", malformed.Notes));
-
-        var foreignRoot = Collect(Runner(drivers: "<Otro><Driver DriverName=\"x.inf\" /></Otro>"));
-        check(
-            "Diagnostics: una raiz XML ajena no se interpreta como pnputil",
-            foreignRoot.Drivers.Count == 0,
-            string.Join(",", foreignRoot.Drivers.Select(driver => driver.Class)));
-    }
-
-    // -----------------------------------------------------------------
-    // Reserva por clases del registro
-    // -----------------------------------------------------------------
-
-    private static void RegistryFallback(Action<string, bool, string?> check)
-    {
-        var registry = new FakeRegistryReader()
-            .SetSubKeys(DisplayClassKey, "0000", "0001", "Configuration")
-            .SetString(DisplayClassKey + @"\0000", "DriverDesc", "NVIDIA GeForce RTX 5060")
-            .SetString(DisplayClassKey + @"\0000", "ProviderName", "NVIDIA")
-            .SetString(DisplayClassKey + @"\0000", "DriverVersion", "32.0.16.2140")
-            .SetString(DisplayClassKey + @"\0000", "DriverDate", "11-21-2026")
-            .SetString(DisplayClassKey + @"\0001", "DriverDesc", "Intel(R) UHD Graphics")
-            .SetString(DisplayClassKey + @"\0001", "DriverVersion", "31.0.101.5333")
-            .SetString(DisplayClassKey + @"\0001", "DriverDate", "03-04-2025")
-            .SetSubKeys(MediaClassKey, "0000")
-            .SetString(MediaClassKey + @"\0000", "DriverDesc", "Realtek(R) Audio")
-            .SetString(MediaClassKey + @"\0000", "ProviderName", "Realtek")
-            .SetString(MediaClassKey + @"\0000", "DriverVersion", "6.0.9689.1")
-            .SetSubKeys(NetClassKey, "0000")
-            .SetString(NetClassKey + @"\0000", "DriverDesc", "Intel(R) Wi-Fi 6E AX211")
-            .SetString(NetClassKey + @"\0000", "DriverVersion", "22.250.1.2");
-
-        // pnputil falla: se degrada a las claves de clase.
-        var snapshot = Collect(Runner(drivers: null), registry);
-
-        check(
-            "Diagnostics: si pnputil falla se leen las clases Display, Media y Net",
-            snapshot.Drivers.Count == 4,
-            $"{snapshot.Drivers.Count}: {string.Join(",", snapshot.Drivers.Select(driver => driver.Class))}");
-
-        var gpu = snapshot.Drivers.FirstOrDefault(driver => driver.Name == "NVIDIA GeForce RTX 5060");
-        check(
-            "Diagnostics: la reserva lee version, fecha y proveedor del registro",
+            "Diagnostics: la GPU conserva nombre, proveedor, version, fecha, hardware e INF",
             gpu is not null &&
-            gpu.Class == "Display" &&
+            gpu.Name == "NVIDIA GeForce RTX 5060" &&
             gpu.Provider == "NVIDIA" &&
             gpu.Version == "32.0.16.2140" &&
-            gpu.Date?.Date == new DateTime(2026, 11, 21),
-            $"{gpu?.Version} | {gpu?.Date:yyyy-MM-dd} | {gpu?.Provider}");
+            gpu.Date?.Date == new DateTime(2026, 11, 21) &&
+            gpu.MatchingDeviceId == @"pci\ven_10de&dev_2d05" &&
+            gpu.InfPath == "oem70.inf",
+            $"{gpu?.Name} | {gpu?.Version} | {gpu?.Date:yyyy-MM-dd} | {gpu?.InfPath}");
 
         check(
-            "Diagnostics: solo se leen las subclaves numericas de la clase",
-            snapshot.Drivers.All(driver => !driver.Name.Contains("Configuration", StringComparison.Ordinal)) &&
-            snapshot.Drivers.Count(driver => driver.Class == "Display") == 2,
-            string.Join(",", snapshot.Drivers.Select(driver => driver.Name)));
+            "Diagnostics: NVIDIA y Intel llevan a la pagina del fabricante",
+            gpu?.UpdateKind == DriverUpdateKind.Vendor &&
+            gpu.UpdateUrl == NvidiaUrl &&
+            network?.UpdateKind == DriverUpdateKind.Vendor &&
+            network.UpdateUrl == IntelUrl,
+            $"{gpu?.UpdateKind}:{gpu?.UpdateUrl} | {network?.UpdateKind}:{network?.UpdateUrl}");
 
         check(
-            "Diagnostics: la reserva queda explicada en Notes",
+            "Diagnostics: Realtek y Microsoft llevan a Windows Update",
+            audio?.UpdateKind == DriverUpdateKind.WindowsUpdate &&
+            audio.UpdateUrl == DriverUpdateSources.WindowsUpdateUrl &&
+            audio.UpdateLabel == DriverUpdateSources.WindowsUpdateLabel &&
+            mouse?.UpdateKind == DriverUpdateKind.WindowsUpdate,
+            $"{audio?.UpdateKind}:{audio?.UpdateUrl} | {mouse?.UpdateKind}:{mouse?.UpdateUrl}");
+
+        check(
+            "Diagnostics: ninguna fila queda sin URL de actualizacion",
+            snapshot.Drivers.All(driver => !string.IsNullOrWhiteSpace(driver.UpdateUrl)),
+            string.Join(" | ", snapshot.Drivers.Select(driver => $"{driver.Name}={driver.UpdateUrl}")));
+
+        check(
+            "Diagnostics: el inventario del registro queda explicado en Notes",
             snapshot.Notes.Any(note => note.Contains("registro", StringComparison.Ordinal)),
             string.Join(" | ", snapshot.Notes));
     }
 
-    // -----------------------------------------------------------------
-    // GPU: adaptador (sonda) + version y fecha (clase Display)
-    // -----------------------------------------------------------------
-
-    private static void GpuRow(Action<string, bool, string?> check)
+    private static void UpdateSources(Action<string, bool, string?> check)
     {
-        var registry = new FakeRegistryReader()
-            .SetSubKeys(DisplayClassKey, "0000")
-            .SetString(DisplayClassKey + @"\0000", "DriverDesc", "NVIDIA GeForce RTX 5060")
-            .SetString(DisplayClassKey + @"\0000", "DriverVersion", "32.0.16.2140")
-            .SetString(DisplayClassKey + @"\0000", "DriverDate", "11-21-2026");
+        var registry = RegistryWithClasses((DisplayGuid, "Display"))
+            .SetSubKeys(ClassKey(DisplayGuid), "0000", "0001", "0002")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDesc", "AMD Radeon RX 9070")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "ProviderName", "Advanced Micro Devices, Inc.")
+            .SetString(InstanceKey(DisplayGuid, "0001"), "DriverDesc", "Adaptador de pantalla basico")
+            .SetString(InstanceKey(DisplayGuid, "0001"), "ProviderName", "Contoso")
+            .SetString(InstanceKey(DisplayGuid, "0002"), "DriverDesc", "Pantalla sin proveedor");
 
-        var device = new DeviceInfo
+        var snapshot = Collect(Runner(), registry);
+        var byName = snapshot.Drivers.ToDictionary(driver => driver.Name, StringComparer.OrdinalIgnoreCase);
+
+        check(
+            "Diagnostics: AMD se reconoce como fabricante",
+            byName.TryGetValue("AMD Radeon RX 9070", out var amd) &&
+            amd.UpdateKind == DriverUpdateKind.Vendor &&
+            amd.UpdateUrl == AmdUrl,
+            $"{amd?.UpdateKind}:{amd?.UpdateUrl}");
+
+        check(
+            "Diagnostics: un proveedor desconocido en Display cae en Windows Update",
+            byName.TryGetValue("Adaptador de pantalla basico", out var unknown) &&
+            unknown.UpdateKind == DriverUpdateKind.WindowsUpdate &&
+            unknown.UpdateUrl == DriverUpdateSources.WindowsUpdateUrl,
+            $"{unknown?.UpdateKind}:{unknown?.UpdateUrl}");
+
+        check(
+            "Diagnostics: sin proveedor tambien se usa Windows Update",
+            byName.TryGetValue("Pantalla sin proveedor", out var noProvider) &&
+            noProvider.Provider.Length == 0 &&
+            noProvider.UpdateKind == DriverUpdateKind.WindowsUpdate &&
+            noProvider.UpdateUrl == DriverUpdateSources.WindowsUpdateUrl,
+            $"{noProvider?.Provider} | {noProvider?.UpdateKind}:{noProvider?.UpdateUrl}");
+
+        check(
+            "Diagnostics: todas las fuentes tienen etiqueta y URL",
+            snapshot.Drivers.All(driver =>
+                driver.UpdateLabel.Length > 0 &&
+                driver.UpdateUrl.Length > 0),
+            string.Join(" | ", snapshot.Drivers.Select(driver => driver.UpdateLabel)));
+    }
+
+    // -----------------------------------------------------------------
+    // Deduplicacion: misma clase + DriverDesc + version
+    // -----------------------------------------------------------------
+
+    private static void Deduplication(Action<string, bool, string?> check)
+    {
+        var registry = RegistryWithClasses((DisplayGuid, "Display"))
+            .SetSubKeys(ClassKey(DisplayGuid), "0000", "0001", "0002", "0003")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDesc", "NVIDIA GeForce RTX 5060")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverVersion", "32.0.16.2140")
+            .SetString(InstanceKey(DisplayGuid, "0001"), "DriverDesc", "NVIDIA GeForce RTX 5060")
+            .SetString(InstanceKey(DisplayGuid, "0001"), "DriverVersion", "32.0.16.2140")
+            .SetString(InstanceKey(DisplayGuid, "0002"), "DriverDesc", "NVIDIA GeForce RTX 5060")
+            .SetString(InstanceKey(DisplayGuid, "0002"), "DriverVersion", "31.0.15.3699")
+            // Sin DriverDesc: no es un dispositivo instalado.
+            .SetString(InstanceKey(DisplayGuid, "0003"), "DriverVersion", "1.2.3.4");
+
+        var snapshot = Collect(Runner(), registry);
+        var versions = snapshot.Drivers.Select(driver => driver.Version).OrderBy(value => value).ToArray();
+
+        check(
+            "Diagnostics: dos subclaves identicas producen una sola fila",
+            snapshot.Drivers.Count == 2,
+            $"{snapshot.Drivers.Count}: {string.Join(",", versions)}");
+
+        check(
+            "Diagnostics: una version distinta sigue siendo otra fila",
+            versions.SequenceEqual(new[] { "31.0.15.3699", "32.0.16.2140" }),
+            string.Join(",", versions));
+
+        check(
+            "Diagnostics: una subclave sin DriverDesc no se devuelve",
+            snapshot.Drivers.All(driver => driver.Name.Length > 0) &&
+            snapshot.Drivers.All(driver => !driver.Version.Equals("1.2.3.4", StringComparison.Ordinal)),
+            string.Join(",", snapshot.Drivers.Select(driver => $"{driver.Name}:{driver.Version}")));
+
+        check(
+            "Diagnostics: la deduplicacion deja constancia en Notes",
+            snapshot.Notes.Any(note => note.Contains("duplicadas", StringComparison.OrdinalIgnoreCase)),
+            string.Join(" | ", snapshot.Notes));
+    }
+
+    // -----------------------------------------------------------------
+    // Tope por clase con marca de recorte
+    // -----------------------------------------------------------------
+
+    private static void ClassLimit(Action<string, bool, string?> check)
+    {
+        var mouseInstances = Enumerable.Range(0, 15)
+            .Select(index => index.ToString("D4", System.Globalization.CultureInfo.InvariantCulture))
+            .ToArray();
+
+        var registry = RegistryWithClasses(
+                (MouseGuid, "Mouse"),
+                (DisplayGuid, "Display"))
+            .SetSubKeys(ClassKey(MouseGuid), mouseInstances)
+            .SetSubKeys(ClassKey(DisplayGuid), "0000")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDesc", "NVIDIA GeForce RTX 5060")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "ProviderName", "NVIDIA");
+
+        foreach (var instance in mouseInstances)
         {
-            GpuName = "NVIDIA GeForce RTX 5060",
-            GpuVendor = "NVIDIA",
-        };
+            registry.SetString(
+                InstanceKey(MouseGuid, instance),
+                "DriverDesc",
+                "Mouse " + instance);
+        }
 
-        var snapshot = Collect(Runner(drivers: DisplayAndNetXml), registry, device);
+        var snapshot = Collect(Runner(), registry);
+        var mice = snapshot.Drivers.Where(driver => driver.Class == "Mouse").ToList();
+        var truncated = snapshot.Drivers.Where(driver => driver.IsTruncated).ToList();
+        var gpu = snapshot.Drivers.Single(driver => driver.Class == "Display");
 
         check(
-            "Diagnostics: la GPU se informa con el adaptador real y no duplica la clase Display",
-            snapshot.Drivers.Count == 2 &&
-            snapshot.Drivers[0].Class == "Display" &&
-            snapshot.Drivers[1].Class == "Net",
-            $"{snapshot.Drivers.Count}: {string.Join(",", snapshot.Drivers.Select(driver => driver.Class))}");
+            "Diagnostics: una clase se recorta a 12 filas",
+            mice.Count == 12,
+            $"{mice.Count} ratones de 15");
 
-        var gpu = snapshot.Drivers[0];
         check(
-            "Diagnostics: la GPU toma version y fecha de la clase Display",
-            gpu.Name == "NVIDIA GeForce RTX 5060" &&
-            gpu.Provider == "NVIDIA" &&
-            gpu.Version == "32.0.16.2140" &&
-            gpu.Date?.Date == new DateTime(2026, 11, 21),
-            $"{gpu.Name} | {gpu.Provider} | {gpu.Version} | {gpu.Date:yyyy-MM-dd}");
+            "Diagnostics: la ultima fila recortada marca IsTruncated y cuantas faltan",
+            truncated.Count == 1 &&
+            truncated[0].HiddenCount == 3 &&
+            mice[^1].IsTruncated,
+            $"{truncated.Count} marcas | ocultas={truncated.FirstOrDefault()?.HiddenCount}");
 
-        // Sin adaptador identificado, la clase Display se conserva tal cual.
-        var unknown = Collect(Runner(drivers: DisplayAndNetXml), registry, new DeviceInfo());
         check(
-            "Diagnostics: sin adaptador identificado se conservan las filas de Display",
-            unknown.Drivers.Count == 2 &&
-            unknown.Drivers.All(driver => driver.Class is "Display" or "Net") &&
-            unknown.Drivers[0].Name == "nv_dispi.inf",
-            string.Join(",", unknown.Drivers.Select(driver => $"{driver.Class}:{driver.Name}")));
+            "Diagnostics: una clase corta no se marca como recortada",
+            !gpu.IsTruncated && gpu.HiddenCount == 0,
+            $"{gpu.IsTruncated} | {gpu.HiddenCount}");
+
+        check(
+            "Diagnostics: el recorte queda explicado en Notes",
+            snapshot.Notes.Any(note => note.Contains("recortadas", StringComparison.OrdinalIgnoreCase)),
+            string.Join(" | ", snapshot.Notes));
+    }
+
+    // -----------------------------------------------------------------
+    // Tolerancia: registro vacio y valores corruptos
+    // -----------------------------------------------------------------
+
+    private static void CorruptAndEmpty(Action<string, bool, string?> check)
+    {
+        var empty = Collect(Runner(), new FakeRegistryReader());
+
+        check(
+            "Diagnostics: un registro vacio no lanza y deja el inventario vacio",
+            empty.Drivers.Count == 0 &&
+            empty.Notes.Any(note => note.Contains("registro", StringComparison.OrdinalIgnoreCase)),
+            $"{empty.Drivers.Count} filas | {string.Join(" | ", empty.Notes)}");
+
+        var corrupt = RegistryWithClasses(
+                (DisplayGuid, "Display"),
+                (UnknownGuid, string.Empty))
+            .SetSubKeys(ClassKey(DisplayGuid), "0000", "0001")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDesc", "GPU sin fecha")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverVersion", "???")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDate", "no-es-una-fecha")
+            .SetString(InstanceKey(DisplayGuid, "0001"), "DriverDesc", "   ")
+            .SetSubKeys(ClassKey(UnknownGuid), "0000")
+            .SetString(InstanceKey(UnknownGuid, "0000"), "DriverDesc", "Clase sin nombre");
+
+        var snapshot = Collect(Runner(), corrupt);
+        var row = snapshot.Drivers.SingleOrDefault(driver => driver.Name == "GPU sin fecha");
+
+        check(
+            "Diagnostics: una fecha corrupta queda null sin lanzar",
+            row is not null && row.Date is null,
+            $"{row?.Date?.ToString("O") ?? "(null)"}");
+
+        check(
+            "Diagnostics: un proveedor ausente queda vacio, no inventado",
+            row is not null && row.Provider.Length == 0,
+            row?.Provider ?? "(sin fila)");
+
+        check(
+            "Diagnostics: una descripcion en blanco se descarta",
+            snapshot.Drivers.Count == 1 &&
+            snapshot.Drivers.All(driver => driver.Name == "GPU sin fecha"),
+            string.Join(",", snapshot.Drivers.Select(driver => driver.Name)));
+
+        check(
+            "Diagnostics: una clase sin nombre no se interpreta",
+            snapshot.Drivers.All(driver => !driver.Name.Contains("Clase sin nombre", StringComparison.Ordinal)),
+            string.Join(",", snapshot.Drivers.Select(driver => driver.Name)));
     }
 
     // -----------------------------------------------------------------
@@ -305,7 +399,7 @@ No se encontro ningun dispositivo en el sistema.
 
     private static void ProblemDevices(Action<string, bool, string?> check)
     {
-        var withProblem = Collect(Runner(ThreeDriversXml, OneProblemDeviceXml));
+        var withProblem = Collect(Runner(OneProblemDeviceXml));
 
         check(
             "Diagnostics: /enum-devices /problem disponible se marca como tal",
@@ -315,7 +409,7 @@ No se encontro ningun dispositivo en el sistema.
         var problem = withProblem.Drivers.LastOrDefault();
         check(
             "Diagnostics: el dispositivo con problema se anade con su codigo",
-            withProblem.Drivers.Count == 4 &&
+            withProblem.Drivers.Count == 1 &&
             problem is not null &&
             problem.IsProblem &&
             problem.ProblemCode == 28 &&
@@ -324,24 +418,24 @@ No se encontro ningun dispositivo en el sistema.
             $"{withProblem.Drivers.Count} | {problem?.Class} | {problem?.ProblemCode} | {problem?.Name}");
 
         check(
-            "Diagnostics: los paquetes de driver no se contaminan con el problema",
-            withProblem.Drivers.Count(driver => driver.IsProblem) == 1 &&
-            withProblem.Drivers.Count(driver => !driver.IsProblem) == 3,
-            $"{withProblem.Drivers.Count(driver => driver.IsProblem)} con problema");
+            "Diagnostics: el problema hereda importancia y fuente de actualizacion",
+            problem is not null &&
+            problem.Importance == DriverImportance.Critical &&
+            problem.UpdateKind == DriverUpdateKind.WindowsUpdate &&
+            !string.IsNullOrWhiteSpace(problem.UpdateUrl),
+            $"{problem?.Importance} | {problem?.UpdateKind}:{problem?.UpdateUrl}");
 
-        var empty = Collect(Runner(ThreeDriversXml, EmptyProblemXml));
+        var empty = Collect(Runner(EmptyProblemXml));
         check(
             "Diagnostics: un mensaje localizado sin dispositivos no se interpreta",
-            empty.ProblemDevicesAvailable &&
-            empty.Drivers.Count == 3 &&
-            empty.Drivers.All(driver => !driver.IsProblem),
+            empty.ProblemDevicesAvailable && empty.Drivers.Count == 0,
             $"{empty.Drivers.Count} filas, available={empty.ProblemDevicesAvailable}");
 
-        var failed = Collect(Runner(ThreeDriversXml, problemXml: null));
+        var failed = Collect(Runner(problemXml: null));
         check(
             "Diagnostics: si falla la consulta, ProblemDevicesAvailable es false",
             !failed.ProblemDevicesAvailable &&
-            failed.Drivers.Count == 3 &&
+            failed.Drivers.Count == 0 &&
             failed.Notes.Any(note => note.Contains("/enum-devices", StringComparison.Ordinal)),
             string.Join(" | ", failed.Notes));
     }
@@ -470,7 +564,7 @@ No se encontro ningun dispositivo en el sistema.
         // Valores opuestos a los de un equipo con .NET 8 y edicion normal: si
         // el servicio hubiera tocado el registro o el disco reales, no podrian
         // coincidir.
-        var commands = Runner(drivers: ThreeDriversXml);
+        var commands = Runner();
         var registry = new FakeRegistryReader()
             .SetString(CurrentVersionKey, "EditionID", "CoreN");
 
@@ -497,6 +591,11 @@ No se encontro ningun dispositivo en el sistema.
             string.Join(" | ", commands.Calls));
 
         check(
+            "Diagnostics: el inventario ya no consulta /enum-drivers",
+            commands.Calls.All(call => !call.Contains("/enum-drivers", StringComparison.Ordinal)),
+            string.Join(" | ", commands.Calls));
+
+        check(
             "Diagnostics: la captura usa el reloj inyectado",
             snapshot.CapturedAt == FixedNow,
             snapshot.CapturedAt.ToString("O"));
@@ -512,7 +611,7 @@ No se encontro ningun dispositivo en el sistema.
             .SetInt(WowVcRuntimeX64Key, "Installed", 1)
             .SetString(WowVcRuntimeX64Key, "Version", "v14.52.37029.00")
             .SetValueNames(DotnetSharedFxKey, "8.0.34", "10.0.15");
-        var wowSnapshot = Collect(Runner(ThreeDriversXml), wowRegistry);
+        var wowSnapshot = Collect(Runner(), wowRegistry);
 
         var wowX64 = wowSnapshot.Runtimes.Single(runtime => runtime.Id == RuntimeIds.VcRuntimeX64);
         check(
@@ -536,6 +635,25 @@ No se encontro ningun dispositivo en el sistema.
     // Utilidades de la suite
     // -----------------------------------------------------------------
 
+    private static string ClassKey(string guid) => ClassRootKey + "\\" + guid;
+
+    private static string InstanceKey(string guid, string instance) =>
+        ClassKey(guid) + "\\" + instance;
+
+    private static FakeRegistryReader RegistryWithClasses(
+        params (string Guid, string Name)[] classes)
+    {
+        var registry = new FakeRegistryReader()
+            .SetSubKeys(ClassRootKey, classes.Select(item => item.Guid).ToArray());
+
+        foreach (var (guid, name) in classes)
+        {
+            registry.SetString(ClassKey(guid), "Class", name);
+        }
+
+        return registry;
+    }
+
     private static RuntimeEvidence ModernEvidence()
     {
         return new RuntimeEvidence
@@ -558,10 +676,11 @@ No se encontro ningun dispositivo en el sistema.
     }
 
     /// <summary>
-    /// Ejecutor falso: responde segun los argumentos y, con datos nulos,
-    /// simula que el comando no se pudo ejecutar.
+    /// Ejecutor falso: responde a la consulta de problemas y rechaza cualquier
+    /// intento de volver a <c>/enum-drivers</c>. Con datos nulos simula que el
+    /// comando no se pudo ejecutar.
     /// </summary>
-    private static FakeCommandRunner Runner(string? drivers, string? problemXml = EmptyProblemXml)
+    private static FakeCommandRunner Runner(string? problemXml = EmptyProblemXml)
     {
         return new FakeCommandRunner
         {
@@ -574,9 +693,11 @@ No se encontro ningun dispositivo en el sistema.
 
                 if (arguments.Contains("/enum-drivers", StringComparison.Ordinal))
                 {
-                    return drivers is null
-                        ? new CommandResult { Started = false, Error = "pnputil no disponible" }
-                        : new CommandResult { Started = true, ExitCode = 0, Output = drivers };
+                    return new CommandResult
+                    {
+                        Started = false,
+                        Error = "el inventario ya no usa /enum-drivers",
+                    };
                 }
 
                 if (arguments.Contains("/enum-devices", StringComparison.Ordinal))
@@ -593,11 +714,10 @@ No se encontro ningun dispositivo en el sistema.
 
     private static DiagnosticsSnapshot Collect(
         ICommandRunner commands,
-        IRegistryReader? registry = null,
-        DeviceInfo? device = null)
+        IRegistryReader? registry = null)
     {
         var service = new SystemDiagnostics(
-            new FakeEnvironmentProbe { Device = device ?? new DeviceInfo() },
+            new FakeEnvironmentProbe(),
             commands,
             registry ?? new FakeRegistryReader(),
             () => FixedNow);

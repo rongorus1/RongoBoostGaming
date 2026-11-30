@@ -467,6 +467,12 @@ public sealed class DriverRow
         ProblemCode = info.ProblemCode;
         IsOld = info.Date is DateTimeOffset date &&
                 (capturedAt - date).TotalDays > DriversViewModel.StaleDriverDays;
+        Importance = info.Importance;
+        UpdateLabel = string.IsNullOrWhiteSpace(info.UpdateLabel) ? "Actualizar" : info.UpdateLabel;
+        UpdateUrl = info.UpdateUrl;
+        IsTruncated = info.IsTruncated;
+        HiddenCount = info.HiddenCount;
+        OpenUpdateCommand = new RelayCommand(OpenUpdate);
     }
 
     /// <summary>Clase del driver o del dispositivo; agrupa la lista.</summary>
@@ -492,6 +498,56 @@ public sealed class DriverRow
 
     /// <summary>True si la fecha del driver tiene mas de 365 dias.</summary>
     public bool IsOld { get; }
+
+    /// <summary>Importancia del dispositivo, decidida por clase.</summary>
+    public DriverImportance Importance { get; }
+
+    /// <summary>Etiqueta corta de la importancia para la fila.</summary>
+    public string ImportanceText => Importance switch
+    {
+        DriverImportance.Critical => "Crítico",
+        DriverImportance.High => "Importante",
+        DriverImportance.Medium => "Medio",
+        _ => "Bajo",
+    };
+
+    /// <summary>Texto del boton de actualizacion ("Web del fabricante" o "Windows Update").</summary>
+    public string UpdateLabel { get; }
+
+    /// <summary>Destino de la actualizacion: pagina oficial o ms-settings de Windows Update.</summary>
+    public string UpdateUrl { get; }
+
+    /// <summary>True si hay un destino de actualizacion que ofrecer.</summary>
+    public bool HasUpdate => !string.IsNullOrWhiteSpace(UpdateUrl);
+
+    /// <summary>True si la clase de esta fila se recorto por el tope.</summary>
+    public bool IsTruncated { get; }
+
+    /// <summary>Filas de la misma clase que no se muestran.</summary>
+    public int HiddenCount { get; }
+
+    /// <summary>Aviso de recorte, vacio si la clase no se recorto.</summary>
+    public string HiddenText => IsTruncated && HiddenCount > 0
+        ? $"+{HiddenCount} más en esta clase"
+        : string.Empty;
+
+    /// <summary>Abre la pagina oficial del fabricante o Windows Update. No descarga nada.</summary>
+    public RelayCommand OpenUpdateCommand { get; }
+
+    private void OpenUpdate()
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(UpdateUrl))
+            {
+                Process.Start(new ProcessStartInfo(UpdateUrl) { UseShellExecute = true });
+            }
+        }
+        catch (Exception)
+        {
+            // Sin navegador o sin permisos: la fila sigue siendo informativa.
+        }
+    }
 
     /// <summary>Fecha en formato local, o "—".</summary>
     public string DateText =>
