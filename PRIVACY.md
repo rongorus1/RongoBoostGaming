@@ -7,9 +7,9 @@ analítica, y no hay cuentas ni identificadores. Su única conexión saliente es
 comprobación de versión contra la API pública de GitHub, que se puede desactivar;
 con ella desactivada, la aplicación no abre ninguna conexión.
 
-> Estado: v1.1.0 (30/11/2026). La interfaz tiene las cinco páginas, el ejecutor
-> de salud y el diagnóstico del equipo. Esta política describe el comportamiento
-> real del código actual y se actualizará si cambia.
+> Estado: v1.2.0 (30/11/2026). La interfaz tiene nueve secciones, el ejecutor de
+> salud, el diagnóstico del equipo y el motor de recomendaciones. Esta política
+> describe el comportamiento real del código actual y se actualizará si cambia.
 
 ## Qué datos recoge la aplicación
 
