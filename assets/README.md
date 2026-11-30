@@ -29,7 +29,6 @@ Identidad de la marca. Resumen:
 | `concept-b-r-chevrons.svg` · `concept-c-r-gauge.svg` | Alternativas descartadas para el icono |
 | `wordmark.svg` · `lockup.svg` | Logotipo y lockup horizontal |
 | `BRAND.md` | Manual: paleta, construcción, tamaños mínimos, espacio de respeto, usos prohibidos |
-| `PROMPT-nano-banana.md` | Prompt de respaldo si se quiere explorar otra dirección |
 | `contact-sheet.png` · `legibility-test.png` · `icon-sizes.png` | Evidencia visual (propuestas, 16–48 px, 7 tamaños del icono) |
 
 ## Reglas

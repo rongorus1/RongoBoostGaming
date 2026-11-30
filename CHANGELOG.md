@@ -25,8 +25,8 @@ y el proyecto se adhiere a
 - Capturas `inicio.png`, `limpiar.png`, `avanzado.png`, `historial.png` y
   `acerca.png` en `docs/assets/screenshots/`.
 - Identidad de marca en `assets/branding/`: tres propuestas de monograma, un
-  logotipo, un lockup, la hoja de contactos, la prueba de legibilidad a 16–48 px,
-  el manual `BRAND.md` y un prompt de respaldo para nano banana.
+  logotipo, un lockup, la hoja de contactos, la prueba de legibilidad a 16–48 px
+  y el manual `BRAND.md`.
 
 ### Changed
 
