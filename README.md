@@ -8,7 +8,7 @@
 La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](.github/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.4.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
@@ -25,7 +25,7 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 |---|---|
 | **Limpieza con plan.** 44 grupos en cuatro niveles: 13 Seguro, 18 Medio, 3 Importante y 10 Trabajo. Los de Trabajo están bloqueados por construcción. | **Salud del sistema.** SFC, DISM y CHKDSK con lista blanca, riesgo visible y elevación solo al ejecutar. |
 | **Diagnóstico.** Drivers instalados por clase (como el Administrador de dispositivos), con su importancia, dispositivos con problemas y los redistribuibles que piden los juegos. | **Recomendaciones.** Trece reglas del equipo con fuente, riesgo y reversibilidad, más una nota sobre la herramienta externa WinUtil. Ninguna promete FPS y ninguna se aplica sola. |
-| **Actualizaciones.** Aviso al arrancar si hay versión nueva, con notas, opción de omitir y de desactivar. | **Tema claro y oscuro.** Cambio en caliente desde Ajustes, con la paleta clara medida para no perder contraste. |
+| **Actualizaciones.** Aviso al arrancar y botón «Actualizar»: descarga el ZIP de la release de GitHub, verifica su SHA-256 y reinicia. | **Tema claro y oscuro.** Cambio en caliente desde Ajustes, con la paleta clara medida para no perder contraste. |
 | **Historial.** Cada pasada en CSV y un log por ejecución, en `%LOCALAPPDATA%\RongoBoostApp`. | **Ajustes.** Datos locales y dos fondos de escritorio de marca, con restauración del anterior. |
 
 ## Cómo funciona
@@ -97,6 +97,7 @@ no se ha modificado nada por el camino.
 | **1.0** | Limpieza con plan, elevación por plan, historial y limpieza profunda. | Publicada |
 | **1.1** | Actualizaciones, motores de salud/diagnóstico/recomendaciones y marca nueva. | Publicada |
 | **1.4** | Diagnóstico por dispositivos con importancia y actualización, recomendación de WinUtil y logo nuevo en la app y el icono. | Publicada |
+| **1.5** | Actualización desde la propia app, con descarga, verificación y reinicio. | Publicada |
 
 El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 

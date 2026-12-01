@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
+using System.Windows;
 using RongoBoost.App.Mvvm;
 using RongoBoost.App.Services;
 using RongoBoost.Core.Settings;
@@ -39,6 +41,8 @@ public sealed class MainViewModel : ObservableObject
     private string _updateBannerTitle = string.Empty;
     private string _updateBannerDetail = string.Empty;
     private string _updateBannerUrl = string.Empty;
+    private bool _isUpdating;
+    private string _updateProgressText = string.Empty;
 
     // Última comprobación que produjo banner. "Ahora no" necesita la versión
     // exacta para guardarla como omitida sin volver a consultar la red.
@@ -78,6 +82,7 @@ public sealed class MainViewModel : ObservableObject
             () => !string.IsNullOrWhiteSpace(UpdateBannerUrl));
         SkipUpdateCommand = new RelayCommand(SkipUpdate);
         DisableUpdateChecksCommand = new RelayCommand(DisableUpdateChecks);
+        UpdateCommand = new AsyncRelayCommand(SelfUpdateAsync, () => CanSelfUpdate && !IsUpdating);
         SelectedNavigationItem = NavigationItems[0];
     }
 
@@ -199,6 +204,36 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand DisableUpdateChecksCommand { get; }
 
     /// <summary>
+    /// True si la release publicada trae el paquete de esta variante y se puede
+    /// actualizar desde la propia app.
+    /// </summary>
+    public bool CanSelfUpdate => _pendingUpdate?.Release is not null &&
+        SelfUpdateService.CreatePlan(_pendingUpdate.Release, Environment.ProcessPath) is not null;
+
+    /// <summary>True mientras se descarga o se prepara la actualización.</summary>
+    public bool IsUpdating
+    {
+        get => _isUpdating;
+        private set
+        {
+            if (SetProperty(ref _isUpdating, value))
+            {
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+            }
+        }
+    }
+
+    /// <summary>Texto de progreso: "Descargando… 42 %" o "Reiniciando…".</summary>
+    public string UpdateProgressText
+    {
+        get => _updateProgressText;
+        private set => SetProperty(ref _updateProgressText, value);
+    }
+
+    /// <summary>"Actualizar": descarga el ZIP de la release, verifica su SHA-256 y reinicia.</summary>
+    public AsyncRelayCommand UpdateCommand { get; }
+
+    /// <summary>
     /// Refresca los privilegios y delega en la página actual. Si la página está
     /// ocupada con una operación larga, no se interrumpe.
     /// </summary>
@@ -249,12 +284,78 @@ public sealed class MainViewModel : ObservableObject
             UpdateBannerTitle = UpdateStartupPolicy.BannerText(result);
             UpdateBannerDetail = BuildBannerDetail(result.Release);
             UpdateBannerUrl = result.Release?.ReleaseUrl ?? string.Empty;
+            OnPropertyChanged(nameof(CanSelfUpdate));
+            System.Windows.Input.CommandManager.InvalidateRequerySuggested();
             IsUpdateBannerVisible = true;
         }
         catch (Exception)
         {
             // Frontera de la interfaz: la comprobación de versión es opcional.
             // Un fallo aquí no debe afectar al arranque ni mostrar nada.
+        }
+    }
+
+    /// <summary>
+    /// Descarga el paquete de esta variante desde la release de GitHub,
+    /// comprueba su SHA-256, lo descomprime, sustituye el ejecutable en marcha
+    /// y arranca el nuevo. Si algo falla, se queda el mensaje en el banner y la
+    /// app sigue funcionando.
+    /// </summary>
+    private async Task SelfUpdateAsync()
+    {
+        var release = _pendingUpdate?.Release;
+        var currentExe = Environment.ProcessPath;
+        if (release is null || string.IsNullOrWhiteSpace(currentExe))
+        {
+            return;
+        }
+
+        var plan = SelfUpdateService.CreatePlan(release, currentExe);
+        if (plan is null)
+        {
+            UpdateBannerDetail = "Esta release no publica el paquete de tu variante.";
+            return;
+        }
+
+        IsUpdating = true;
+        UpdateProgressText = "Descargando…";
+        try
+        {
+            var staging = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "RongoBoostApp",
+                "update",
+                "staging");
+
+            var progress = new Progress<double>(
+                value => UpdateProgressText = $"Descargando… {value:0} %");
+
+            var download = await SelfUpdateService.DownloadAsync(
+                plan,
+                staging,
+                progress,
+                CancellationToken.None);
+
+            if (!download.Ready || download.ExePath is null)
+            {
+                UpdateProgressText = string.Empty;
+                UpdateBannerDetail = download.Detail;
+                return;
+            }
+
+            UpdateProgressText = "Reiniciando…";
+            if (SelfUpdateService.ApplyAndRestart(download.ExePath, download.AssetsDirectory, currentExe))
+            {
+                Application.Current.Shutdown();
+                return;
+            }
+
+            UpdateProgressText = string.Empty;
+            UpdateBannerDetail = "No se pudo reemplazar el ejecutable. Descarga la release a mano.";
+        }
+        finally
+        {
+            IsUpdating = false;
         }
     }
 

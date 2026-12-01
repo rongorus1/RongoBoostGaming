@@ -28,4 +28,10 @@ public sealed record ReleaseInfo
     /// decision de actualizar depende solo de <see cref="Tag"/>.
     /// </summary>
     public bool IsPrerelease { get; init; }
+
+    /// <summary>
+    /// Archivos adjuntos de la release. El actualizador elige el ZIP de su
+    /// variante y la lista de sumas; nunca descarga de otro sitio.
+    /// </summary>
+    public IReadOnlyList<ReleaseAsset> Assets { get; init; } = Array.Empty<ReleaseAsset>();
 }

@@ -1,0 +1,344 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace RongoBoost.Core.Updates;
+
+/// <summary>Resultado de preparar una actualizacion.</summary>
+public enum SelfUpdateStatus
+{
+    /// <summary>Ya esta todo listo para reiniciar.</summary>
+    Ready,
+
+    /// <summary>La release no trae el ZIP de esta variante.</summary>
+    NoAsset,
+
+    /// <summary>Fallo de red o de escritura al descargar.</summary>
+    DownloadFailed,
+
+    /// <summary>El SHA-256 del ZIP no coincide con SHA256SUMS.txt.</summary>
+    ChecksumMismatch,
+
+    /// <summary>El ZIP no se pudo descomprimir o no trae el ejecutable.</summary>
+    ExtractFailed,
+
+    /// <summary>No se pudo reemplazar el ejecutable en disco.</summary>
+    ApplyFailed,
+}
+
+/// <summary>Plan de actualizacion: que ZIP y que lista de sumas, de la release.</summary>
+public sealed record SelfUpdatePlan(string AssetName, string AssetUrl, string ChecksumsUrl, string Variant);
+
+/// <summary>Resultado de descargar y preparar la actualizacion.</summary>
+public sealed record SelfUpdateDownload(
+    SelfUpdateStatus Status,
+    string? ExePath = null,
+    string? AssetsDirectory = null,
+    string Detail = "")
+{
+    /// <summary>True si el ejecutable nuevo esta listo para aplicarse.</summary>
+    public bool Ready => Status == SelfUpdateStatus.Ready;
+}
+
+/// <summary>
+/// Autoactualizacion desde la propia release de GitHub: elige el ZIP de la
+/// variante instalada, lo descarga, comprueba su SHA-256 contra
+/// <c>SHA256SUMS.txt</c>, lo descomprime y sustituye el ejecutable en marcha
+/// (renombrarlo esta permitido en Windows) para arrancar el nuevo.
+///
+/// No hay servidor propio: las URLs salen del JSON de la release.
+/// </summary>
+public static class SelfUpdateService
+{
+    /// <summary>Sufijo del ZIP que no necesita .NET instalado.</summary>
+    public const string SelfContainedSuffix = "self-contained.zip";
+
+    /// <summary>Sufijo del ZIP que requiere .NET 8 Desktop.</summary>
+    public const string FrameworkDependentSuffix = "framework-dependent.zip";
+
+    /// <summary>Nombre de la lista de sumas publicada junto a los ZIP.</summary>
+    public const string ChecksumsName = "SHA256SUMS.txt";
+
+    /// <summary>Un ejecutable por encima de este tamano se considera self-contained.</summary>
+    public const long SelfContainedThreshold = 20L * 1024 * 1024;
+
+    /// <summary>
+    /// True si el ejecutable parece self-contained por su tamano. La variante
+    /// framework-dependent ronda 1 MB y la self-contained supera 100 MB.
+    /// </summary>
+    public static bool LooksSelfContained(string? exePath)
+    {
+        try
+        {
+            return !string.IsNullOrWhiteSpace(exePath) &&
+                   File.Exists(exePath) &&
+                   new FileInfo(exePath).Length > SelfContainedThreshold;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Elige el ZIP de la variante instalada y la lista de sumas. Devuelve null
+    /// si la release no publica alguno de los dos.
+    /// </summary>
+    public static SelfUpdatePlan? CreatePlan(ReleaseInfo release, string? currentExe)
+    {
+        ArgumentNullException.ThrowIfNull(release);
+
+        var variant = LooksSelfContained(currentExe)
+            ? SelfContainedSuffix
+            : FrameworkDependentSuffix;
+
+        var asset = release.Assets.FirstOrDefault(item =>
+            item.Name.EndsWith(variant, StringComparison.OrdinalIgnoreCase));
+        var sums = release.Assets.FirstOrDefault(item =>
+            string.Equals(item.Name, ChecksumsName, StringComparison.OrdinalIgnoreCase));
+
+        if (asset is null || sums is null || string.IsNullOrWhiteSpace(asset.Url))
+        {
+            return null;
+        }
+
+        return new SelfUpdatePlan(asset.Name, asset.Url, sums.Url, variant);
+    }
+
+    /// <summary>
+    /// Descarga el ZIP y las sumas, verifica el SHA-256 y lo descomprime. No
+    /// lanza: cualquier fallo se devuelve como estado.
+    /// </summary>
+    public static async Task<SelfUpdateDownload> DownloadAsync(
+        SelfUpdatePlan plan,
+        string stagingRoot,
+        IProgress<double>? progress,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+
+        var zipPath = Path.Combine(stagingRoot, plan.AssetName);
+        try
+        {
+            Directory.CreateDirectory(stagingRoot);
+            if (File.Exists(zipPath))
+            {
+                File.Delete(zipPath);
+            }
+        }
+        catch (Exception ex)
+        {
+            return new SelfUpdateDownload(SelfUpdateStatus.DownloadFailed, Detail: ex.Message);
+        }
+
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("RongoBoost-SelfUpdate/1.0");
+
+        try
+        {
+            using var response = await http
+                .GetAsync(plan.AssetUrl, HttpCompletionOption.ResponseHeadersRead, ct)
+                .ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return new SelfUpdateDownload(
+                    SelfUpdateStatus.DownloadFailed,
+                    Detail: $"El servidor respondio {(int)response.StatusCode}.");
+            }
+
+            var total = response.Content.Headers.ContentLength ?? 0;
+            await using (var source = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
+            await using (var target = File.Create(zipPath))
+            {
+                var buffer = new byte[81920];
+                long read = 0;
+                int chunk;
+                while ((chunk = await source.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+                {
+                    await target.WriteAsync(buffer.AsMemory(0, chunk), ct).ConfigureAwait(false);
+                    read += chunk;
+                    if (total > 0)
+                    {
+                        progress?.Report(Math.Min(100d, read * 100d / total));
+                    }
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return new SelfUpdateDownload(SelfUpdateStatus.DownloadFailed, Detail: "Descarga cancelada.");
+        }
+        catch (Exception ex)
+        {
+            return new SelfUpdateDownload(SelfUpdateStatus.DownloadFailed, Detail: ex.Message);
+        }
+
+        string checksums;
+        try
+        {
+            checksums = await http.GetStringAsync(plan.ChecksumsUrl, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            return new SelfUpdateDownload(SelfUpdateStatus.DownloadFailed, Detail: ex.Message);
+        }
+
+        if (!VerifyChecksum(checksums, plan.AssetName, zipPath))
+        {
+            return new SelfUpdateDownload(
+                SelfUpdateStatus.ChecksumMismatch,
+                Detail: "El SHA-256 del ZIP no coincide con SHA256SUMS.txt.");
+        }
+
+        var extractRoot = Path.Combine(stagingRoot, "extract");
+        try
+        {
+            if (Directory.Exists(extractRoot))
+            {
+                Directory.Delete(extractRoot, recursive: true);
+            }
+
+            ZipFile.ExtractToDirectory(zipPath, extractRoot, overwriteFiles: true);
+
+            var exe = Directory
+                .EnumerateFiles(extractRoot, "*.exe", SearchOption.TopDirectoryOnly)
+                .FirstOrDefault();
+            if (exe is null)
+            {
+                return new SelfUpdateDownload(
+                    SelfUpdateStatus.ExtractFailed,
+                    Detail: "El ZIP no contiene el ejecutable.");
+            }
+
+            var assets = Path.Combine(extractRoot, "assets");
+            return new SelfUpdateDownload(
+                SelfUpdateStatus.Ready,
+                ExePath: exe,
+                AssetsDirectory: Directory.Exists(assets) ? assets : null,
+                Detail: "Descarga verificada.");
+        }
+        catch (Exception ex)
+        {
+            return new SelfUpdateDownload(SelfUpdateStatus.ExtractFailed, Detail: ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Sustituye el ejecutable en marcha por el descargado y arranca el nuevo.
+    /// El proceso actual debe cerrarse justo despues. Si algo falla, intenta
+    /// dejar el ejecutable anterior en su sitio.
+    /// </summary>
+    public static bool ApplyAndRestart(string stagedExe, string? stagedAssets, string currentExe)
+    {
+        if (string.IsNullOrWhiteSpace(stagedExe) || !File.Exists(stagedExe) ||
+            string.IsNullOrWhiteSpace(currentExe) || !File.Exists(currentExe))
+        {
+            return false;
+        }
+
+        var backup = currentExe + ".old";
+        var moved = false;
+        try
+        {
+            if (File.Exists(backup))
+            {
+                File.Delete(backup);
+            }
+
+            File.Move(currentExe, backup);
+            moved = true;
+            File.Copy(stagedExe, currentExe, overwrite: false);
+
+            if (!string.IsNullOrWhiteSpace(stagedAssets) && Directory.Exists(stagedAssets))
+            {
+                CopyDirectory(stagedAssets, Path.Combine(Path.GetDirectoryName(currentExe) ?? ".", "assets"));
+            }
+
+            Process.Start(new ProcessStartInfo(currentExe)
+            {
+                UseShellExecute = true,
+                WorkingDirectory = Path.GetDirectoryName(currentExe) ?? ".",
+            });
+            return true;
+        }
+        catch (Exception)
+        {
+            if (moved && !File.Exists(currentExe) && File.Exists(backup))
+            {
+                try
+                {
+                    File.Move(backup, currentExe);
+                }
+                catch (Exception)
+                {
+                    // Si tampoco se puede restaurar, el .old sigue en disco.
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>Extrae el hash esperado de un nombre en SHA256SUMS.txt.</summary>
+    public static string? ChecksumFor(string? checksums, string assetName)
+    {
+        if (string.IsNullOrWhiteSpace(checksums) || string.IsNullOrWhiteSpace(assetName))
+        {
+            return null;
+        }
+
+        foreach (var line in checksums.Split('\n'))
+        {
+            var text = line.Trim();
+            if (text.Length == 0)
+            {
+                continue;
+            }
+
+            var parts = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2 &&
+                string.Equals(parts[^1].TrimStart('*'), assetName, StringComparison.OrdinalIgnoreCase))
+            {
+                return parts[0].ToLowerInvariant();
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>True si el SHA-256 del archivo coincide con el de la lista.</summary>
+    public static bool VerifyChecksum(string? checksums, string assetName, string filePath)
+    {
+        var expected = ChecksumFor(checksums, assetName);
+        if (expected is null || !File.Exists(filePath))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var stream = File.OpenRead(filePath);
+            var hash = SHA256.HashData(stream);
+            var actual = Convert.ToHexString(hash).ToLowerInvariant();
+            return string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    private static void CopyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(source, file);
+            var target = Path.Combine(destination, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(target) ?? destination);
+            File.Copy(file, target, overwrite: true);
+        }
+    }
+}

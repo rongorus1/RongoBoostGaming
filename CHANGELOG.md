@@ -6,6 +6,24 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.5.0] — 2026-11-30
+
+### Added
+
+- **Actualización desde la propia app.** Cuando hay una versión nueva, el aviso
+  ofrece «Actualizar»: descarga el ZIP de tu variante **desde la release de
+  GitHub**, comprueba su SHA-256 contra `SHA256SUMS.txt`, lo descomprime,
+  sustituye el ejecutable en marcha y reinicia. Sin servidor propio y sin
+  instalador.
+- Si la release no publica el paquete de tu variante o falla la descarga, el
+  aviso lo dice y queda el enlace a la release para hacerlo a mano.
+- La release expone sus adjuntos al comprobador (`assets[]`), que antes se
+  descartaban.
+
+### Changed
+
+- El botón «Ver novedades» pasa a secundario; el primario es «Actualizar».
+
 ## [1.4.0] — 2026-11-30
 
 ### Added

@@ -296,6 +296,7 @@ public sealed class UpdateChecker
                 ReleaseUrl = StringField(root, "html_url"),
                 PublishedAt = DateField(root, "published_at"),
                 IsPrerelease = BoolField(root, "prerelease"),
+                Assets = AssetList(root),
             };
             error = string.Empty;
             return true;
@@ -312,6 +313,42 @@ public sealed class UpdateChecker
         return root.TryGetProperty(name, out var element) && element.ValueKind == JsonValueKind.String
             ? element.GetString() ?? string.Empty
             : string.Empty;
+    }
+
+    private static IReadOnlyList<ReleaseAsset> AssetList(JsonElement root)
+    {
+        if (!root.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array)
+        {
+            return Array.Empty<ReleaseAsset>();
+        }
+
+        var list = new List<ReleaseAsset>();
+        foreach (var item in assets.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            var name = StringField(item, "name");
+            var url = StringField(item, "browser_download_url");
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(url))
+            {
+                continue;
+            }
+
+            list.Add(new ReleaseAsset
+            {
+                Name = name.Trim(),
+                Url = url.Trim(),
+                Size = item.TryGetProperty("size", out var size) && size.ValueKind == JsonValueKind.Number
+                    && size.TryGetInt64(out var bytes)
+                    ? bytes
+                    : 0L,
+            });
+        }
+
+        return list;
     }
 
     private static bool BoolField(JsonElement root, string name)
