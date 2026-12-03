@@ -1,6 +1,6 @@
 # Arquitectura
 
-Rongo Gaming Boost se divide en tres proyectos con una frontera estricta entre
+RigReady se divide en tres proyectos con una frontera estricta entre
 **decidir** (interfaz y plan) y **ejecutar** (proceso elevado). Esta página es un
 resumen; el detalle vive en
 [docs/ARCHITECTURE.md](https://github.com/rongorus1/RongoBoostGaming/blob/main/docs/ARCHITECTURE.md)

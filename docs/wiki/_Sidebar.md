@@ -1,4 +1,4 @@
-## Rongo Gaming Boost
+## RigReady
 
 - [Inicio](Home.md)
 - [Primeros pasos](Getting-Started.md)

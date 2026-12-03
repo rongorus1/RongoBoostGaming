@@ -4,7 +4,7 @@
                     xmlns:core="clr-namespace:RongoBoost.Core.Models;assembly=RongoBoost.Core">
 
     <!--
-        Estilos, plantillas y converters de Rongo Gaming Boost.
+        Estilos, plantillas y converters de RigReady.
 
         Los pinceles NO viven aqui: estan en Theme.Dark.xaml y
         Theme.Light.xaml con las mismas claves (Brush.*). Las plantillas los

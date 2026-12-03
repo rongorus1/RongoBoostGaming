@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" role="img" aria-label="Rongo Gaming Boost - logotipo">
-  <rect x="34" y="113" width="14" height="176" rx="7" fill="#38E07B"/>
-  <text x="86" y="261"
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" role="img" aria-label="RigReady - logotipo">
+  <rect x="50" y="113" width="14" height="176" rx="7" fill="#38E07B"/>
+  <text x="102" y="261"
         font-family="Segoe UI, Arial Black, Arial, sans-serif" font-weight="900"
-        font-size="226" letter-spacing="10" fill="#E6EDF7">RONGO</text>
-  <text x="92" y="339"
+        font-size="150" letter-spacing="6" fill="#E6EDF7">RIGREADY</text>
+  <text x="108" y="339"
         font-family="Segoe UI, Arial, sans-serif" font-weight="700"
         font-size="54" letter-spacing="17" fill="#38E07B">GAMING BOOST</text>
 </svg>

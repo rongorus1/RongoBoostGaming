@@ -1,6 +1,6 @@
 # Primeros pasos
 
-Esta página explica cómo obtener, compilar y ejecutar Rongo Gaming Boost, y cómo
+Esta página explica cómo obtener, compilar y ejecutar RigReady, y cómo
 hacer una primera pasada **sin borrar nada**.
 
 ## Descargar (sin compilar)

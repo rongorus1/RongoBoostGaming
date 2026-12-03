@@ -2,7 +2,7 @@
 
 ## Resumen
 
-Rongo Gaming Boost **no envía datos personales**: no incluye telemetría ni
+RigReady **no envía datos personales**: no incluye telemetría ni
 analítica, y no hay cuentas ni identificadores. Su única conexión saliente es la
 comprobación de versión contra la API pública de GitHub, que se puede desactivar;
 con ella desactivada, la aplicación no abre ninguna conexión.

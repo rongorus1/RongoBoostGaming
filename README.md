@@ -1,14 +1,17 @@
 <div align="center">
 
-<img src="assets/branding/logo.svg" width="104" alt="Rongo Gaming Boost">
+<img src="assets/branding/logo.svg" width="104" alt="RigReady">
 
-# Rongo Gaming Boost
+# RigReady
 
 **Limpieza y diagnóstico para jugar sin riesgo.**<br>
 La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 
+> RigReady se publica en el repositorio **RongoBoostGaming** y los paquetes
+> conservan el nombre `RongoBoost` para no romper las actualizaciones.
+
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](.github/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.1-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.5.2-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
@@ -98,6 +101,7 @@ no se ha modificado nada por el camino.
 | **1.1** | Actualizaciones, motores de salud/diagnóstico/recomendaciones y marca nueva. | Publicada |
 | **1.4** | Diagnóstico por dispositivos con importancia y actualización, recomendación de WinUtil y logo nuevo en la app y el icono. | Publicada |
 | **1.5** | Actualización desde la propia app, con descarga, verificación y reinicio. | Publicada |
+| **1.5.2** | El producto pasa a llamarse RigReady; repositorio y paquetes conservan RongoBoost. | Publicada |
 
 El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 

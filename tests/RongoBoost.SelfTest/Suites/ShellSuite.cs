@@ -489,7 +489,7 @@ public static class ShellSuite
             Release = new ReleaseInfo
             {
                 Tag = tag,
-                Name = "Rongo Gaming Boost " + tag,
+                Name = "RigReady " + tag,
                 ReleaseUrl = "https://example.invalid/releases/tag/" + tag,
             },
             Detail = "resultado de prueba",
@@ -500,7 +500,7 @@ public static class ShellSuite
     {
         return "{"
             + $"\"tag_name\":\"{tag}\","
-            + $"\"name\":\"Rongo Gaming Boost {tag}\","
+            + $"\"name\":\"RigReady {tag}\","
             + "\"body\":\"Notas de prueba\","
             + "\"html_url\":\"https://example.invalid/releases/tag/" + tag + "\","
             + "\"published_at\":\"2026-11-01T10:00:00Z\","

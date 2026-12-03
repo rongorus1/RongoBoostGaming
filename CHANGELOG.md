@@ -6,6 +6,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.5.2] — 2026-12-02
+
+### Changed
+
+- **El producto pasa a llamarse RigReady.** El repositorio, los paquetes y las
+  actualizaciones conservan el nombre `RongoBoost` para no romper nada: la app se
+  sigue actualizando desde el mismo sitio y los ZIP se llaman igual.
+- La marca se mantiene: el monograma R vale para las dos (RigReady también empieza
+  por R). Se regeneran el logotipo y el lockup con el nombre nuevo.
+
 ## [1.5.1] — 2026-12-02
 
 ### Changed

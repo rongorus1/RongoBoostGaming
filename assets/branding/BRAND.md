@@ -1,4 +1,4 @@
-# Rongo Gaming Boost — identidad de marca
+# RigReady — identidad de marca
 
 Manual corto y verificable. Todo lo que aparece como *medido* se comprobó sobre los archivos de
 esta carpeta; lo que es *regla de diseño* se marca como tal.

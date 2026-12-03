@@ -8,7 +8,7 @@ namespace RongoBoost.Core;
 public static class ProductInfo
 {
     /// <summary>Nombre visible del producto.</summary>
-    public const string DisplayName = "Rongo Gaming Boost";
+    public const string DisplayName = "RigReady";
 
     /// <summary>Identificador corto usado en rutas, logs y ensamblados.</summary>
     public const string ShortName = "RongoBoost";

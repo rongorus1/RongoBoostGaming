@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-label="Rongo Gaming Boost - marca y logotipo">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-label="RigReady - marca y logotipo">
   <defs>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#38E07B"/>
@@ -11,7 +11,7 @@
         font-size="152" letter-spacing="-6" fill="#06121F">R</text>
   <text x="336" y="218"
         font-family="Segoe UI, Arial Black, Arial, sans-serif" font-weight="900"
-        font-size="112" letter-spacing="2" fill="#E6EDF7">Rongo</text>
+        font-size="84" letter-spacing="1" fill="#E6EDF7">RigReady</text>
   <text x="340" y="286"
         font-family="Segoe UI, Arial, sans-serif" font-weight="700"
         font-size="50" letter-spacing="8" fill="#38E07B">Gaming Boost</text>

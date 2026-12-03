@@ -26,7 +26,7 @@ assignees: []
 
 ## Entorno
 
-- Versión de Rongo Gaming Boost:
+- Versión de RigReady:
 - Windows (10/11 y compilación, p. ej. `winver`):
 - Arquitectura (x64 / ARM64):
 - .NET SDK (si compilaste tú):

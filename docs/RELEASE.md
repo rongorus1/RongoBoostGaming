@@ -1,6 +1,6 @@
 # Release y publicación
 
-Procedimiento para versionar, compilar y publicar Rongo Gaming Boost. Nada de
+Procedimiento para versionar, compilar y publicar RigReady. Nada de
 este documento implica que exista una release publicada: a día de hoy la versión
 1.2.0 está **publicada**.
 
@@ -132,14 +132,14 @@ Después de publicar:
 
 ```powershell
 git status
-git tag -a v1.0.0 -m "Rongo Gaming Boost v1.0.0"
+git tag -a v1.0.0 -m "RigReady v1.0.0"
 git push origin main
 git push origin v1.0.0
 
 gh release create v1.0.0 `
   "dist\RongoBoost-1.0.0-win-x64.zip" `
   "dist\SHA256SUMS.txt" `
-  --title "Rongo Gaming Boost v1.0.0" `
+  --title "RigReady v1.0.0" `
   --notes-file RELEASE_NOTES.md `
   --latest
 ```
@@ -150,7 +150,7 @@ GitHub antes de publicarlo.
 ## Plantilla de notas
 
 ```markdown
-## Rongo Gaming Boost v1.0.0
+## RigReady v1.0.0
 
 Primera versión funcional: limpieza por grupos con plan aprobado, simulación,
 elevación separada e historial local.
