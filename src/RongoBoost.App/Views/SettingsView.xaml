@@ -133,7 +133,7 @@
                     <StackPanel Grid.Column="0">
                         <TextBlock Style="{StaticResource Text.H2}" Text="Apariencia" FontSize="16" />
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,8,0,0"
-                                   Text="Fondos de escritorio de la marca, a 1920 × 1080." />
+                                   Text="Tema de la aplicación y fondos de escritorio de la marca (1920 × 1080)." />
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
@@ -175,7 +175,13 @@
                                     BorderThickness="1"
                                     CornerRadius="10"
                                     Padding="12"
-                                    Margin="0,0,10,0">
+                                    Margin="0,0,10,0"
+                                    Cursor="Hand"
+                                    ToolTip="Aplicar como fondo de escritorio"
+                                    AutomationProperties.Name="{Binding Title}">
+                                <Border.InputBindings>
+                                    <MouseBinding MouseAction="LeftClick" Command="{Binding ApplyCommand}" />
+                                </Border.InputBindings>
                                 <StackPanel>
                                     <Border CornerRadius="7" Background="{DynamicResource Brush.Background}"
                                             Height="160" ClipToBounds="True">
@@ -194,12 +200,10 @@
                                     <TextBlock Style="{StaticResource Text.Caption}"
                                                Text="{Binding Description}"
                                                Margin="0,6,0,0" Height="52" />
-                                    <Button Content="Aplicar"
-                                            Command="{Binding ApplyCommand}"
-                                            IsEnabled="{Binding IsAvailable}"
-                                            MinWidth="120"
-                                            HorizontalAlignment="Left"
-                                            Margin="0,12,0,0" />
+                                    <TextBlock Style="{StaticResource Text.Caption}"
+                                               Text="Haz clic en la tarjeta para usarlo como fondo."
+                                               Margin="0,10,0,0"
+                                               Foreground="{DynamicResource Brush.TextSecondary}" />
                                 </StackPanel>
                             </Border>
                         </DataTemplate>

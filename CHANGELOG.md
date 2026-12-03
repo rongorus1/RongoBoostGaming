@@ -6,6 +6,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.5.1] — 2026-12-02
+
+### Changed
+
+- **Ajustes: fuera los botones «Aplicar» de los fondos.** Se confundían con el
+  selector de tema que está justo encima. Ahora la tarjeta entera aplica el fondo
+  al pulsarla, con el cursor y el aviso correspondientes, y se mantiene
+  «Restaurar el fondo anterior».
+- El subtítulo de la sección aclara que contiene dos cosas distintas: el tema de
+  la aplicación y los fondos de escritorio.
+
 ## [1.5.0] — 2026-11-30
 
 ### Added
