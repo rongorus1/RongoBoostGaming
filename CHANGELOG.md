@@ -6,6 +6,31 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.8.1] — 2026-12-06
+
+### Security
+
+- **Cierra una primitiva de borrado arbitrario en el ejecutor elevado.** El
+  proceso que aplica un plan aceptaba cualquier ruta en `--result` y borraba el
+  archivo anterior **antes** de validar el plan. Un proceso sin privilegios podía
+  pedirle que borrase o sobrescribiese un archivo del sistema con solo aceptar el
+  UAC. Ahora plan e informe deben ser `plan-<guid>\plan.json` y
+  `plan-<guid>\result.json` bajo `%TEMP%\RongoBoostApp`, del mismo lote y sin
+  puntos de reanálisis; se valida antes de tocar el disco. Probado con canario:
+  `--result` hostil, `--plan` hostil, junction y ruta de sistema devuelven 2 sin
+  modificar nada.
+- **El actualizador solo descarga por HTTPS desde hosts de GitHub** y desde el
+  repositorio del producto; una URL de otro dominio, HTTP, con credenciales o de
+  otro repositorio se rechaza.
+- **La instalación exige que el ejecutable venga de la carpeta de staging
+  propia**, no de una ruta cualquiera.
+
+### Changed
+
+- PRIVACY y NOTICE aclaran que el SHA-256 y el digest verifican integridad, no
+  autoría: no hay firma de código.
+- README: tamaños de descarga reales y nota de SmartScreen con el mismo límite.
+
 ## [1.8.0] — 2026-12-06
 
 ### Changed

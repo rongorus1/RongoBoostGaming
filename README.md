@@ -11,7 +11,7 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 > conservan el nombre `RongoBoost` para no romper las actualizaciones.
 
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](.github/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.8.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.8.1-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
@@ -41,7 +41,7 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 
 | | |
 |---|---|
-| **El plan es el contrato.** Lo que no está en el plan no se toca, y el plan solo lleva IDs de grupo, nunca rutas. | **La interfaz no se eleva.** Arranca como `asInvoker`; solo el ejecutor pide UAC, y revalida plan y rutas antes de tocar disco. |
+| **El plan es el contrato.** Lo que no está en el plan no se toca, y el plan solo lleva IDs de grupo, nunca rutas. | **La interfaz no se eleva.** Arranca como `asInvoker`; solo el ejecutor pide UAC, y exige que plan e informe sean los dos archivos de su carpeta temporal, sin enlaces, antes de tocar disco. |
 | **Guardas en el punto de uso.** `PathGuard` normaliza, contiene por segmento y rechaza enlaces y rutas protegidas. | **Cero dependencias.** Solo BCL y WPF, sin paquetes NuGet. |
 
 ## Descarga
@@ -50,10 +50,10 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 
 | Sabor | Qué necesitas |
 |---|---|
-| `self-contained` (63 MB) | Nada: descomprimir y ejecutar. |
-| `framework-dependent` (0,3 MB) | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
+| `self-contained` (58 MB) | Nada: descomprimir y ejecutar. |
+| `framework-dependent` (1,6 MB) | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
 
-> El ejecutable no está firmado: SmartScreen avisará de editor desconocido. Comprueba la integridad con `SHA256SUMS.txt`.
+> El ejecutable no está firmado: SmartScreen avisará de editor desconocido. Comprueba la integridad con `SHA256SUMS.txt`; el hash demuestra que el archivo es el publicado, no quién lo publicó.
 
 ### Si Windows muestra el aviso azul
 
@@ -105,6 +105,7 @@ no se ha modificado nada por el camino.
 | **1.6** | Dos comandos de salud más, catálogo de Windows Update y verificación por digest de GitHub. | Publicada |
 | **1.7** | Migración a .NET 10 (LTS hasta 2028) con protección del actualizador. | Publicada |
 | **1.8** | Vuelta al nombre RongoBoost, aviso de no afiliación y licencia dentro del ZIP. | Publicada |
+| **1.8.1** | Cierra el borrado arbitrario del ejecutor elevado y restringe la descarga del actualizador a GitHub. | Publicada |
 
 El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 

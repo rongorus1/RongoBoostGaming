@@ -44,6 +44,16 @@ desarrollo al construir el proyecto (`dotnet restore`, `dotnet build`,
 offline, y publicar self-contained puede requerir descargar los *runtime packs*
 de .NET, decisión explícita del desarrollador.
 
+### Actualizaciones: integridad, no autoría
+
+El ZIP se verifica con el digest SHA-256 de GitHub o con `SHA256SUMS.txt` antes de
+descomprimirse, y solo se descarga por HTTPS desde el repositorio del producto.
+Eso detecta corrupción o una descarga alterada por el camino. **No acredita quién
+publicó el binario**: sin firma de código, el hash no demuestra autoría. Si el
+repositorio o la cuenta de GitHub se comprometieran, quien los controlara podría
+publicar un ZIP y su hash. La actualización solo se aplica cuando pulsas
+«Actualizar».
+
 ## Qué se lee del sistema
 
 Durante el análisis y la página Inicio:

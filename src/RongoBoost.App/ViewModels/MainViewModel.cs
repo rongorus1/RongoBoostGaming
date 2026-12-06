@@ -321,11 +321,7 @@ public sealed class MainViewModel : ObservableObject
         UpdateProgressText = "Descargando…";
         try
         {
-            var staging = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "RongoBoostApp",
-                "update",
-                "staging");
+            var staging = SelfUpdateService.DefaultStagingRoot;
 
             var progress = new Progress<double>(
                 value => UpdateProgressText = $"Descargando… {value:0} %");

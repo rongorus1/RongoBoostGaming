@@ -32,6 +32,13 @@ nadie.
 - **Capturas**: son del equipo de pruebas del proyecto y no contienen material de
   terceros.
 
+## Actualizaciones
+
+La actualización se descarga solo por HTTPS desde el repositorio del producto y
+se verifica con SHA-256 antes de aplicarse. El hash y el digest de GitHub
+comprueban **integridad**, no autoría: sin firma de código no acreditan quién
+publicó el binario.
+
 ## Nombre del producto
 
 El nombre visible es **RongoBoost**, con «Rongo Gaming Boost» como descriptor. El

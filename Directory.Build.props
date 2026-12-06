@@ -5,7 +5,7 @@
     Se mantienen deliberadamente mínimas: sin analizadores ni paquetes externos.
   -->
   <PropertyGroup>
-    <Version>1.8.0</Version>
+    <Version>1.8.1</Version>
     <Authors>Rongorus</Authors>
     <Company>Rongorus</Company>
     <Product>RongoBoost</Product>

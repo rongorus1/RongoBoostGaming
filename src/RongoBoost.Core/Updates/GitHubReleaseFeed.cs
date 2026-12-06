@@ -22,9 +22,12 @@ namespace RongoBoost.Core.Updates;
 /// </summary>
 public sealed class GitHubReleaseFeed : IReleaseFeed
 {
+    /// <summary>Repositorio del producto: dueno y nombre, sin barras.</summary>
+    public const string RepositorySlug = "rongorus1/RongoBoostGaming";
+
     /// <summary>Endpoint de la ultima release del repositorio del producto.</summary>
     public const string LatestReleaseUrl =
-        "https://api.github.com/repos/rongorus1/RongoBoostGaming/releases/latest";
+        "https://api.github.com/repos/" + RepositorySlug + "/releases/latest";
 
     /// <summary>Cabecera <c>Accept</c> que pide el formato JSON actual de GitHub.</summary>
     public const string ApiAccept = "application/vnd.github+json";

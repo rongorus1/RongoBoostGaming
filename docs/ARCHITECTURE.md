@@ -115,6 +115,10 @@ Implementado (ciclo 1 de la app):
 - `Services/PlanValidator` (T6b): validación total antes de ejecutar (versión,
   antigüedad de 15 minutos, Ids del catálogo, deduplicación, máximo 200,
   Trabajo vetado e Importante solo con permiso) con reloj inyectable.
+- `Safety/PlanWorkspacePaths` (1.8.1): el modo elevado solo acepta
+  `%TEMP%\RongoBoostApp\plan-<guid>\plan.json` y `result.json`, del mismo lote,
+  sin puntos de reanálisis. Se valida antes de borrar el informe anterior: un
+  `--result` arbitrario ya no puede hacer que el proceso elevado toque otra ruta.
 - `Services/PlanExecutor` (T6b): aplica el plan con `Cleaner`, escribe el
   registro de la pasada, añade la fila del historial y guarda el `CleanReport`
   como JSON de resultado. El plan fija `DryRun` y `AllowProtected`.

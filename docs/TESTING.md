@@ -141,6 +141,12 @@ Comprobaciones actuales:
   `--execute-plan "<plan>" --result "<result>"` con comillas para rutas con
   espacios; `Launch` usa `runas` y no espera. Las pruebas no lanzan UAC: solo
   comprueban los argumentos y que el ejecutable por defecto sea el del proceso.
+- `PlanWorkspacePaths` exige que plan e informe sean `plan-<guid>\plan.json` y
+  `plan-<guid>\result.json` bajo `%TEMP%\RongoBoostApp`, del mismo lote y sin
+  puntos de reanálisis, y se valida antes de borrar nada. `PlanWorkspaceSuite`
+  cubre `..`, UNC, `\\?\`, `C:ruta`, subcarpetas, GUID inválido, junction y
+  nombres cambiados. La verificación de release añade un canario: un `--result`
+  hostil devuelve 2 y el archivo sigue intacto.
 - Las pruebas con disco usan `%TEMP%\omega-plan-<guid>`, que se borra al final;
   el SelfTest falla si queda algún residuo. No se toca ninguna ruta real fuera
   de `%TEMP%` ni el historial o los logs del usuario.

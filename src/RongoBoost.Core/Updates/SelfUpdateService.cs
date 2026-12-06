@@ -74,6 +74,66 @@ public static class SelfUpdateService
     public const long SelfContainedThreshold = 20L * 1024 * 1024;
 
     /// <summary>
+    /// Carpeta de descarga y extraccion. Vive bajo LocalAppData del usuario y
+    /// el reemplazo solo se acepta desde aqui.
+    /// </summary>
+    public static string DefaultStagingRoot => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "RongoBoostApp",
+        "update",
+        "staging");
+
+    // Solo GitHub sirve la actualizacion. Los assets publicados redirigen a
+    // release-assets/objects, y el JSON de la release sale de api.github.com.
+    private static readonly string[] AllowedUpdateHosts =
+    {
+        "github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+    };
+
+    /// <summary>
+    /// True si la URL de descarga es HTTPS, sin credenciales ni puerto raro y
+    /// de un host de GitHub. Los assets de github.com deben colgar del
+    /// repositorio del producto: una release comprometida no puede desviar la
+    /// descarga a otro repositorio ni a un dominio ajeno.
+    /// </summary>
+    public static bool IsAllowedDownloadUrl(string? url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            !uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+            !uri.IsDefaultPort ||
+            !string.IsNullOrEmpty(uri.UserInfo))
+        {
+            return false;
+        }
+
+        if (!AllowedUpdateHosts.Any(host =>
+                uri.Host.Equals(host, StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
+        if (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase))
+        {
+            return uri.AbsolutePath.StartsWith(
+                "/" + GitHubReleaseFeed.RepositorySlug + "/",
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (uri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+        {
+            return uri.AbsolutePath.StartsWith(
+                "/repos/" + GitHubReleaseFeed.RepositorySlug + "/",
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        // release-assets y objects usan rutas opacas propias de GitHub.
+        return true;
+    }
+
+    /// <summary>
     /// True si el ejecutable parece self-contained por su tamano. La variante
     /// framework-dependent ronda 1 MB y la self-contained supera 100 MB.
     /// </summary>
@@ -137,6 +197,15 @@ public static class SelfUpdateService
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(plan);
+
+        if (!IsAllowedDownloadUrl(plan.AssetUrl) ||
+            (!string.IsNullOrWhiteSpace(plan.ChecksumsUrl) &&
+             !IsAllowedDownloadUrl(plan.ChecksumsUrl)))
+        {
+            return new SelfUpdateDownload(
+                SelfUpdateStatus.DownloadFailed,
+                Detail: "La release apunta a una URL de descarga no permitida.");
+        }
 
         var zipPath = Path.Combine(stagingRoot, plan.AssetName);
         try
@@ -265,6 +334,15 @@ public static class SelfUpdateService
     {
         if (string.IsNullOrWhiteSpace(stagedExe) || !File.Exists(stagedExe) ||
             string.IsNullOrWhiteSpace(currentExe) || !File.Exists(currentExe))
+        {
+            return false;
+        }
+
+        // Defensa en profundidad: el ejecutable a instalar debe venir de
+        // nuestra carpeta de descarga, no de una ruta cualquiera.
+        if (!IsUnderDirectory(DefaultStagingRoot, stagedExe) ||
+            (!string.IsNullOrWhiteSpace(stagedAssets) &&
+             !IsUnderDirectory(DefaultStagingRoot, stagedAssets)))
         {
             return false;
         }
@@ -407,6 +485,29 @@ public static class SelfUpdateService
             var target = Path.Combine(destination, relative);
             Directory.CreateDirectory(Path.GetDirectoryName(target) ?? destination);
             File.Copy(file, target, overwrite: true);
+        }
+    }
+
+    /// <summary>
+    /// True si <paramref name="candidate"/> esta dentro de
+    /// <paramref name="directory"/>. Comparacion de rutas completas, no de
+    /// texto: <c>C:\x\abc</c> no cuela como hijo de <c>C:\x\ab</c>.
+    /// </summary>
+    private static bool IsUnderDirectory(string directory, string candidate)
+    {
+        try
+        {
+            var root = Path.GetFullPath(directory);
+            var target = Path.GetFullPath(candidate);
+            var prefix = root.EndsWith('\\') ? root : root + "\\";
+            return target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException
+            or NotSupportedException
+            or PathTooLongException
+            or System.Security.SecurityException)
+        {
+            return false;
         }
     }
 }

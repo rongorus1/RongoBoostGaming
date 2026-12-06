@@ -2,6 +2,7 @@ using System.IO;
 using System.Net.Http;
 using RongoBoost.App.Services;
 using RongoBoost.Core.Models;
+using RongoBoost.Core.Safety;
 using RongoBoost.Core.Services;
 using RongoBoost.Core.Settings;
 using RongoBoost.Core.Updates;
@@ -127,11 +128,30 @@ public static class CliRunner
     {
         try
         {
+            // El plan y el informe deben ser exactamente los dos archivos del
+            // mismo lote temporal. Se valida ANTES de borrar nada: un --result
+            // arbitrario no puede convertir al proceso elevado en un borrador
+            // de rutas del sistema. Ver PlanWorkspacePaths.
+            if (!PlanWorkspacePaths.TryResolve(
+                    options.PlanPath,
+                    PlanWorkspacePaths.PlanFileName,
+                    out var planPath,
+                    out var planWorkspace) ||
+                !PlanWorkspacePaths.TryResolve(
+                    options.ResultPath,
+                    PlanWorkspacePaths.ResultFileName,
+                    out var resultPath,
+                    out var resultWorkspace) ||
+                !PlanWorkspacePaths.SameWorkspace(planWorkspace, resultWorkspace))
+            {
+                return InvalidPlan;
+            }
+
             // Un informe viejo no debe parecer el de esta ejecución: si el
             // proceso falla, el archivo no existe y la app lo distingue.
-            TryDeleteStaleResult(options.ResultPath);
+            TryDeleteStaleResult(resultPath);
 
-            var plan = PlanSerializer.Load(options.PlanPath);
+            var plan = PlanSerializer.Load(planPath);
             var validation = new PlanValidator().Validate(plan);
             if (!validation.IsValid)
             {
@@ -149,7 +169,7 @@ public static class CliRunner
                 plan,
                 validation.Groups,
                 options: new CleanOptions(),
-                resultPath: options.ResultPath,
+                resultPath: resultPath,
                 logDirectory: RunLog.DefaultDirectory,
                 historyPath: null,
                 freeBeforeGb: 0,
