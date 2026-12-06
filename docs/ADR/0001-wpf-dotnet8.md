@@ -1,3 +1,5 @@
+> **Sustituido por:** [ADR 0005](0005-dotnet10.md) (migración a .NET 10, 2026-12-06).
+
 # ADR 0001 — WPF sobre .NET 8 para la aplicación de escritorio
 
 - **Estado:** Aceptada

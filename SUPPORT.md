@@ -6,7 +6,7 @@ ayuda para que el tiempo de todos se aproveche.
 ## Antes de preguntar
 
 1. Comprueba que cumples los [requisitos](README.md#requisitos): Windows 10
-   (1809+) o Windows 11 de 64 bits y, si compilas, .NET SDK 8.0.4xx.
+   (1809+) o Windows 11 de 64 bits y, si compilas, .NET SDK 10.0.4xx.
 2. Revisa la wiki, en especial
    [Troubleshooting](docs/wiki/Troubleshooting.md) y las
    [preguntas frecuentes](docs/wiki/FAQ.md).

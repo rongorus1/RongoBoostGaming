@@ -9,7 +9,7 @@ aplican automáticamente desde el repositorio.
 Texto recomendado (152 caracteres):
 
 ```text
-Utilidad WPF (.NET 8) para liberar espacio en Windows con plan aprobado, simulación, elevación separada y sin telemetría. En preparación.
+Utilidad WPF (.NET 10) para liberar espacio en Windows con plan aprobado, simulación, elevación separada y sin telemetría. En preparación.
 ```
 
 Alternativas más cortas:
@@ -19,7 +19,7 @@ Limpieza segura para Windows: plan aprobado, simulación y sin telemetría.
 ```
 
 ```text
-Libera espacio en Windows 10/11 con un plan que tú revisas. WPF, .NET 8, sin telemetría.
+Libera espacio en Windows 10/11 con un plan que tú revisas. WPF, .NET 10, sin telemetría.
 ```
 
 Evita en la descripción: promesas de FPS, «optimizador», «todo en uno»,
@@ -57,7 +57,7 @@ Con [GitHub CLI](https://cli.github.com/) autenticado como propietario:
 
 ```powershell
 gh repo edit rongorus1/RongoBoostGaming `
-  --description "Utilidad WPF (.NET 8) para liberar espacio en Windows con plan aprobado, simulación, elevación separada y sin telemetría. En preparación." `
+  --description "Utilidad WPF (.NET 10) para liberar espacio en Windows con plan aprobado, simulación, elevación separada y sin telemetría. En preparación." `
   --add-topic windows,windows-10,windows-11,wpf,dotnet,dotnet8,csharp,desktop-app,cleanup,disk-space,maintenance,gaming,privacy,no-telemetry,safe-deletion `
   --enable-issues `
   --enable-wiki

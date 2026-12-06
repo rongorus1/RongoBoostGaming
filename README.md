@@ -11,8 +11,8 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 > conservan el nombre `RongoBoost` para no romper las actualizaciones.
 
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](.github/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.6.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
-[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.7.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 [![Telemetría](https://img.shields.io/badge/telemetr%C3%ADa-ninguna-success)](PRIVACY.md)
@@ -51,7 +51,7 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 | Sabor | Qué necesitas |
 |---|---|
 | `self-contained` (63 MB) | Nada: descomprimir y ejecutar. |
-| `framework-dependent` (0,3 MB) | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0). |
+| `framework-dependent` (0,3 MB) | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
 
 > El ejecutable no está firmado: SmartScreen avisará de editor desconocido. Comprueba la integridad con `SHA256SUMS.txt`.
 
@@ -103,13 +103,14 @@ no se ha modificado nada por el camino.
 | **1.5** | Actualización desde la propia app, con descarga, verificación y reinicio. | Publicada |
 | **1.5.2** | El producto pasa a llamarse RigReady; repositorio y paquetes conservan RongoBoost. | Publicada |
 | **1.6** | Dos comandos de salud más, catálogo de Windows Update y verificación por digest de GitHub. | Publicada |
+| **1.7** | Migración a .NET 10 (LTS hasta 2028) con protección del actualizador. | Publicada |
 
 El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Requisitos
 
 - **Windows 10 (1809+) o Windows 11**, 64 bits.
-- Para compilar: [**.NET SDK 8.0.4xx**](https://dotnet.microsoft.com/download/dotnet/8.0) y PowerShell 5.1+.
+- Para compilar: [**.NET SDK 10.0.4xx**](https://dotnet.microsoft.com/download/dotnet/10.0) y PowerShell 5.1+.
 - Sin paquetes NuGet: `NuGet.config` deja las fuentes vacías a propósito.
 
 <details>

@@ -45,7 +45,7 @@ Reglas:
 
 ## Compilar y probar
 
-Requisitos: Windows 10/11 x64, .NET SDK 8.0.4xx y PowerShell 5.1+.
+Requisitos: Windows 10/11 x64, .NET SDK 10.0.4xx y PowerShell 5.1+.
 
 ```powershell
 # Build reproducible + SelfTest (aborta en el primer error)
@@ -77,7 +77,7 @@ Genera `dist\RongoBoost.exe` como ejecutable único. Notas:
   `NuGet.config` no declara fuentes. Habilita una fuente oficial de forma
   temporal y retírala después.
 - `-SelfContained $false` produce un ejecutable framework-dependent: exige el
-  runtime .NET 8 de escritorio instalado en el equipo destino.
+  runtime .NET 10 de escritorio instalado en el equipo destino.
 - Solo `win-x64` está previsto y probado. No publiques `win-arm64` sin probarlo
   antes en hardware real.
 - La aplicación no está firmada. Windows SmartScreen mostrará un aviso de

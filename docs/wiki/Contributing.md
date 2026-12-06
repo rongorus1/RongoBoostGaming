@@ -19,7 +19,7 @@ documentación. Esta página resume el flujo; la guía completa está en
 ## Entorno
 
 - Windows 10/11 x64.
-- .NET SDK 8.0.4xx.
+- .NET SDK 10.0.4xx.
 - PowerShell 5.1+.
 - Sin paquetes NuGet: no añadas dependencias sin un ADR que lo justifique.
 

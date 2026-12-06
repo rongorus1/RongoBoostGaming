@@ -6,6 +6,24 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.7.0] — 2026-12-06
+
+### Changed
+
+- **Migración a .NET 10** (`net10.0` y `net10.0-windows`), con SDK 10 y CI en
+  `10.0.x`. .NET 8 dejó de recibir soporte el 10 de noviembre de 2026; .NET 10 es
+  LTS hasta noviembre de 2028.
+- El ZIP **framework-dependent pasa a llamarse
+  `...-framework-dependent-net10.zip`**. Un cliente 1.6 o anterior busca el nombre
+  antiguo y no lo instala: así no se queda una app que no arranca por falta del
+  runtime 10. Ese usuario actualiza una vez a mano (instala .NET 10 o usa el ZIP
+  self-contained) y recupera el botón.
+- La variante self-contained no cambia de nombre ni de comportamiento: no depende
+  del runtime y se autoactualiza con normalidad.
+- Breaking changes revisados: búsqueda de DLL nativas en single-file (los P/Invoke
+  apuntan a DLL del sistema), `Grid` sin definiciones (ninguna) y `DynamicResource`
+  con tipo incorrecto (los pinceles son del tipo declarado). Queda como ADR 0005.
+
 ## [1.6.0] — 2026-12-06
 
 ### Added

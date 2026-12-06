@@ -28,7 +28,7 @@ public static class SelfUpdateSuite
                 },
                 new ReleaseAsset
                 {
-                    Name = "RongoBoost-9.9.9-win-x64-framework-dependent.zip",
+                    Name = "RongoBoost-9.9.9-win-x64-framework-dependent-net10.zip",
                     Url = "https://github.com/rongorus1/RongoBoostGaming/releases/download/v9.9.9/fd.zip",
                     Size = 1_600_000,
                 },
@@ -82,12 +82,12 @@ public static class SelfUpdateSuite
             SelfUpdateService.CreatePlan(soloSc, null) is null);
 
         const string sums =
-            "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789  RongoBoost-9.9.9-win-x64-framework-dependent.zip\n" +
+            "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789  RongoBoost-9.9.9-win-x64-framework-dependent-net10.zip\n" +
             "1111111111111111111111111111111111111111111111111111111111111111  otro.zip\n";
         Check(
             "selfupdate: ChecksumFor encuentra el archivo",
             string.Equals(
-                SelfUpdateService.ChecksumFor(sums, "RongoBoost-9.9.9-win-x64-framework-dependent.zip"),
+                SelfUpdateService.ChecksumFor(sums, "RongoBoost-9.9.9-win-x64-framework-dependent-net10.zip"),
                 "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
                 StringComparison.Ordinal));
         Check(
@@ -121,7 +121,7 @@ public static class SelfUpdateSuite
           "prerelease": false,
           "assets": [
             { "name": "RongoBoost-9.9.9-win-x64-self-contained.zip", "browser_download_url": "https://github.com/x/sc.zip", "size": 67000000 },
-            { "name": "RongoBoost-9.9.9-win-x64-framework-dependent.zip", "browser_download_url": "https://github.com/x/fd.zip", "size": 1500000, "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+            { "name": "RongoBoost-9.9.9-win-x64-framework-dependent-net10.zip", "browser_download_url": "https://github.com/x/fd.zip", "size": 1500000, "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
             { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/x/SHA256SUMS.txt", "size": 227 }
           ]
         }

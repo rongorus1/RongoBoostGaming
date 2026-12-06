@@ -9,7 +9,7 @@ Descarga el ZIP portable de
 [Releases](https://github.com/rongorus1/RongoBoostGaming/releases/latest):
 
 - `RongoBoost-1.4.0-win-x64-self-contained.zip`: no requiere instalar .NET.
-- `RongoBoost-1.4.0-win-x64-framework-dependent.zip`: requiere .NET 8 Desktop Runtime.
+- `RongoBoost-1.4.0-win-x64-framework-dependent.zip`: requiere .NET 10 Desktop Runtime.
 
 Descomprime y ejecuta `RongoBoost.App.exe`. La app arranca sin administrador;
 pedirá UAC al limpiar. Si SmartScreen avisa, usa «Más información → Ejecutar de
@@ -20,7 +20,7 @@ todas formas».
 | Elemento | Mínimo |
 | --- | --- |
 | Sistema operativo | Windows 10 (1809 o superior) o Windows 11, 64 bits |
-| SDK (solo para compilar) | [.NET SDK 8.0.4xx](https://dotnet.microsoft.com/download/dotnet/8.0) |
+| SDK (solo para compilar) | [.NET SDK 10.0.4xx](https://dotnet.microsoft.com/download/dotnet/10.0) |
 | PowerShell | 5.1 o superior |
 | Editor (opcional) | Visual Studio 2022 17.8+ o VS Code con extensión de C# |
 | Red | Solo para clonar y, si publicas self-contained, para los *runtime packs* |
@@ -34,7 +34,7 @@ Comprueba el SDK:
 dotnet --version
 ```
 
-Debe empezar por `8.0.4`. `global.json` fija `8.0.428` con
+Debe empezar por `8.0.4`. `global.json` fija `10.0.100` con
 `rollForward: latestFeature`, así que una versión superior de la misma banda
 también sirve.
 

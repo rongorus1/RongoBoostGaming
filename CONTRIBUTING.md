@@ -15,13 +15,13 @@ reproducibles, pruebas en equipos reales y mejoras de documentación.
 
 ## Setup
 
-Requisitos: Windows 10/11 x64, [.NET SDK 8.0.4xx](https://dotnet.microsoft.com/download/dotnet/8.0)
+Requisitos: Windows 10/11 x64, [.NET SDK 10.0.4xx](https://dotnet.microsoft.com/download/dotnet/10.0)
 y PowerShell 5.1+.
 
 ```powershell
 git clone https://github.com/rongorus1/RongoBoostGaming.git RongoBoostApp
 cd RongoBoostApp
-dotnet --version   # debe ser 8.0.4xx (global.json fija 8.0.428)
+dotnet --version   # debe ser 10.0.4xx (global.json fija 10.0.100)
 ```
 
 No hace falta restaurar paquetes: `NuGet.config` no declara fuentes y el

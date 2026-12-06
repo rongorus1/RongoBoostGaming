@@ -7,7 +7,7 @@ con un plan que el usuario revisa y aprueba.
 > **Versión 1.4.0 publicada el 30/11/2026.** Descarga el ZIP portable desde
 > [Releases](https://github.com/rongorus1/RongoBoostGaming/releases/latest).
 > No hay instalador: `self-contained` no requiere .NET; `framework-dependent`
-> requiere .NET 8 Desktop Runtime.
+> requiere .NET 10 Desktop Runtime.
 
 ## Por dónde empezar
 

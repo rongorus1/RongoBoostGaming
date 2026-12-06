@@ -60,8 +60,12 @@ public static class SelfUpdateService
     /// <summary>Sufijo del ZIP que no necesita .NET instalado.</summary>
     public const string SelfContainedSuffix = "self-contained.zip";
 
-    /// <summary>Sufijo del ZIP que requiere .NET 8 Desktop.</summary>
-    public const string FrameworkDependentSuffix = "framework-dependent.zip";
+    /// <summary>
+    /// Sufijo del ZIP que requiere .NET 10 Desktop. Lleva la version en el
+    /// nombre a proposito: un cliente antiguo (1.6 o anterior, sobre .NET 8) no
+    /// lo reconocera y no lo instalara, evitando quedarse sin arranque.
+    /// </summary>
+    public const string FrameworkDependentSuffix = "framework-dependent-net10.zip";
 
     /// <summary>Nombre de la lista de sumas publicada junto a los ZIP.</summary>
     public const string ChecksumsName = "SHA256SUMS.txt";

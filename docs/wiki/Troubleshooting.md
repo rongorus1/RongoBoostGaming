@@ -8,7 +8,7 @@ plantilla de bug.
 ### «You must install .NET Desktop Runtime»
 
 El build es **framework-dependent** y el equipo no tiene el runtime. Instala
-[.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0)
+[.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0)
 o usa una publicación self-contained:
 
 ```powershell
@@ -17,9 +17,9 @@ powershell -File build\publish.ps1 -SelfContained $true
 
 ### «No se encuentra dotnet» o versión incorrecta
 
-- Instala el **.NET SDK 8.0.4xx**, no solo el runtime.
+- Instala el **.NET SDK 10.0.4xx**, no solo el runtime.
 - Comprueba `dotnet --version`; debe empezar por `8.0.4`.
-- `global.json` fija `8.0.428` con `rollForward: latestFeature`. Si tienes una
+- `global.json` fija `10.0.100` con `rollForward: latestFeature`. Si tienes una
   banda distinta (por ejemplo 9.x), instala la 8.0 o ajusta el archivo con
   criterio.
 
@@ -185,7 +185,7 @@ Espera a que termine o usa el botón de actualizar de la página.
 
 ### `dotnet build` falla por `global.json`
 
-Instala el SDK 8.0.4xx. No cambies `global.json` para usar una versión no
+Instala el SDK 10.0.4xx. No cambies `global.json` para usar una versión no
 probada sin actualizar la documentación y el CI.
 
 ### `dotnet publish` falla con NU1101 o «runtime pack not found»

@@ -164,7 +164,7 @@ desactives la protección del sistema para ejecutarla.
 
 ### La app no arranca y pide .NET
 
-Si usas un build framework-dependent, instala el **.NET 8 Desktop Runtime**.
+Si usas un build framework-dependent, instala el **.NET 10 Desktop Runtime**.
 También puedes publicar con `-SelfContained $true`.
 
 ### ¿Dónde reporto un fallo?

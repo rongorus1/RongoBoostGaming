@@ -7,7 +7,7 @@ con checklist y plantilla de notas, está en
 ## Entorno
 
 - Windows 10 (1809+) o Windows 11, 64 bits.
-- .NET SDK 8.0.4xx (`global.json` fija `8.0.428`).
+- .NET SDK 10.0.4xx (`global.json` fija `10.0.100`).
 - PowerShell 5.1+.
 - Sin paquetes NuGet: `NuGet.config` no declara fuentes.
 
@@ -41,7 +41,7 @@ Criterios:
 ## Integración continua
 
 [`.github/workflows/ci.yml`](https://github.com/rongorus1/RongoBoostGaming/blob/main/.github/workflows/ci.yml)
-se ejecuta en `windows-latest` con .NET 8:
+se ejecuta en `windows-latest` con .NET 10:
 
 1. checkout;
 2. `dotnet restore`;
@@ -72,7 +72,7 @@ El resultado es `dist\RongoBoost.exe` (ejecutable único,
 | Modo | Ventaja | Inconveniente |
 | --- | --- | --- |
 | `-SelfContained $true` | Funciona sin instalar .NET. | Más pesado; la primera publicación necesita los *runtime packs*. |
-| `-SelfContained $false` | Binario pequeño. | Exige .NET 8 Desktop Runtime en el equipo destino. |
+| `-SelfContained $false` | Binario pequeño. | Exige .NET 10 Desktop Runtime en el equipo destino. |
 
 > **Aviso de red:** con self-contained, si los *runtime packs* no están en la
 > caché local, `dotnet publish` fallará porque no hay fuentes NuGet. Habilita
