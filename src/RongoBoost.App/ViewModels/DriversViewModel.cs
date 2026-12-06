@@ -70,6 +70,7 @@ public sealed class DriversViewModel : PageViewModel
         _driversView.Filter = MatchesFilter;
 
         AnalyzeCommand = new AsyncRelayCommand(ReloadAsync, () => !IsLoading);
+        OpenCatalogCommand = new RelayCommand(() => OpenDownload(CatalogUrl));
         Runtimes = new ObservableCollection<RuntimeRow>();
     }
 
@@ -256,6 +257,15 @@ public sealed class DriversViewModel : PageViewModel
 
     /// <summary>Vuelve a recoger la captura del equipo.</summary>
     public AsyncRelayCommand AnalyzeCommand { get; }
+
+    /// <summary>
+    /// Catalogo oficial de Microsoft Update, donde se buscan drivers a mano.
+    /// No tiene API publica: solo se abre la web.
+    /// </summary>
+    public const string CatalogUrl = "https://www.catalog.update.microsoft.com/Home.aspx";
+
+    /// <summary>Abre el catalogo de Windows Update en el navegador.</summary>
+    public RelayCommand OpenCatalogCommand { get; }
 
     // -----------------------------------------------------------------
     // Ciclo de vida

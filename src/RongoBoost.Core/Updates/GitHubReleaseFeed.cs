@@ -30,7 +30,7 @@ public sealed class GitHubReleaseFeed : IReleaseFeed
     public const string ApiAccept = "application/vnd.github+json";
 
     /// <summary>Version del contrato de la API de GitHub.</summary>
-    public const string ApiVersion = "2022-11-28";
+    public const string ApiVersion = "2026-03-10";
 
     /// <summary>Tiempo maximo de espera por defecto.</summary>
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(10);

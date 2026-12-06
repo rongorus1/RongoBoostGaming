@@ -103,6 +103,14 @@ public static class SelfUpdateSuite
         Check(
             "selfupdate: VerifyChecksum rechaza otro hash",
             !SelfUpdateService.VerifyChecksum(new string('0', 64) + "  archivo.bin", "archivo.bin", file));
+        Check(
+            "selfupdate: VerifyDigest acepta el digest de GitHub",
+            SelfUpdateService.VerifyDigest("sha256:" + real.ToUpperInvariant(), file));
+        Check(
+            "selfupdate: VerifyDigest rechaza un digest falso",
+            !SelfUpdateService.VerifyDigest("sha256:" + new string('0', 64), file) &&
+            !SelfUpdateService.VerifyDigest("md5:abc", file) &&
+            !SelfUpdateService.VerifyDigest(null, file));
         File.Delete(file);
 
         var json = """
@@ -113,7 +121,7 @@ public static class SelfUpdateSuite
           "prerelease": false,
           "assets": [
             { "name": "RongoBoost-9.9.9-win-x64-self-contained.zip", "browser_download_url": "https://github.com/x/sc.zip", "size": 67000000 },
-            { "name": "RongoBoost-9.9.9-win-x64-framework-dependent.zip", "browser_download_url": "https://github.com/x/fd.zip", "size": 1500000 },
+            { "name": "RongoBoost-9.9.9-win-x64-framework-dependent.zip", "browser_download_url": "https://github.com/x/fd.zip", "size": 1500000, "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
             { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/x/SHA256SUMS.txt", "size": 227 }
           ]
         }
@@ -133,8 +141,24 @@ public static class SelfUpdateSuite
             "selfupdate: el plan sale del JSON de GitHub",
             planFromJson is not null &&
             planFromJson.AssetUrl == "https://github.com/x/fd.zip" &&
-            planFromJson.ChecksumsUrl == "https://github.com/x/SHA256SUMS.txt",
+            planFromJson.ChecksumsUrl == "https://github.com/x/SHA256SUMS.txt" &&
+            planFromJson.Digest.StartsWith("sha256:", StringComparison.Ordinal),
             planFromJson?.AssetName);
+
+        // Sin lista de sumas pero con digest: el plan sigue siendo valido.
+        var soloDigest = result.Release! with
+        {
+            Assets = result.Release!.Assets
+                .Where(asset => asset.Name != SelfUpdateService.ChecksumsName)
+                .ToArray(),
+        };
+        var planDigest = SelfUpdateService.CreatePlan(soloDigest, currentExe: null);
+        Check(
+            "selfupdate: el digest de GitHub sustituye a la lista de sumas",
+            planDigest is not null &&
+            planDigest.ChecksumsUrl.Length == 0 &&
+            planDigest.Digest.StartsWith("sha256:", StringComparison.Ordinal),
+            planDigest?.Digest);
     }
 
     private sealed class FakeFeed : IReleaseFeed

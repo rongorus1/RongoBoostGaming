@@ -69,6 +69,15 @@ public static class HealthCommandCatalog
     /// <summary>Id del examen en linea del disco del sistema.</summary>
     public const string ChkdskScan = "chkdsk-scan";
 
+    /// <summary>Id del informe de eficiencia energetica de powercfg (solo lectura).</summary>
+    public const string PowerCfgEnergy = "powercfg-energy";
+
+    /// <summary>Id de la limpieza del almacen de componentes sin /ResetBase.</summary>
+    public const string DismStartCleanup = "dism-startcleanup";
+
+    /// <summary>Informe HTML que deja powercfg /energy.</summary>
+    public const string EnergyReportHint = @"%TEMP%\RongoBoost-energy.html";
+
     /// <summary>Registro de DISM.</summary>
     public const string DismLogHint = @"%WINDIR%\Logs\DISM\dism.log";
 
@@ -157,6 +166,31 @@ public static class HealthCommandCatalog
             Estimated = TimeSpan.FromMinutes(20),
             Arguments = "%SystemDrive% /SCAN",
             LogHint = CbsLogHint,
+        },
+        new()
+        {
+            Id = PowerCfgEnergy,
+            Title = "powercfg: informe de eficiencia energética",
+            Description =
+                "Analiza 60 segundos el consumo y los avisos de energía, y deja un " +
+                "informe HTML. Es de solo lectura y útil sobre todo en portátiles; " +
+                "en un sobremesa suele encontrar poco. Requiere administrador.",
+            Estimated = TimeSpan.FromMinutes(2),
+            Arguments = @"/energy /output ""%TEMP%\RongoBoost-energy.html""",
+            LogHint = EnergyReportHint,
+        },
+        new()
+        {
+            Id = DismStartCleanup,
+            Title = "DISM: limpiar el almacén de componentes",
+            Description =
+                "Elimina las versiones sustituidas del almacén de componentes y libera " +
+                "espacio. Sin /ResetBase, las actualizaciones instaladas siguen siendo " +
+                "desinstalables. Puede tardar entre 10 y 40 minutos.",
+            IsRepair = true,
+            Estimated = TimeSpan.FromMinutes(25),
+            Arguments = "/Online /Cleanup-Image /StartComponentCleanup",
+            LogHint = DismLogHint,
         },
     };
 

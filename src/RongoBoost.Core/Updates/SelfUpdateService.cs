@@ -29,7 +29,12 @@ public enum SelfUpdateStatus
 }
 
 /// <summary>Plan de actualizacion: que ZIP y que lista de sumas, de la release.</summary>
-public sealed record SelfUpdatePlan(string AssetName, string AssetUrl, string ChecksumsUrl, string Variant);
+public sealed record SelfUpdatePlan(
+    string AssetName,
+    string AssetUrl,
+    string ChecksumsUrl,
+    string Variant,
+    string Digest = "");
 
 /// <summary>Resultado de descargar y preparar la actualizacion.</summary>
 public sealed record SelfUpdateDownload(
@@ -99,12 +104,22 @@ public static class SelfUpdateService
         var sums = release.Assets.FirstOrDefault(item =>
             string.Equals(item.Name, ChecksumsName, StringComparison.OrdinalIgnoreCase));
 
-        if (asset is null || sums is null || string.IsNullOrWhiteSpace(asset.Url))
+        if (asset is null || string.IsNullOrWhiteSpace(asset.Url))
         {
             return null;
         }
 
-        return new SelfUpdatePlan(asset.Name, asset.Url, sums.Url, variant);
+        var digest = asset.Digest?.Trim() ?? string.Empty;
+        var hasDigest = digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase);
+
+        // Hace falta al menos una via de verificacion: el digest de GitHub o la
+        // lista de sumas publicada junto al ZIP.
+        if (sums is null && !hasDigest)
+        {
+            return null;
+        }
+
+        return new SelfUpdatePlan(asset.Name, asset.Url, sums?.Url ?? string.Empty, variant, digest);
     }
 
     /// <summary>
@@ -175,21 +190,33 @@ public static class SelfUpdateService
             return new SelfUpdateDownload(SelfUpdateStatus.DownloadFailed, Detail: ex.Message);
         }
 
-        string checksums;
-        try
+        var verified = true;
+        if (string.IsNullOrWhiteSpace(plan.Digest))
         {
-            checksums = await http.GetStringAsync(plan.ChecksumsUrl, ct).ConfigureAwait(false);
+            string checksums;
+            try
+            {
+                checksums = await http.GetStringAsync(plan.ChecksumsUrl, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                return new SelfUpdateDownload(SelfUpdateStatus.DownloadFailed, Detail: ex.Message);
+            }
+
+            verified = VerifyChecksum(checksums, plan.AssetName, zipPath);
         }
-        catch (Exception ex)
+        else
         {
-            return new SelfUpdateDownload(SelfUpdateStatus.DownloadFailed, Detail: ex.Message);
+            // GitHub calcula el digest al subir el asset y no cambia: es la via
+            // preferente. La lista de sumas queda como respaldo.
+            verified = VerifyDigest(plan.Digest, zipPath);
         }
 
-        if (!VerifyChecksum(checksums, plan.AssetName, zipPath))
+        if (!verified)
         {
             return new SelfUpdateDownload(
                 SelfUpdateStatus.ChecksumMismatch,
-                Detail: "El SHA-256 del ZIP no coincide con SHA256SUMS.txt.");
+                Detail: "El SHA-256 del ZIP no coincide con el publicado.");
         }
 
         var extractRoot = Path.Combine(stagingRoot, "extract");
@@ -323,6 +350,43 @@ public static class SelfUpdateService
             var hash = SHA256.HashData(stream);
             var actual = Convert.ToHexString(hash).ToLowerInvariant();
             return string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// True si el SHA-256 del archivo coincide con el digest que publica GitHub
+    /// para el asset (<c>sha256:...</c>). No sustituye a una firma: solo
+    /// demuestra que el archivo es el que GitHub almacena.
+    /// </summary>
+    public static bool VerifyDigest(string? digest, string filePath)
+    {
+        if (string.IsNullOrWhiteSpace(digest) || !File.Exists(filePath))
+        {
+            return false;
+        }
+
+        const string prefijo = "sha256:";
+        var valor = digest.Trim();
+        if (!valor.StartsWith(prefijo, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var esperado = valor[prefijo.Length..].Trim().ToLowerInvariant();
+        if (esperado.Length != 64)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var stream = File.OpenRead(filePath);
+            var actual = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+            return string.Equals(actual, esperado, StringComparison.Ordinal);
         }
         catch (Exception)
         {

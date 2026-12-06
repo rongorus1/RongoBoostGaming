@@ -345,6 +345,7 @@ public sealed class UpdateChecker
                     && size.TryGetInt64(out var bytes)
                     ? bytes
                     : 0L,
+                Digest = StringField(item, "digest"),
             });
         }
 

@@ -59,17 +59,17 @@ public static class HealthSuite
 
         check(
             "Health: el catalogo tiene 6 comandos",
-            all.Count == 6,
+            all.Count == 8,
             $"Hay {all.Count}");
 
         var ids = all.Select(command => command.Id).ToArray();
         check(
-            "Health: los 6 ids son unicos",
+            "Health: los 8 ids son unicos",
             ids.Distinct(StringComparer.Ordinal).Count() == ids.Length,
             string.Join(",", ids));
 
         check(
-            "Health: TryGet resuelve los 6 ids del catalogo",
+            "Health: TryGet resuelve los 8 ids del catalogo",
             ids.All(id => HealthCommandCatalog.TryGet(id, out var command) &&
                 command.Id.Equals(id, StringComparison.Ordinal)), null);
 
@@ -94,20 +94,20 @@ public static class HealthSuite
 
         check(
             "Health: exactamente 4 comandos de solo lectura",
-            all.Count(command => !command.IsRepair) == 4 &&
+            all.Count(command => !command.IsRepair) == 5 &&
             ReadOnlyIds.All(id =>
                 HealthCommandCatalog.TryGet(id, out var command) && !command.IsRepair),
             string.Join(",", all.Where(command => !command.IsRepair).Select(c => c.Id)));
 
         check(
             "Health: exactamente 2 comandos de reparacion",
-            all.Count(command => command.IsRepair) == 2 &&
+            all.Count(command => command.IsRepair) == 3 &&
             RepairIds.All(id =>
                 HealthCommandCatalog.TryGet(id, out var command) && command.IsRepair),
             string.Join(",", all.Where(command => command.IsRepair).Select(c => c.Id)));
 
         check(
-            "Health: los 6 comandos exigen administrador",
+            "Health: los 8 comandos exigen administrador",
             all.All(command => command.RequiresAdmin), null);
 
         check(
@@ -119,10 +119,18 @@ public static class HealthSuite
                 command.Estimated > TimeSpan.Zero), null);
 
         check(
-            "Health: la pista de log es dism.log o CBS.log",
+            "Health: la pista de log es dism.log, CBS.log o el informe de energia",
             all.All(command =>
                 command.LogHint.Equals(HealthCommandCatalog.DismLogHint, StringComparison.Ordinal) ||
-                command.LogHint.Equals(HealthCommandCatalog.CbsLogHint, StringComparison.Ordinal)), null);
+                command.LogHint.Equals(HealthCommandCatalog.CbsLogHint, StringComparison.Ordinal) ||
+                command.LogHint.Equals(HealthCommandCatalog.EnergyReportHint, StringComparison.Ordinal)), null);
+        check(
+            "Health: solo powercfg usa el informe de energia como pista",
+            all.Count(command =>
+                command.LogHint.Equals(HealthCommandCatalog.EnergyReportHint, StringComparison.Ordinal)) == 1 &&
+            all.Single(command =>
+                command.LogHint.Equals(HealthCommandCatalog.EnergyReportHint, StringComparison.Ordinal)).Id ==
+                HealthCommandCatalog.PowerCfgEnergy, null);
 
         check(
             "Health: el aviso de codigos de salida menciona CBS.log y dism.log",

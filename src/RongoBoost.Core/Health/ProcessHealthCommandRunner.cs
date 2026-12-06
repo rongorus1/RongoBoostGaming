@@ -268,6 +268,11 @@ public sealed class ProcessHealthCommandRunner : IHealthCommandRunner
             return "chkdsk.exe";
         }
 
+        if (id.Equals(HealthCommandCatalog.PowerCfgEnergy, StringComparison.Ordinal))
+        {
+            return "powercfg.exe";
+        }
+
         throw new ArgumentException($"Comando de salud desconocido: {id}", nameof(id));
     }
 

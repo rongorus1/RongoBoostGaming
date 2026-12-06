@@ -6,6 +6,28 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.6.0] — 2026-12-06
+
+### Added
+
+- **Salud: dos comandos oficiales más.** `powercfg /energy` (informe de
+  eficiencia energética, solo lectura, deja un HTML) y
+  `DISM /StartComponentCleanup` (libera el almacén de componentes **sin**
+  `/ResetBase`, así que las actualizaciones siguen siendo desinstalables).
+- **Diagnóstico: catálogo oficial de Windows Update.** Botón que abre
+  `catalog.update.microsoft.com`, donde se buscan drivers a mano. Microsoft no
+  publica API para el catálogo, así que no se automatiza.
+- **El actualizador verifica el `digest` de GitHub.** La API publica
+  `sha256:...` por asset desde junio de 2025; se usa como vía preferente y
+  `SHA256SUMS.txt` queda como respaldo si el asset es antiguo.
+
+### Changed
+
+- `X-GitHub-Api-Version` pasa a `2026-03-10` (la anterior sigue soportada hasta
+  2028, pero fijar la actual evita un 410 futuro).
+- CI: `actions/checkout@v7` y `actions/setup-dotnet@v6`, que ya no arrastran el
+  aviso de Node 20.
+
 ## [1.5.2] — 2026-12-02
 
 ### Changed

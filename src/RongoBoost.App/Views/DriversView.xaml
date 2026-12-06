@@ -112,11 +112,14 @@
                                    Margin="0,6,0,0" />
                     </StackPanel>
 
-                    <Button Grid.Column="1"
-                            Content="Analizar de nuevo"
-                            Command="{Binding AnalyzeCommand}"
-                            VerticalAlignment="Top"
-                            MinWidth="150" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Content="Catálogo de Windows Update"
+                                Command="{Binding OpenCatalogCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Analizar de nuevo"
+                                Command="{Binding AnalyzeCommand}"
+                                MinWidth="150" />
+                    </StackPanel>
                 </Grid>
 
                 <ProgressBar IsIndeterminate="True"

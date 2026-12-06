@@ -9,7 +9,7 @@ using RongoBoost.Core.Health;
 namespace RongoBoost.App.ViewModels;
 
 /// <summary>
-/// Pagina Salud: muestra los seis comandos oficiales de Microsoft (SFC, DISM y
+/// Pagina Salud: muestra los ocho comandos oficiales de Microsoft (SFC, DISM,
 /// CHKDSK) y permite ejecutarlos uno a uno.
 ///
 /// Reparto de responsabilidades:
@@ -77,7 +77,7 @@ public sealed class HealthViewModel : PageViewModel
     // Catalogo
     // -----------------------------------------------------------------
 
-    /// <summary>Los seis comandos del catalogo, en su orden original.</summary>
+    /// <summary>Los ocho comandos del catalogo, en su orden original.</summary>
     public ObservableCollection<HealthCommandItem> Commands => _commands;
 
     /// <summary>
