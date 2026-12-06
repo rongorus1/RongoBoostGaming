@@ -6,6 +6,21 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.8.3] — 2026-12-06
+
+### Security
+
+- **Nombres de dispositivo reservados rechazados como asset.** `CON`, `PRN`,
+  `AUX`, `NUL`, `COM1`…`COM9` y `LPT1`…`LPT9`, también con extensión, se
+  rechazan al crear el plan y al descargar: construir la ruta de staging con ese
+  nombre apuntaría a un dispositivo.
+
+### Build
+
+- Los paquetes de esta versión se compilan **después** del commit, de modo que
+  `ProductVersion` embebe el commit exacto del tag. Así el hash publicado se
+  puede correlacionar con el código fuente.
+
 ## [1.8.2] — 2026-12-06
 
 ### Security

@@ -275,6 +275,10 @@ public static class PlanWorkspaceSuite
             !SelfUpdateService.IsSafeAssetName(".") &&
             !SelfUpdateService.IsSafeAssetName(" evil-self-contained.zip") &&
             !SelfUpdateService.IsSafeAssetName("evil-self-contained.zip.") &&
+            !SelfUpdateService.IsSafeAssetName("CON.zip") &&
+            !SelfUpdateService.IsSafeAssetName("NUL") &&
+            !SelfUpdateService.IsSafeAssetName("COM1.tar.gz") &&
+            SelfUpdateService.IsSafeAssetName("CONSOLE-self-contained.zip") &&
             !SelfUpdateService.IsSafeAssetName(null),
             null);
 

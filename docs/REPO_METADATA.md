@@ -147,7 +147,7 @@ Crear con `gh label create` o desde la interfaz:
 
 ## Release y paquetes
 
-- Hay releases publicadas desde la 1.0.0; la última es la 1.8.2.
+- Hay releases publicadas desde la 1.0.0; la última es la 1.8.3.
 - El procedimiento está en [docs/RELEASE.md](RELEASE.md).
 - No publiques paquetes en GitHub Packages: el producto se distribuye como
   ejecutable/zip.

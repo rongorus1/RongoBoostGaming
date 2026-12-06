@@ -93,6 +93,17 @@ public static class SelfUpdateService
         "release-assets.githubusercontent.com",
     };
 
+    // Nombres de dispositivo reservados por Windows: "CON", "NUL", "COM1"...
+    // tambien con extension. Un asset con ese nombre apuntaria a un dispositivo
+    // al construir la ruta de staging.
+    private static readonly HashSet<string> ReservedDeviceNames = new(
+        StringComparer.OrdinalIgnoreCase)
+    {
+        "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+    };
+
     /// <summary>
     /// True si el nombre del asset es un nombre de archivo simple: sin rutas,
     /// sin separadores, sin caracteres invalidos y sin "." / "..". El nombre
@@ -113,6 +124,12 @@ public static class SelfUpdateService
 
         if (name.Contains('/') || name.Contains('\\') ||
             name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            return false;
+        }
+
+        var baseName = name.Split('.')[0];
+        if (ReservedDeviceNames.Contains(baseName))
         {
             return false;
         }
