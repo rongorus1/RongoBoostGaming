@@ -47,7 +47,7 @@
                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CatalogGroupCount}" Margin="0,0,0,8" />
 
                     <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource Text.Label}" Text="PLATAFORMA" />
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="WPF · .NET 8 · x64" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="WPF · .NET 10 · x64" />
                 </Grid>
             </StackPanel>
         </Border>

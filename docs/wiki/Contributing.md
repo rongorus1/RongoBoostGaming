@@ -66,7 +66,7 @@ Nunca debe tocar rutas reales fuera de esos árboles.
 
 ## Estilo
 
-- C# moderno para `net8.0`, nullable e *implicit usings* activados.
+- C# moderno para `net10.0`, nullable e *implicit usings* activados.
 - Sigue `.editorconfig`: 4 espacios, llaves en línea nueva, `var` cuando el tipo
   es evidente, `System` primero.
 - Tipos y miembros en inglés; textos de interfaz y documentación en español.

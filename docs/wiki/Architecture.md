@@ -10,14 +10,14 @@ y en los [ADR](https://github.com/rongorus1/RongoBoostGaming/tree/main/docs/ADR)
 
 ```text
 ┌───────────────────────────────────────────────────────────────┐
-│ RongoBoost.App  (net8.0-windows, WPF)                         │
+│ RongoBoost.App  (net10.0-windows, WPF)                         │
 │  Inicio · Limpiar · Avanzado · Historial · Acerca de          │
 │  MVVM propio, navegación, confirmación del usuario            │
 │  Manifiesto: asInvoker (nunca se eleva a sí misma)            │
 └───────────────┬───────────────────────────────────────────────┘
                 │ referencia de proyecto
 ┌───────────────▼───────────────────────────────────────────────┐
-│ RongoBoost.Core  (net8.0, sin dependencias)                   │
+│ RongoBoost.Core  (net10.0, sin dependencias)                   │
 │  Catalog    · 44 grupos como datos tipados                    │
 │  Safety     · PathGuard: raíces, vetos, reparse points        │
 │  Services   · escáner, limpieza, plan, validador, ejecutor,   │
@@ -32,7 +32,7 @@ y en los [ADR](https://github.com/rongorus1/RongoBoostGaming/tree/main/docs/ADR)
 │  Revalida PlanValidator + PathGuard y aplica el plan          │
 └───────────────────────────────────────────────────────────────┘
 
-RongoBoost.SelfTest (net8.0, consola) → referencia Core
+RongoBoost.SelfTest (net10.0, consola) → referencia Core
   Más de 330 comprobaciones; imprime SELFTEST OK y devuelve 0.
 ```
 

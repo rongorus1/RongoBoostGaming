@@ -42,7 +42,7 @@ una advertencia nueva, resuélvela antes de abrir el PR.
 
 ## Estilo
 
-- C# moderno para `net8.0`, *nullable* activado, *implicit usings* activados.
+- C# moderno para `net10.0`, *nullable* activado, *implicit usings* activados.
 - Sigue [.editorconfig](.editorconfig): 4 espacios, llaves en línea nueva,
   `var` cuando el tipo es evidente, directivas `System` primero.
 - Nombres de tipos y miembros en inglés; textos de interfaz y documentación en

@@ -230,7 +230,7 @@ public static class PlanWorkspaceSuite
     {
         var realAsset =
             "https://github.com/" + GitHubReleaseFeed.RepositorySlug +
-            "/releases/download/v1.8.0/RongoBoost-1.8.0-win-x64-self-contained.zip";
+            "/releases/download/v1.8.1/RongoBoost-1.8.1-win-x64-self-contained.zip";
 
         check(
             "selfupdate: acepta asset HTTPS del repositorio",

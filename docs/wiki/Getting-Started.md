@@ -77,7 +77,7 @@ También puedes compilar y abrir el ejecutable generado:
 
 ```powershell
 dotnet build src\RongoBoost.App -c Release
-.\src\RongoBoost.App\bin\Release\net8.0-windows\RongoBoost.App.exe
+.\src\RongoBoost.App\bin\Release\net10.0-windows\RongoBoost.App.exe
 ```
 
 ## Primera limpieza con `DryRun`

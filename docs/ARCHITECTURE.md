@@ -23,12 +23,12 @@
 
 ```text
 ┌──────────────────────────────────────────────┐
-│ RongoBoost.App (net8.0-windows, WPF)         │
+│ RongoBoost.App (net10.0-windows, WPF)         │
 │  UI, selección del usuario, revisión del plan│
 └───────────────┬──────────────────────────────┘
                 │ referencia
 ┌───────────────▼──────────────────────────────┐
-│ RongoBoost.Core (net8.0, sin dependencias)   │
+│ RongoBoost.Core (net10.0, sin dependencias)   │
 │  catálogo · análisis · clasificación ·       │
 │  guardas de rutas · modelo y serialización   │
 │  del plan · cliente del ejecutor             │
@@ -39,7 +39,7 @@
 │  valida el plan completo · aplica · registra │
 └──────────────────────────────────────────────┘
 
-RongoBoost.SelfTest (net8.0, consola) → referencia Core; ejecuta
+RongoBoost.SelfTest (net10.0, consola) → referencia Core; ejecuta
 comprobaciones de guardas y del modelo del plan sin UI ni elevación.
 ```
 
@@ -426,9 +426,9 @@ Resumen; el detalle está en [SAFETY.md](SAFETY.md):
 ## Estructura de la solución
 
 ```text
-src\RongoBoost.Core\        Core.csproj   net8.0
-src\RongoBoost.App\         App.csproj    net8.0-windows, UseWPF
-tests\RongoBoost.SelfTest\  SelfTest.csproj net8.0, Exe
+src\RongoBoost.Core\        Core.csproj   net10.0
+src\RongoBoost.App\         App.csproj    net10.0-windows, UseWPF
+tests\RongoBoost.SelfTest\  SelfTest.csproj net10.0, Exe
 ```
 
 `App` referencia `Core`; `SelfTest` referencia `Core`. `Core` no referencia a
