@@ -12,7 +12,7 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](.github/workflows/ci.yml)
 [![Versión](https://img.shields.io/badge/versi%C3%B3n-1.8.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
-[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 [![Telemetría](https://img.shields.io/badge/telemetr%C3%ADa-ninguna-success)](PRIVACY.md)
@@ -134,9 +134,9 @@ Publicar self-contained necesita red la primera vez para los *runtime packs*; co
 ```text
 RongoBoostApp/
 ├─ src/
-│  ├─ RongoBoost.Core/        # net8.0 · motor, guardas y diagnósticos (sin UI)
-│  └─ RongoBoost.App/         # net8.0-windows · WPF, MVVM y CLI
-├─ tests/RongoBoost.SelfTest/ # net8.0 · 670 comprobaciones, sin frameworks
+│  ├─ RongoBoost.Core/        # net10.0 · motor, guardas y diagnósticos (sin UI)
+│  └─ RongoBoost.App/         # net10.0-windows · WPF, MVVM y CLI
+├─ tests/RongoBoost.SelfTest/ # net10.0 · 670 comprobaciones, sin frameworks
 ├─ assets/                    # icono y material de marca
 ├─ docs/                      # arquitectura, seguridad, release, ADR y wiki
 ├─ build/                     # build.ps1 y publish.ps1
