@@ -1,6 +1,6 @@
 # Privacidad
 
-RigReady **no envía datos personales**: no incluye telemetría ni
+RongoBoost **no envía datos personales**: no incluye telemetría ni
 analítica. Su única conexión saliente es la comprobación de versión contra la API
 pública de GitHub, que se puede desactivar; con ella desactivada, no abre ninguna
 conexión. Todo lo demás ocurre en el equipo del usuario.

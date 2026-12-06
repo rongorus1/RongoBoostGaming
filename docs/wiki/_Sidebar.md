@@ -1,4 +1,4 @@
-## RigReady
+## RongoBoost
 
 - [Inicio](Home.md)
 - [Primeros pasos](Getting-Started.md)

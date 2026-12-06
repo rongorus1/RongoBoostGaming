@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src="assets/branding/logo.svg" width="104" alt="RigReady">
+<img src="assets/branding/logo.svg" width="104" alt="RongoBoost">
 
-# RigReady
+# RongoBoost
 
 **Limpieza y diagnóstico para jugar sin riesgo.**<br>
 La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 
-> RigReady se publica en el repositorio **RongoBoostGaming** y los paquetes
+> RongoBoost se publica en el repositorio **RongoBoostGaming** y los paquetes
 > conservan el nombre `RongoBoost` para no romper las actualizaciones.
 
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](.github/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.7.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.8.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
@@ -26,8 +26,8 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 
 | | |
 |---|---|
-| **Limpieza con plan.** 44 grupos en cuatro niveles: 13 Seguro, 18 Medio, 3 Importante y 10 Trabajo. Los de Trabajo están bloqueados por construcción. | **Salud del sistema.** Ocho comandos oficiales (SFC, DISM, CHKDSK y powercfg), con riesgo visible y elevación solo al ejecutar. |
-| **Diagnóstico.** Drivers instalados por clase con su importancia, catálogo oficial de Windows Update y los redistribuibles que piden los juegos. | **Recomendaciones.** Trece reglas del equipo con fuente, riesgo y reversibilidad, más una nota sobre la herramienta externa WinUtil. Ninguna promete FPS y ninguna se aplica sola. |
+| **Limpieza con plan.** 44 grupos en cuatro niveles: 13 Seguro, 18 Medio, 3 Importante y 10 Trabajo. Los de Trabajo están bloqueados por construcción. | **Salud del sistema.** Ocho comandos documentados por Microsoft (SFC, DISM, CHKDSK y powercfg), con riesgo visible y elevación solo al ejecutar. |
+| **Diagnóstico.** Drivers instalados por clase con su importancia, catálogo de Windows Update de Microsoft y los redistribuibles que piden los juegos. | **Recomendaciones.** Trece reglas del equipo con fuente, riesgo y reversibilidad, más una nota sobre la herramienta externa WinUtil. Ninguna promete FPS y ninguna se aplica sola. |
 | **Actualizaciones.** Aviso al arrancar y botón «Actualizar»: descarga el ZIP de la release de GitHub, verifica su SHA-256 y reinicia. | **Tema claro y oscuro.** Cambio en caliente desde Ajustes, con la paleta clara medida para no perder contraste. |
 | **Historial.** Cada pasada en CSV y un log por ejecución, en `%LOCALAPPDATA%\RongoBoostApp`. | **Ajustes.** Datos locales y dos fondos de escritorio de marca, con restauración del anterior. |
 
@@ -101,9 +101,10 @@ no se ha modificado nada por el camino.
 | **1.1** | Actualizaciones, motores de salud/diagnóstico/recomendaciones y marca nueva. | Publicada |
 | **1.4** | Diagnóstico por dispositivos con importancia y actualización, recomendación de WinUtil y logo nuevo en la app y el icono. | Publicada |
 | **1.5** | Actualización desde la propia app, con descarga, verificación y reinicio. | Publicada |
-| **1.5.2** | El producto pasa a llamarse RigReady; repositorio y paquetes conservan RongoBoost. | Publicada |
+| **1.5.2** | El producto pasa a llamarse RongoBoost; repositorio y paquetes conservan RongoBoost. | Publicada |
 | **1.6** | Dos comandos de salud más, catálogo de Windows Update y verificación por digest de GitHub. | Publicada |
 | **1.7** | Migración a .NET 10 (LTS hasta 2028) con protección del actualizador. | Publicada |
+| **1.8** | Vuelta al nombre RongoBoost, aviso de no afiliación y licencia dentro del ZIP. | Publicada |
 
 El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -153,8 +154,10 @@ RongoBoostApp/
 
 ## Privacidad en una línea
 
-**Sin telemetría y sin cuentas.** La única conexión es la comprobación de versión contra la API pública de GitHub, desactivable desde *Acerca de*. Detalle en [PRIVACY.md](PRIVACY.md).
+**Sin telemetría y sin cuentas.** Solo se conecta a GitHub: para comprobar la versión (desactivable desde *Acerca de*) y, si tú lo pides, para descargar la actualización. Detalle en [PRIVACY.md](PRIVACY.md).
 
 ## Licencia
 
 **MIT** · © 2026 Rongorus. Se ofrece «tal cual», sin garantías. Texto completo en [LICENSE](LICENSE).
+
+RongoBoost no está afiliado ni respaldado por Microsoft, NVIDIA, AMD, Intel ni Realtek. Las marcas citadas pertenecen a sus titulares; ver [NOTICE.md](NOTICE.md).

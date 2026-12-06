@@ -506,7 +506,7 @@ public static class UpdatesSuite
             Release = new ReleaseInfo
             {
                 Tag = "v1.4.2",
-                Name = "RigReady 1.4.2",
+                Name = "RongoBoost 1.4.2",
                 Notes = "Correcciones",
                 ReleaseUrl = "https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.4.2",
                 PublishedAt = publicado,
@@ -637,7 +637,7 @@ public static class UpdatesSuite
     {
         return "{"
             + $"\"tag_name\":\"{tag}\","
-            + $"\"name\":\"RigReady {tag}\","
+            + $"\"name\":\"RongoBoost {tag}\","
             + $"\"body\":\"Notas de la version {tag}\","
             + "\"html_url\":\"https://github.com/rongorus1/RongoBoostGaming/releases/tag/" + tag + "\","
             + "\"published_at\":\"2026-11-01T10:00:00Z\","

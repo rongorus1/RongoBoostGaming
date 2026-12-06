@@ -236,7 +236,7 @@ Ejecutar antes de cada entrega, en una máquina virtual o perfil desechable.
 - [ ] `dotnet build RongoBoost.sln -c Release` → 0 errores, 0 advertencias.
 - [ ] `powershell -File build\build.ps1` → `BUILD OK`.
 - [ ] `dotnet run --project src\RongoBoost.App -c Release` abre la ventana.
-- [ ] El título de la ventana es "RigReady".
+- [ ] El título de la ventana es "RongoBoost".
 - [ ] El icono de la barra de tareas y del ejecutable es `rongo.ico`.
 - [ ] La ventana se redimensiona sin recortes y se centra al abrir.
 - [ ] Cerrar la ventana termina el proceso (sin procesos huérfanos).

@@ -1,6 +1,6 @@
-# RigReady — Wiki
+# RongoBoost — Wiki
 
-Documentación de usuario y de proyecto de **RigReady**, una utilidad
+Documentación de usuario y de proyecto de **RongoBoost**, una utilidad
 de escritorio para Windows que libera espacio eliminando residuos del sistema
 con un plan que el usuario revisa y aprueba.
 

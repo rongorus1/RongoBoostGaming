@@ -6,6 +6,29 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.8.0] — 2026-12-06
+
+### Changed
+
+- **El nombre visible vuelve a ser RongoBoost.** «RigReady» se retira: existe una
+  app Windows con ese nombre exacto (`rigready.io`, v2.1.0 del 28-11-2026) y una
+  solicitud de marca en clase 9 (USPTO 50007171). «RongoBoost» no tiene
+  coincidencias en software. El repositorio y los paquetes no cambian.
+- **Aviso de no afiliación** en el README y `NOTICE.md` nuevo, con las marcas de
+  Microsoft, NVIDIA, AMD, Intel y Realtek y los componentes externos.
+- README: «comandos documentados por Microsoft» en lugar de «oficiales», para
+  describir sin insinuar respaldo.
+
+### Fixed
+
+- **`LICENSE`, `PRIVACY.md` y `NOTICE.md` viajan dentro de cada ZIP.** MIT exige
+  el aviso en la copia distribuida y el paquete no lo llevaba.
+- **La afirmación de red era inexacta.** Decía que la única conexión era
+  comprobar la versión; la descarga de la actualización también va a GitHub.
+  Corregido en README, PRIVACY, Acerca de y el texto del producto.
+- `docs/REPO_METADATA.md`: releases publicadas y .NET 10.
+- Procedencia de fondos y logotipo documentada en `assets/README.md`.
+
 ## [1.7.0] — 2026-12-06
 
 ### Changed

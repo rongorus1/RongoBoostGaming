@@ -42,3 +42,15 @@ Identidad de la marca. Resumen:
 - Los SVG de logotipo y lockup usan Segoe UI como `<text>`; para publicarlos
   fuera de Windows hay que convertirlos a curvas. La marca de la aplicación ya
   está en curvas.
+
+## Procedencia
+
+- **Logotipo e icono**: diseño propio del proyecto. El concepto inicial del
+  monograma lo aportó el propietario y se adaptó aquí (marco, panel, cuchilla y
+  variantes de tamaño). El SVG de producción está en curvas.
+- **Fondos de escritorio** (`assets/wallpapers/`): generados por el propio
+  proyecto a partir del logotipo, con el degradado y la R de la marca. No
+  proceden de terceros.
+- **Tipografías**: los SVG de logotipo y lockup nombran Segoe UI, del sistema; no
+  se distribuye ningún archivo de fuente.
+- **Capturas**: tomadas en el equipo de pruebas del proyecto.

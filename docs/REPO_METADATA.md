@@ -9,7 +9,7 @@ aplican automáticamente desde el repositorio.
 Texto recomendado (152 caracteres):
 
 ```text
-Utilidad WPF (.NET 10) para liberar espacio en Windows con plan aprobado, simulación, elevación separada y sin telemetría. En preparación.
+Utilidad WPF (.NET 10) para liberar espacio en Windows con plan aprobado, simulación, elevación separada y sin telemetría. Publicada en GitHub Releases.
 ```
 
 Alternativas más cortas:
@@ -35,7 +35,7 @@ windows-10
 windows-11
 wpf
 dotnet
-dotnet8
+dotnet10
 csharp
 desktop-app
 cleanup
@@ -57,8 +57,8 @@ Con [GitHub CLI](https://cli.github.com/) autenticado como propietario:
 
 ```powershell
 gh repo edit rongorus1/RongoBoostGaming `
-  --description "Utilidad WPF (.NET 10) para liberar espacio en Windows con plan aprobado, simulación, elevación separada y sin telemetría. En preparación." `
-  --add-topic windows,windows-10,windows-11,wpf,dotnet,dotnet8,csharp,desktop-app,cleanup,disk-space,maintenance,gaming,privacy,no-telemetry,safe-deletion `
+  --description "Utilidad WPF (.NET 10) para liberar espacio en Windows con plan aprobado, simulación, elevación separada y sin telemetría. Publicada en GitHub Releases." `
+  --add-topic windows,windows-10,windows-11,wpf,dotnet,dotnet10,csharp,desktop-app,cleanup,disk-space,maintenance,gaming,privacy,no-telemetry,safe-deletion `
   --enable-issues `
   --enable-wiki
 ```
@@ -147,7 +147,7 @@ Crear con `gh label create` o desde la interfaz:
 
 ## Release y paquetes
 
-- No hay releases publicadas todavía.
+- Hay releases publicadas desde la 1.0.0; la última es la 1.8.0.
 - El procedimiento está en [docs/RELEASE.md](RELEASE.md).
 - No publiques paquetes en GitHub Packages: el producto se distribuye como
   ejecutable/zip.

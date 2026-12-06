@@ -56,9 +56,9 @@ public sealed class AcercaViewModel : PageViewModel
     public AcercaViewModel(AppServices services)
         : base(
             "Acerca de",
-            "RigReady",
+            "RongoBoost",
             "Utilidad local para liberar espacio en equipos de juego. Sin telemetría. " +
-            "Única conexión: comprobación de versión en GitHub, desactivable.")
+            "Solo GitHub: comprobar la versión y, si lo pides, descargar la actualización.")
     {
         ArgumentNullException.ThrowIfNull(services);
 

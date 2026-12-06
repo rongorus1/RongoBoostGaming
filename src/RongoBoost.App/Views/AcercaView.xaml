@@ -74,7 +74,7 @@
                 <TextBlock Style="{StaticResource Text.Label}" Text="REGISTROS" Margin="0,12,0,4" />
                 <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding LogDirectory}" />
                 <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
-                           Text="Sin telemetría. Única conexión: comprobación de versión en GitHub, desactivable." />
+                           Text="Sin telemetría. Solo GitHub: comprobar la versión y, si lo pides, descargar la actualización." />
             </StackPanel>
         </Border>
 

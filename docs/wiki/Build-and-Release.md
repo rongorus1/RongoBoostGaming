@@ -1,6 +1,6 @@
 # Build y release
 
-Cómo compilar, probar y publicar RigReady. El procedimiento completo,
+Cómo compilar, probar y publicar RongoBoost. El procedimiento completo,
 con checklist y plantilla de notas, está en
 [docs/RELEASE.md](https://github.com/rongorus1/RongoBoostGaming/blob/main/docs/RELEASE.md).
 

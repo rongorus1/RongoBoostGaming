@@ -520,7 +520,7 @@ public class HealthCommandLauncher
                 RequiresAdministrator = true,
                 Error =
                     "No se pudo identificar el ejecutable de la aplicacion para " +
-                    "pedir la elevacion. Abre RigReady y reintenta.",
+                    "pedir la elevacion. Abre RongoBoost y reintenta.",
             };
         }
 

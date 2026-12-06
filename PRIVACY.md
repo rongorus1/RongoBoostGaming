@@ -2,10 +2,10 @@
 
 ## Resumen
 
-RigReady **no envía datos personales**: no incluye telemetría ni
-analítica, y no hay cuentas ni identificadores. Su única conexión saliente es la
-comprobación de versión contra la API pública de GitHub, que se puede desactivar;
-con ella desactivada, la aplicación no abre ninguna conexión.
+RongoBoost **no envía datos personales**: no incluye telemetría ni
+analítica, y no hay cuentas ni identificadores. Solo se conecta a GitHub: para
+comprobar la versión, que se puede desactivar, y para descargar la actualización
+cuando pulsas «Actualizar». Si no lo pides, no hay descarga.
 
 > Estado: v1.4.0 (30/11/2026). La interfaz tiene nueve secciones, el ejecutor de
 > salud, el diagnóstico del equipo y el motor de recomendaciones. Esta política
@@ -18,23 +18,27 @@ instalación. No se recogen estadísticas de uso ni se crean cuentas.
 
 ## Qué datos se transmiten
 
-**Una sola petición, y solo para comprobar la versión.** La aplicación hace un
+**Dos operaciones, y solo contra GitHub.** La comprobación de versión hace un
 `GET` a `https://api.github.com/repos/rongorus1/RongoBoostGaming/releases/latest`
 con el `User-Agent` del producto (`RongoBoost/<versión>`) y las cabeceras
-estándar de HTTP. No envía cuerpo, ni identificadores de usuario, equipo o
-instalación, ni cookies, ni parámetros propios.
+estándar de HTTP. La descarga de una actualización, cuando pulsas «Actualizar»,
+pide el ZIP del asset a la URL que publica esa misma release. En ninguno de los
+dos casos se envía cuerpo, ni identificadores de usuario, equipo o instalación,
+ni cookies, ni parámetros propios.
 
 Cuándo ocurre: al iniciar la aplicación, si la comprobación está activa, con un
-límite de 6 segundos; y cuando pulsas «Buscar actualizaciones» en Acerca de.
-GitHub ve la dirección IP de origen, como en cualquier petición web. La respuesta
-se guarda en caché local (`update-cache.json`) para no repetirla.
+límite de 6 segundos; cuando pulsas «Buscar actualizaciones» en Acerca de; y, solo
+si pulsas «Actualizar», al descargar el paquete. GitHub ve la dirección IP de
+origen, como en cualquier petición web. La respuesta de la comprobación se guarda
+en caché local (`update-cache.json`) para no repetirla.
 
 Cómo se desactiva: interruptor «Comprobar actualizaciones al iniciar» en Acerca
 de, o el botón «Desactivar» del aviso de versión nueva. Con la comprobación
-desactivada no se abre ninguna conexión.
+desactivada no se consulta la versión; la descarga solo existe si pulsas el botón.
 
-No hay ningún otro cliente HTTP, socket, SDK de terceros ni actualizador
-automático. Las únicas comunicaciones restantes son las de las herramientas de
+No hay ningún otro cliente HTTP, socket, SDK de terceros ni actualización
+silenciosa: nunca se descarga ni se instala nada sin una acción tuya. Las únicas
+comunicaciones restantes son las de las herramientas de
 desarrollo al construir el proyecto (`dotnet restore`, `dotnet build`,
 `dotnet publish`); el repositorio no declara fuentes NuGet, así que el build es
 offline, y publicar self-contained puede requerir descargar los *runtime packs*

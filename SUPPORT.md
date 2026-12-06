@@ -1,6 +1,6 @@
 # Soporte
 
-Gracias por usar RigReady. Este documento explica dónde y cómo pedir
+Gracias por usar RongoBoost. Este documento explica dónde y cómo pedir
 ayuda para que el tiempo de todos se aproveche.
 
 ## Antes de preguntar
