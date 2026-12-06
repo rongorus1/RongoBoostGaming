@@ -70,18 +70,19 @@ public static class HealthLauncher
 
         // Se comprueba antes de ejecutar: una ruta prohibida no debe llegar a
         // lanzar un comando que luego no se pueda registrar.
-        if (!store.TryResolvePath(request.ResultPath, out _))
+        if (!store.TryResolvePath(request.ResultPath, out var resolvedResult))
         {
             return InvalidRequest;
         }
 
         // Un informe de otra ejecucion no debe parecer el de esta: se borra
-        // antes de lanzar el comando. La ruta ya esta validada y contenida.
+        // antes de lanzar el comando. Se usa la ruta ya normalizada, no el
+        // texto original del argumento.
         try
         {
-            if (File.Exists(request.ResultPath))
+            if (File.Exists(resolvedResult))
             {
-                File.Delete(request.ResultPath);
+                File.Delete(resolvedResult);
             }
         }
         catch (Exception)
@@ -131,7 +132,7 @@ public static class HealthLauncher
             }
 
             var result = HealthResult.FromExecution(command, execution);
-            store.Save(result, request.ResultPath);
+            store.Save(result, resolvedResult);
 
             return MapExitCode(execution);
         }

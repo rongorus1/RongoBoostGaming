@@ -5,6 +5,7 @@ using System.IO;
 using System.Text.Json;
 using RongoBoost.App.Cli;
 using RongoBoost.Core.Models;
+using RongoBoost.Core.Safety;
 using RongoBoost.Core.Services;
 
 namespace RongoBoost.App.Services;
@@ -374,9 +375,8 @@ public sealed class PlanRunner
     private static string CreateWorkspace()
     {
         var directory = Path.Combine(
-            Path.GetTempPath(),
-            "RongoBoostApp",
-            "plan-" + Guid.NewGuid().ToString("N"));
+            PlanWorkspacePaths.DefaultRoot,
+            PlanWorkspacePaths.WorkspacePrefix + Guid.NewGuid().ToString("N"));
 
         Directory.CreateDirectory(directory);
         return directory;

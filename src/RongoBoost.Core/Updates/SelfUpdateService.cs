@@ -94,6 +94,33 @@ public static class SelfUpdateService
     };
 
     /// <summary>
+    /// True si el nombre del asset es un nombre de archivo simple: sin rutas,
+    /// sin separadores, sin caracteres invalidos y sin "." / "..". El nombre
+    /// viene del JSON de la release y se usa para construir una ruta de disco.
+    /// </summary>
+    public static bool IsSafeAssetName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name is "." or "..")
+        {
+            return false;
+        }
+
+        if (!name.Equals(name.Trim(), StringComparison.Ordinal) ||
+            name.EndsWith('.'))
+        {
+            return false;
+        }
+
+        if (name.Contains('/') || name.Contains('\\') ||
+            name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            return false;
+        }
+
+        return name.Equals(Path.GetFileName(name), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// True si la URL de descarga es HTTPS, sin credenciales ni puerto raro y
     /// de un host de GitHub. Los assets de github.com deben colgar del
     /// repositorio del producto: una release comprometida no puede desviar la
@@ -168,7 +195,8 @@ public static class SelfUpdateService
         var sums = release.Assets.FirstOrDefault(item =>
             string.Equals(item.Name, ChecksumsName, StringComparison.OrdinalIgnoreCase));
 
-        if (asset is null || string.IsNullOrWhiteSpace(asset.Url))
+        if (asset is null || string.IsNullOrWhiteSpace(asset.Url) ||
+            !IsSafeAssetName(asset.Name))
         {
             return null;
         }
@@ -207,6 +235,13 @@ public static class SelfUpdateService
                 Detail: "La release apunta a una URL de descarga no permitida.");
         }
 
+        if (!IsSafeAssetName(plan.AssetName))
+        {
+            return new SelfUpdateDownload(
+                SelfUpdateStatus.DownloadFailed,
+                Detail: "El nombre del asset de la release no es valido.");
+        }
+
         var zipPath = Path.Combine(stagingRoot, plan.AssetName);
         try
         {
@@ -221,14 +256,21 @@ public static class SelfUpdateService
             return new SelfUpdateDownload(SelfUpdateStatus.DownloadFailed, Detail: ex.Message);
         }
 
-        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
+        using var handler = new HttpClientHandler { AllowAutoRedirect = false };
+        using var http = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(15) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("RongoBoost-SelfUpdate/1.0");
 
         try
         {
-            using var response = await http
-                .GetAsync(plan.AssetUrl, HttpCompletionOption.ResponseHeadersRead, ct)
+            using var response = await GetWithAllowedRedirectsAsync(http, plan.AssetUrl, ct)
                 .ConfigureAwait(false);
+            if (response is null)
+            {
+                return new SelfUpdateDownload(
+                    SelfUpdateStatus.DownloadFailed,
+                    Detail: "La descarga redirige a una URL no permitida.");
+            }
+
             if (!response.IsSuccessStatusCode)
             {
                 return new SelfUpdateDownload(
@@ -269,7 +311,17 @@ public static class SelfUpdateService
             string checksums;
             try
             {
-                checksums = await http.GetStringAsync(plan.ChecksumsUrl, ct).ConfigureAwait(false);
+                using var sumsResponse = await GetWithAllowedRedirectsAsync(
+                        http, plan.ChecksumsUrl, ct)
+                    .ConfigureAwait(false);
+                if (sumsResponse is null || !sumsResponse.IsSuccessStatusCode)
+                {
+                    return new SelfUpdateDownload(
+                        SelfUpdateStatus.DownloadFailed,
+                        Detail: "No se pudo descargar la lista de sumas.");
+                }
+
+                checksums = await sumsResponse.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
@@ -474,6 +526,54 @@ public static class SelfUpdateService
         {
             return false;
         }
+    }
+
+    /// <summary>Saltos maximos al seguir redirecciones de descarga.</summary>
+    private const int MaxRedirects = 5;
+
+    /// <summary>
+    /// GET que sigue redirecciones solo si cada salto sigue permitido. Los
+    /// assets de GitHub redirigen a release-assets/objects, de modo que no se
+    /// puede desactivar la redireccion sin romper la descarga; se revalida cada
+    /// Location. Devuelve null si un salto apunta fuera de la allowlist, si no
+    /// hay Location o si se encadenan demasiados saltos.
+    /// </summary>
+    private static async Task<HttpResponseMessage?> GetWithAllowedRedirectsAsync(
+        HttpClient http,
+        string url,
+        CancellationToken ct)
+    {
+        var current = url;
+        for (var hop = 0; hop <= MaxRedirects; hop++)
+        {
+            if (!IsAllowedDownloadUrl(current))
+            {
+                return null;
+            }
+
+            var response = await http
+                .GetAsync(current, HttpCompletionOption.ResponseHeadersRead, ct)
+                .ConfigureAwait(false);
+
+            var status = (int)response.StatusCode;
+            if (status is not (301 or 302 or 303 or 307 or 308))
+            {
+                return response;
+            }
+
+            var location = response.Headers.Location;
+            response.Dispose();
+            if (location is null)
+            {
+                return null;
+            }
+
+            current = location.IsAbsoluteUri
+                ? location.ToString()
+                : new Uri(new Uri(current, UriKind.Absolute), location).ToString();
+        }
+
+        return null;
     }
 
     private static void CopyDirectory(string source, string destination)

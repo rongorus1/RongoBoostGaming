@@ -259,6 +259,49 @@ public static class PlanWorkspaceSuite
             !SelfUpdateService.IsAllowedDownloadUrl("https://github.com/atacante/repo/x.zip") &&
             !SelfUpdateService.IsAllowedDownloadUrl("https://api.github.com/repos/atacante/repo/x"),
             null);
+
+        check(
+            "selfupdate: acepta un nombre de asset simple",
+            SelfUpdateService.IsSafeAssetName(
+                "RongoBoost-1.8.2-win-x64-self-contained.zip"),
+            null);
+
+        check(
+            "selfupdate: rechaza nombres de asset con ruta, separadores o . / ..",
+            !SelfUpdateService.IsSafeAssetName(@"..\evil-self-contained.zip") &&
+            !SelfUpdateService.IsSafeAssetName("a/b-self-contained.zip") &&
+            !SelfUpdateService.IsSafeAssetName(@"C:\evil-self-contained.zip") &&
+            !SelfUpdateService.IsSafeAssetName("..") &&
+            !SelfUpdateService.IsSafeAssetName(".") &&
+            !SelfUpdateService.IsSafeAssetName(" evil-self-contained.zip") &&
+            !SelfUpdateService.IsSafeAssetName("evil-self-contained.zip.") &&
+            !SelfUpdateService.IsSafeAssetName(null),
+            null);
+
+        var unsafeRelease = new ReleaseInfo
+        {
+            Tag = "v9.9.9",
+            Assets = new[]
+            {
+                new ReleaseAsset
+                {
+                    Name = @"..\evil-self-contained.zip",
+                    Url = "https://github.com/" + GitHubReleaseFeed.RepositorySlug +
+                        "/releases/download/v9.9.9/evil.zip",
+                },
+                new ReleaseAsset
+                {
+                    Name = SelfUpdateService.ChecksumsName,
+                    Url = "https://github.com/" + GitHubReleaseFeed.RepositorySlug +
+                        "/releases/download/v9.9.9/SHA256SUMS.txt",
+                },
+            },
+        };
+
+        check(
+            "selfupdate: CreatePlan rechaza un asset con nombre de ruta",
+            SelfUpdateService.CreatePlan(unsafeRelease, currentExe: null) is null,
+            null);
     }
 
     private static bool RejectsJunction(string root, string outside)

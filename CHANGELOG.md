@@ -6,6 +6,26 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.8.2] — 2026-12-06
+
+### Security
+
+- **El actualizador revalida cada redirección.** La allowlist de hosts se
+  comprobaba solo en la URL inicial y `HttpClient` seguía redirecciones sin
+  revisar el destino. Ahora los saltos se siguen a mano (máximo 5) y cualquier
+  `Location` fuera de GitHub cancela la descarga.
+- **El nombre del asset se valida como nombre de archivo.** Un nombre con
+  separadores, `..`, espacios en los extremos o punto final se rechaza en
+  `CreatePlan` y en `DownloadAsync`, antes de construir la ruta de staging.
+- `HealthLauncher` borra y guarda con la ruta ya normalizada, no con el texto
+  original del argumento.
+
+### Changed
+
+- `PlanRunner` usa `PlanWorkspacePaths.DefaultRoot` para crear el lote: la ruta
+  no puede divergir de la que valida el ejecutor elevado.
+- Suite: nombres de asset hostiles y `CreatePlan` con nombre de ruta.
+
 ## [1.8.1] — 2026-12-06
 
 ### Security
