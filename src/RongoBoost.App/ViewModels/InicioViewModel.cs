@@ -12,7 +12,7 @@ namespace RongoBoost.App.ViewModels;
 ///
 /// Es solo lectura: no analiza rutas, no pide elevación y no limpia nada. El
 /// botón "Ir a Limpiar" navega a la página Limpiar, que hace su propio
-/// análisis; "Actualizar" vuelve a consultar el entorno.
+/// análisis; "Refrescar" vuelve a consultar el entorno.
 /// </summary>
 public sealed class InicioViewModel : PageViewModel
 {

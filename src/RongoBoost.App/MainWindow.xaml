@@ -138,12 +138,7 @@
                                 Margin="16,0,0,0">
                         <Button Content="Actualizar"
                                 Style="{StaticResource Button.Banner}"
-                                Command="{Binding UpdateCommand}"
-                                Visibility="{Binding CanSelfUpdate, Converter={StaticResource BoolToVisibility}}" />
-                        <Button Content="Ver novedades"
-                                Style="{StaticResource Button.BannerSubtle}"
-                                Command="{Binding OpenReleaseCommand}"
-                                Margin="8,0,0,0" />
+                                Command="{Binding UpdateCommand}" />
                         <Button Content="Ahora no"
                                 Style="{StaticResource Button.BannerSubtle}"
                                 Command="{Binding SkipUpdateCommand}"

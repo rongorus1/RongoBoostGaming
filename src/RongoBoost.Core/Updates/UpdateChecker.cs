@@ -59,15 +59,32 @@ public sealed class UpdateChecker
     /// <paramref name="ct"/> fue cancelado por el llamador.
     /// </summary>
     /// <param name="ct">Cancelacion del llamador.</param>
-    public async Task<UpdateCheckResult> CheckAsync(CancellationToken ct)
+    public Task<UpdateCheckResult> CheckAsync(CancellationToken ct)
     {
-        var cached = _cache.Load();
+        return CheckCoreAsync(ct, forceRefresh: false);
+    }
+
+    /// <summary>
+    /// Consulta la ultima release ignorando la cache y el ETag. Se usa al pulsar
+    /// "Actualizar": una release cacheada mientras se subian sus assets puede no
+    /// traer el paquete de la variante, y el aviso debe funcionar al primer
+    /// intento. No lanza por fallos de red, HTTP o formato.
+    /// </summary>
+    /// <param name="ct">Cancelacion del llamador.</param>
+    public Task<UpdateCheckResult> CheckFreshAsync(CancellationToken ct)
+    {
+        return CheckCoreAsync(ct, forceRefresh: true);
+    }
+
+    private async Task<UpdateCheckResult> CheckCoreAsync(CancellationToken ct, bool forceRefresh)
+    {
+        var cached = forceRefresh ? null : _cache.Load();
 
         // Peticion condicional: si el feed es el de GitHub, se le pasa el ETag de
         // la cache. Las fuentes de prueba lo ignoran.
         if (_feed is GitHubReleaseFeed github)
         {
-            github.ETag = cached?.ETag;
+            github.ETag = forceRefresh ? null : cached?.ETag;
         }
 
         ReleaseFetch fetch;

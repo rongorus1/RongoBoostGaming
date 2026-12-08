@@ -22,7 +22,7 @@ public static class UpdatesSuite
     // sola vez; el 304 con cache se comprueba dos veces sobre la misma
     // solicitud. Si alguien anade un escenario, esta cifra debe subir: es la
     // prueba de que todas las peticiones pasaron por el manejador falso.
-    private const int SolicitudesEsperadas = 19;
+    private const int SolicitudesEsperadas = 21;
 
     private static readonly Version VersionInstalada = new(1, 0, 0);
 
@@ -423,6 +423,58 @@ public static class UpdatesSuite
             resultado304.Release is { Tag: "v1.1.0" } &&
             string.Equals(handler304.LastIfNoneMatch, "\"etag-cache\"", StringComparison.Ordinal),
             $"{Describir(resultado304)} | If-None-Match={handler304.LastIfNoneMatch}");
+
+        // CheckFresh: ignora ETag y cache. Es el camino del boton Actualizar,
+        // que debe ver los assets recien subidos aunque la cache sea vieja.
+        var cacheFresca = new UpdateCache(Path.Combine(raiz, "fresh-cache.json"));
+        cacheFresca.Save(new CachedRelease
+        {
+            Release = new ReleaseInfo { Tag = "v1.2.0", Name = "Release v1.2.0" },
+            FetchedAt = DateTimeOffset.UtcNow,
+            ETag = "\"etag-fresco\"",
+        });
+        var handlerFresco = new FakeHandler(
+            (_, _) => Task.FromResult(Respuesta(200, ReleaseJson("v1.4.0"))),
+            contador.Sumar);
+        var fresco = new UpdateChecker(
+            new GitHubReleaseFeed(new HttpClient(handlerFresco), TimeSpan.FromSeconds(5)),
+            VersionInstalada,
+            cacheFresca)
+            .CheckFreshAsync(CancellationToken.None)
+            .GetAwaiter()
+            .GetResult();
+        check(
+            "Update: CheckFresh ignora el ETag de la cache",
+            fresco.Status == UpdateCheckStatus.UpdateAvailable &&
+            fresco.Release is { Tag: "v1.4.0" } &&
+            string.IsNullOrEmpty(handlerFresco.LastIfNoneMatch),
+            $"{Describir(fresco)} | If-None-Match={handlerFresco.LastIfNoneMatch ?? "(null)"}");
+
+        // CheckFresh sin ETag no reutiliza la cache si la red falla: el boton
+        // Actualizar debe saber que no pudo comprobar, no fingir una release.
+        var cacheFallo = new UpdateCache(Path.Combine(raiz, "fresh-fail.json"));
+        cacheFallo.Save(new CachedRelease
+        {
+            Release = new ReleaseInfo { Tag = "v1.2.0", Name = "Release v1.2.0" },
+            FetchedAt = DateTimeOffset.UtcNow,
+            ETag = "\"etag-fallo\"",
+        });
+        var handlerFallo = new FakeHandler(
+            (_, _) => Task.FromException<HttpResponseMessage>(
+                new HttpRequestException("sin conexion (prueba)")),
+            contador.Sumar);
+        var frescoFallo = new UpdateChecker(
+            new GitHubReleaseFeed(new HttpClient(handlerFallo), TimeSpan.FromSeconds(5)),
+            VersionInstalada,
+            cacheFallo)
+            .CheckFreshAsync(CancellationToken.None)
+            .GetAwaiter()
+            .GetResult();
+        check(
+            "Update: CheckFresh no reutiliza la cache si falla la red",
+            frescoFallo.Status == UpdateCheckStatus.NetworkError &&
+            frescoFallo.Release is null,
+            Describir(frescoFallo));
 
         // Fallo de red con cache reciente: NetworkError con la ultima conocida.
         var cacheReciente = new UpdateCache(Path.Combine(raiz, "red-cache-reciente.json"));

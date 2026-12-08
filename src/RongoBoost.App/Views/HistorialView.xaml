@@ -32,7 +32,7 @@
                     </StackPanel>
 
                     <Button Grid.Column="1"
-                            Content="Actualizar"
+                            Content="Refrescar"
                             Command="{Binding RefreshCommand}"
                             VerticalAlignment="Top"
                             MinWidth="120" />

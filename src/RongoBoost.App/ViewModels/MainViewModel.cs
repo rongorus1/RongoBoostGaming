@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -40,7 +39,6 @@ public sealed class MainViewModel : ObservableObject
     private bool _isUpdateBannerVisible;
     private string _updateBannerTitle = string.Empty;
     private string _updateBannerDetail = string.Empty;
-    private string _updateBannerUrl = string.Empty;
     private bool _isUpdating;
     private string _updateProgressText = string.Empty;
 
@@ -77,12 +75,9 @@ public sealed class MainViewModel : ObservableObject
         };
 
         RefreshPageCommand = new AsyncRelayCommand(RefreshCurrentPageAsync);
-        OpenReleaseCommand = new RelayCommand(
-            OpenRelease,
-            () => !string.IsNullOrWhiteSpace(UpdateBannerUrl));
         SkipUpdateCommand = new RelayCommand(SkipUpdate);
         DisableUpdateChecksCommand = new RelayCommand(DisableUpdateChecks);
-        UpdateCommand = new AsyncRelayCommand(SelfUpdateAsync, () => CanSelfUpdate && !IsUpdating);
+        UpdateCommand = new AsyncRelayCommand(SelfUpdateAsync, () => !IsUpdating);
         SelectedNavigationItem = NavigationItems[0];
     }
 
@@ -181,34 +176,11 @@ public sealed class MainViewModel : ObservableObject
         private set => SetProperty(ref _updateBannerDetail, value);
     }
 
-    /// <summary>Enlace a la página de la release; vacío si no se conoce.</summary>
-    public string UpdateBannerUrl
-    {
-        get => _updateBannerUrl;
-        private set
-        {
-            if (SetProperty(ref _updateBannerUrl, value))
-            {
-                RelayCommand.RaiseCanExecuteChanged();
-            }
-        }
-    }
-
-    /// <summary>"Ver novedades": abre la release en el navegador del sistema.</summary>
-    public RelayCommand OpenReleaseCommand { get; }
-
     /// <summary>"Ahora no": guarda la versión omitida y oculta el banner.</summary>
     public RelayCommand SkipUpdateCommand { get; }
 
     /// <summary>"Desactivar": deja de comprobar versiones al arrancar.</summary>
     public RelayCommand DisableUpdateChecksCommand { get; }
-
-    /// <summary>
-    /// True si la release publicada trae el paquete de esta variante y se puede
-    /// actualizar desde la propia app.
-    /// </summary>
-    public bool CanSelfUpdate => _pendingUpdate?.Release is not null &&
-        SelfUpdateService.CreatePlan(_pendingUpdate.Release, Environment.ProcessPath) is not null;
 
     /// <summary>True mientras se descarga o se prepara la actualización.</summary>
     public bool IsUpdating
@@ -283,9 +255,6 @@ public sealed class MainViewModel : ObservableObject
             _pendingUpdate = result;
             UpdateBannerTitle = UpdateStartupPolicy.BannerText(result);
             UpdateBannerDetail = BuildBannerDetail(result.Release);
-            UpdateBannerUrl = result.Release?.ReleaseUrl ?? string.Empty;
-            OnPropertyChanged(nameof(CanSelfUpdate));
-            System.Windows.Input.CommandManager.InvalidateRequerySuggested();
             IsUpdateBannerVisible = true;
         }
         catch (Exception)
@@ -298,31 +267,82 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>
     /// Descarga el paquete de esta variante desde la release de GitHub,
     /// comprueba su SHA-256, lo descomprime, sustituye el ejecutable en marcha
-    /// y arranca el nuevo. Si algo falla, se queda el mensaje en el banner y la
-    /// app sigue funcionando.
+    /// y arranca el nuevo. Antes de descargar reconsulta la release sin cache:
+    /// el aviso puede mostrarse mientras los assets aún se están subiendo, y el
+    /// primer clic debe funcionar. Si algo falla, se queda el mensaje en el
+    /// banner y la app sigue funcionando.
     /// </summary>
     private async Task SelfUpdateAsync()
     {
-        var release = _pendingUpdate?.Release;
-        var currentExe = Environment.ProcessPath;
-        if (release is null || string.IsNullOrWhiteSpace(currentExe))
+        if (IsUpdating)
         {
             return;
         }
 
-        var plan = SelfUpdateService.CreatePlan(release, currentExe);
-        if (plan is null)
+        var currentExe = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(currentExe))
         {
-            UpdateBannerDetail = "Esta release no publica el paquete de tu variante.";
+            UpdateBannerDetail = "No se pudo localizar el ejecutable para actualizarlo.";
             return;
         }
 
         IsUpdating = true;
-        UpdateProgressText = "Descargando…";
+        UpdateProgressText = "Comprobando la release…";
         try
         {
-            var staging = SelfUpdateService.DefaultStagingRoot;
+            UpdateCheckResult? fresh = null;
+            try
+            {
+                using var cancellation = new CancellationTokenSource(UpdateCheckTimeout);
+                fresh = await _services.UpdateChecker.CheckFreshAsync(cancellation.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                // Se sigue con la release conocida: la descarga dirá si hay red.
+            }
+            catch (Exception)
+            {
+                // Igual: un fallo de la comprobación no debe impedir el intento.
+            }
 
+            if (fresh is { Status: UpdateCheckStatus.UpToDate })
+            {
+                // El aviso era viejo: ya estamos en la última versión.
+                HideUpdateBanner();
+                return;
+            }
+
+            if (fresh?.Release is not null)
+            {
+                _pendingUpdate = fresh;
+                var title = UpdateStartupPolicy.BannerText(fresh);
+                if (!string.IsNullOrEmpty(title))
+                {
+                    UpdateBannerTitle = title;
+                }
+
+                UpdateBannerDetail = BuildBannerDetail(fresh.Release);
+            }
+
+            var release = fresh?.Release ?? _pendingUpdate?.Release;
+            if (release is null)
+            {
+                UpdateProgressText = string.Empty;
+                UpdateBannerDetail = "No se pudo consultar la release. Comprueba la conexión e inténtalo de nuevo.";
+                return;
+            }
+
+            var plan = SelfUpdateService.CreatePlan(release, currentExe);
+            if (plan is null)
+            {
+                UpdateProgressText = string.Empty;
+                UpdateBannerDetail = "La release todavía no publica el paquete de tu variante. Prueba de nuevo en unos minutos.";
+                return;
+            }
+
+            UpdateProgressText = "Descargando…";
+
+            var staging = SelfUpdateService.DefaultStagingRoot;
             var progress = new Progress<double>(
                 value => UpdateProgressText = $"Descargando… {value:0} %");
 
@@ -349,6 +369,11 @@ public sealed class MainViewModel : ObservableObject
             UpdateProgressText = string.Empty;
             UpdateBannerDetail = "No se pudo reemplazar el ejecutable. Descarga la release a mano.";
         }
+        catch (Exception)
+        {
+            UpdateProgressText = string.Empty;
+            UpdateBannerDetail = "No se pudo actualizar. Inténtalo de nuevo o descarga la release a mano.";
+        }
         finally
         {
             IsUpdating = false;
@@ -369,29 +394,6 @@ public sealed class MainViewModel : ObservableObject
     private void RefreshPrivileges()
     {
         IsElevated = _services.IsElevated;
-    }
-
-    private void OpenRelease()
-    {
-        var url = UpdateBannerUrl;
-        if (string.IsNullOrWhiteSpace(url))
-        {
-            return;
-        }
-
-        try
-        {
-            _ = Process.Start(new ProcessStartInfo
-            {
-                FileName = url,
-                UseShellExecute = true,
-            });
-        }
-        catch (Exception)
-        {
-            // Sin navegador asociado o sin permiso para lanzar el shell: el
-            // enlace es una comodidad, no un requisito del aviso.
-        }
     }
 
     private void SkipUpdate()

@@ -6,6 +6,25 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.8.4] — 2026-12-07
+
+### Changed
+
+- **El aviso de versión nueva ofrece «Actualizar» desde el primer momento** y
+  aplica la actualización dentro de la app: descarga, verifica, reemplaza el
+  ejecutable y reinicia. Se retira «Ver novedades» del aviso.
+- Al pulsar «Actualizar» se **reconsulta la release sin caché ni ETag**. Si el
+  aviso apareció mientras los assets aún se estaban subiendo, el primer clic
+  funciona igualmente; si la release todavía no trae el paquete de la variante,
+  se informa y se puede reintentar.
+- Los botones de refresco de Inicio e Historial pasan a **«Refrescar»** para no
+  confundirlos con la actualización de la app.
+
+### Tests
+
+- 696 comprobaciones. Dos nuevas: `CheckFreshAsync` ignora el ETag de la caché y
+  no reutiliza una release cacheada cuando la red falla.
+
 ## [1.8.3] — 2026-12-06
 
 ### Security
