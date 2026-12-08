@@ -6,6 +6,21 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.8.5] — 2026-12-07
+
+### Fixed
+
+- **La caché guarda los assets de la release.** Antes, un `304 Not Modified`
+  reconstruía la release sin adjuntos: el aviso mostraba la versión nueva pero
+  `CanSelfUpdate` daba falso (sin botón en 1.8.1) y, tras un 429, no había
+  paquete que reutilizar. Ahora el plan de actualización sobrevive a un 304 y a
+  un 429 con caché reciente.
+
+### Tests
+
+- 696 comprobaciones. El 304 con caché conserva los assets y crea el plan de la
+  variante; la ida y vuelta de la caché incluye nombre, URL, tamaño y digest.
+
 ## [1.8.4] — 2026-12-07
 
 ### Changed

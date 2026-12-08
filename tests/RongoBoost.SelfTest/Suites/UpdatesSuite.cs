@@ -409,6 +409,16 @@ public static class UpdatesSuite
                 Notes = "Notas",
                 ReleaseUrl = "https://example.invalid/v1.1.0",
                 PublishedAt = new DateTimeOffset(2026, 11, 1, 10, 0, 0, TimeSpan.Zero),
+                Assets = new[]
+                {
+                    new ReleaseAsset
+                    {
+                        Name = "RongoBoost-1.1.0-win-x64-framework-dependent-net10.zip",
+                        Url = "https://github.com/rongorus1/RongoBoostGaming/releases/download/v1.1.0/fd.zip",
+                        Size = 1_600_000,
+                        Digest = "sha256:" + new string('a', 64),
+                    },
+                },
             },
             FetchedAt = DateTimeOffset.UtcNow,
             ETag = "\"etag-cache\"",
@@ -418,9 +428,12 @@ public static class UpdatesSuite
             contador.Sumar);
         var resultado304 = Comprobar(CrearComprobador(handler304, cache304));
         check(
-            "Update: un 304 con cache reutiliza la release y envia If-None-Match",
+            "Update: un 304 con cache reutiliza la release, sus assets y envia If-None-Match",
             resultado304.Status == UpdateCheckStatus.UpdateAvailable &&
             resultado304.Release is { Tag: "v1.1.0" } &&
+            resultado304.Release.Assets.Count == 1 &&
+            SelfUpdateService.CreatePlan(resultado304.Release, currentExe: null)?.AssetName ==
+                "RongoBoost-1.1.0-win-x64-framework-dependent-net10.zip" &&
             string.Equals(handler304.LastIfNoneMatch, "\"etag-cache\"", StringComparison.Ordinal),
             $"{Describir(resultado304)} | If-None-Match={handler304.LastIfNoneMatch}");
 
@@ -563,6 +576,16 @@ public static class UpdatesSuite
                 ReleaseUrl = "https://github.com/rongorus1/RongoBoostGaming/releases/tag/v1.4.2",
                 PublishedAt = publicado,
                 IsPrerelease = false,
+                Assets = new[]
+                {
+                    new ReleaseAsset
+                    {
+                        Name = "RongoBoost-1.4.2-win-x64-self-contained.zip",
+                        Url = "https://github.com/rongorus1/RongoBoostGaming/releases/download/v1.4.2/sc.zip",
+                        Size = 60_000_000,
+                        Digest = "sha256:" + new string('b', 64),
+                    },
+                },
             },
             FetchedAt = new DateTimeOffset(2026, 11, 29, 18, 0, 0, TimeSpan.Zero),
             ETag = "\"etag-abc\"",
@@ -580,6 +603,11 @@ public static class UpdatesSuite
             leido.Release.ReleaseUrl == copia.Release.ReleaseUrl &&
             leido.Release.PublishedAt == publicado &&
             leido.Release.IsPrerelease == copia.Release.IsPrerelease &&
+            leido.Release.Assets.Count == 1 &&
+            leido.Release.Assets[0].Name == "RongoBoost-1.4.2-win-x64-self-contained.zip" &&
+            leido.Release.Assets[0].Url == copia.Release.Assets[0].Url &&
+            leido.Release.Assets[0].Size == copia.Release.Assets[0].Size &&
+            leido.Release.Assets[0].Digest == copia.Release.Assets[0].Digest &&
             leido.ETag == "\"etag-abc\"" &&
             leido.FetchedAt == copia.FetchedAt,
             leido is null ? "no se pudo releer" : $"{leido.Release.Tag} | {leido.ETag}");

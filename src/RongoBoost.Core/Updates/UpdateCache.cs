@@ -98,6 +98,19 @@ public sealed class UpdateCache
                     ReleaseUrl = document.ReleaseUrl ?? string.Empty,
                     PublishedAt = document.PublishedAt,
                     IsPrerelease = document.Prerelease,
+                    Assets = document.Assets is null
+                        ? Array.Empty<ReleaseAsset>()
+                        : document.Assets
+                            .Where(asset => asset is not null &&
+                                !string.IsNullOrWhiteSpace(asset.Name))
+                            .Select(asset => new ReleaseAsset
+                            {
+                                Name = asset.Name!.Trim(),
+                                Url = asset.Url ?? string.Empty,
+                                Size = asset.Size,
+                                Digest = asset.Digest ?? string.Empty,
+                            })
+                            .ToArray(),
                 },
                 FetchedAt = document.FetchedAt,
                 ETag = document.Etag,
@@ -152,6 +165,15 @@ public sealed class UpdateCache
                 ReleaseUrl = snapshot.Release.ReleaseUrl,
                 PublishedAt = snapshot.Release.PublishedAt,
                 Prerelease = snapshot.Release.IsPrerelease,
+                Assets = snapshot.Release.Assets
+                    .Select(asset => new CacheAsset
+                    {
+                        Name = asset.Name,
+                        Url = asset.Url,
+                        Size = asset.Size,
+                        Digest = asset.Digest,
+                    })
+                    .ToList(),
             };
 
             var json = JsonSerializer.Serialize(document, JsonOptions);
@@ -219,5 +241,21 @@ public sealed class UpdateCache
         public DateTimeOffset? PublishedAt { get; set; }
 
         public bool Prerelease { get; set; }
+
+        // Los assets se guardan para que un 304 (o un 429 con cache reciente)
+        // siga teniendo el paquete de la variante: sin ellos, el aviso muestra
+        // la version nueva pero no puede ofrecer "Actualizar".
+        public List<CacheAsset>? Assets { get; set; }
+    }
+
+    private sealed class CacheAsset
+    {
+        public string? Name { get; set; }
+
+        public string? Url { get; set; }
+
+        public long Size { get; set; }
+
+        public string? Digest { get; set; }
     }
 }
