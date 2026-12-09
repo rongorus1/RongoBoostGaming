@@ -17,9 +17,9 @@ public enum ChassisType
 }
 
 /// <summary>
-/// Datos del equipo obtenidos sin registro, sin WMI y sin paquetes: SMBIOS
-/// para fabricante/modelo/chasis, DXGI para la GPU y DriveInfo para el disco
-/// del sistema. Todo con valor de reserva si la consulta falla.
+/// Datos del equipo obtenidos sin WMI y sin paquetes: SMBIOS para fabricante,
+/// modelo, chasis y placa base; DXGI para la GPU; DriveInfo para el disco del
+/// sistema. Todo con valor de reserva si la consulta falla.
 /// </summary>
 public sealed record DeviceInfo
 {
@@ -28,6 +28,12 @@ public sealed record DeviceInfo
 
     /// <summary>Modelo del equipo, o el nombre del equipo como reserva.</summary>
     public string Model { get; init; } = "Desconocido";
+
+    /// <summary>Fabricante de la placa base (SMBIOS tipo 2), o "Desconocido".</summary>
+    public string BoardManufacturer { get; init; } = "Desconocido";
+
+    /// <summary>Producto de la placa base (SMBIOS tipo 2), o "Desconocido".</summary>
+    public string BoardProduct { get; init; } = "Desconocido";
 
     /// <summary>Tipo de equipo deducido del chasis.</summary>
     public ChassisType Chassis { get; init; }

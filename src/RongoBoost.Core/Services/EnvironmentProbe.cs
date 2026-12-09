@@ -21,7 +21,8 @@ public interface IEnvironmentProbe
 
 /// <summary>
 /// Sonda de entorno sin registro, sin WMI y sin paquetes externos:
-/// - Equipo: SMBIOS (kernel32, tabla RSMB) para fabricante, modelo y chasis.
+/// - Equipo: SMBIOS (kernel32, tabla RSMB) para fabricante, modelo, chasis y
+///   placa base (fabricante y producto).
 /// - GPU: DXGI (dxgi.dll) para el adaptador principal y su proveedor.
 /// - Disco: <see cref="DriveInfo"/> sobre la raiz del sistema.
 /// - Apps abiertas: <see cref="Process.GetProcesses()"/> filtrado.
@@ -150,6 +151,8 @@ public sealed class EnvironmentProbe : IEnvironmentProbe
         {
             Manufacturer = NonEmpty(smbios?.Manufacturer) ?? "Desconocido",
             Model = NonEmpty(smbios?.Model) ?? Environment.MachineName,
+            BoardManufacturer = NonEmpty(smbios?.BoardManufacturer) ?? "Desconocido",
+            BoardProduct = NonEmpty(smbios?.BoardProduct) ?? "Desconocido",
             Chassis = smbios?.Chassis ?? ChassisType.Unknown,
             GpuName = gpu.Name,
             GpuVendor = gpu.Vendor,
@@ -255,10 +258,15 @@ public sealed class EnvironmentProbe : IEnvironmentProbe
     }
 
     // -----------------------------------------------------------------
-    // SMBIOS (fabricante, modelo y chasis)
+    // SMBIOS (fabricante, modelo, chasis y placa base)
     // -----------------------------------------------------------------
 
-    private sealed record SmbiosInfo(string? Manufacturer, string? Model, ChassisType Chassis);
+    private sealed record SmbiosInfo(
+        string? Manufacturer,
+        string? Model,
+        ChassisType Chassis,
+        string? BoardManufacturer,
+        string? BoardProduct);
 
     private static SmbiosInfo? ReadSmbios()
     {
@@ -375,7 +383,9 @@ public sealed class EnvironmentProbe : IEnvironmentProbe
         return new SmbiosInfo(
             systemManufacturer ?? boardManufacturer,
             systemProduct ?? boardProduct,
-            chassis);
+            chassis,
+            boardManufacturer,
+            boardProduct);
     }
 
     private static string? SmbiosString(IReadOnlyList<string> strings, int index)

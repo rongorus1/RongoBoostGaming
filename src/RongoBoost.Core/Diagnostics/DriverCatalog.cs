@@ -21,12 +21,12 @@ internal static class DriverCatalog
 
     private static readonly DriverUpdateSource Nvidia = new(
         DriverUpdateKind.Vendor,
-        "https://www.nvidia.com/Download/index.aspx",
+        "https://www.nvidia.com/en-us/drivers/",
         "Descargar de NVIDIA");
 
     private static readonly DriverUpdateSource Amd = new(
         DriverUpdateKind.Vendor,
-        "https://www.amd.com/en/support",
+        "https://www.amd.com/en/support/download/drivers.html",
         "Descargar de AMD");
 
     private static readonly DriverUpdateSource Intel = new(

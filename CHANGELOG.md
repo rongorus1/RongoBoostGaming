@@ -6,6 +6,39 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.9.0] — 2026-12-08
+
+### Added
+
+- **Diagnóstico por hardware.** Identifica CPU (registro), placa base (SMBIOS),
+  GPU (DXGI) y familia de chipset (AMD/Intel) sin WMI, sin red y sin elevar.
+- **Tarjeta «Equipo y fuentes oficiales»** con los datos concretos y enlaces al
+  chipset de AMD/Intel, al soporte del fabricante de la placa y al driver de
+  NVIDIA/AMD/Intel. No se construyen URLs por modelo.
+- **Lista «Controladores a revisar»** con señales concretas: problema declarado
+  por Windows, driver genérico de Microsoft en clases donde el fabricante suele
+  publicar uno propio, dispositivo USB no identificado y fecha de más de 3 años
+  en clases relevantes. Los adaptadores virtuales (WAN Miniport, Wi-Fi Direct,
+  Storage Spaces, VHD, depuración) no generan ruido.
+- Los reviews se calculan sobre el inventario completo, antes del tope de 12 por
+  clase, y `ProblemDeviceCount` evita que el resumen oculte un problema truncado.
+
+### Changed
+
+- El badge «Desactualizado» pasa a **«Antiguo»**, solo para drivers de
+  fabricante con fecha de más de 3 años; no implica que exista una versión nueva.
+- El diagnóstico sigue siendo **solo lectura**: no descarga, no instala, no
+  consulta webs y no eleva. Los botones abren la fuente oficial o Windows Update.
+- **BIOS/UEFI queda fuera del alcance**, con aviso expreso: no es un driver y un
+  fallo puede dejar el equipo sin arrancar.
+- La app no afirma que haya una versión más nueva: no consulta al fabricante.
+
+### Tests
+
+- **729 comprobaciones.** Nuevas de identidad de CPU AMD/Intel, placa, familia de
+  chipset, fuentes por fabricante, reviews (problema, genérico, antigüedad, USB
+  no identificado), filtrado de virtuales y cobertura del tope por clase.
+
 ## [1.8.5] — 2026-12-07
 
 ### Fixed

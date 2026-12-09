@@ -49,10 +49,26 @@ No se encontro ningun dispositivo en el sistema.
     private const string ExtensionGuid = "{e2f84ce7-8efa-411c-aa69-97454ca4cb57}";
     private const string UnknownGuid = "{00000000-0000-0000-0000-000000000000}";
 
-    private const string NvidiaUrl = "https://www.nvidia.com/Download/index.aspx";
-    private const string AmdUrl = "https://www.amd.com/en/support";
+    private const string NvidiaUrl = "https://www.nvidia.com/en-us/drivers/";
+    private const string AmdUrl = "https://www.amd.com/en/support/download/drivers.html";
     private const string IntelUrl =
         "https://www.intel.com/content/www/us/en/support/detect.html";
+
+    private const string AmdChipsetUrl = "https://www.amd.com/en/support/download/drivers.html";
+    private const string IntelChipsetUrl =
+        "https://www.intel.com/content/www/us/en/download/19347/chipset-inf-utility.html";
+
+    private const string AsusSupportUrl = "https://www.asus.com/support/";
+    private const string MsiSupportUrl = "https://www.msi.com/support/download";
+    private const string GigabyteSupportUrl = "https://www.gigabyte.com/Support";
+    private const string AsRockSupportUrl = "https://www.asrock.com/support/index.asp";
+    private const string DellSupportUrl = "https://www.dell.com/support/home";
+    private const string HpSupportUrl = "https://support.hp.com/us-en/drivers";
+    private const string LenovoSupportUrl = "https://pcsupport.lenovo.com/";
+    private const string AcerSupportUrl = "https://www.acer.com/us-en/support";
+
+    private const string ProcessorKey =
+        @"HARDWARE\DESCRIPTION\System\CentralProcessor\0";
 
     private const string VcRuntimeX64Key =
         @"SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64";
@@ -78,6 +94,12 @@ No se encontro ningun dispositivo en el sistema.
         ClassLimit(check);
         CorruptAndEmpty(check);
         ProblemDevices(check);
+        HardwareDiagnosis(check);
+        HardwareIntel(check);
+        UnknownHardware(check);
+        BoardSources(check);
+        Reviews(check);
+        ReviewFilters(check);
         Runtimes(check);
         Isolation(check);
     }
@@ -441,6 +463,521 @@ No se encontro ningun dispositivo en el sistema.
     }
 
     // -----------------------------------------------------------------
+    // Hardware: CPU, placa, GPU y consejos de controladores
+    // -----------------------------------------------------------------
+
+    private static void HardwareDiagnosis(Action<string, bool, string?> check)
+    {
+        var registry = RegistryWithClasses((DisplayGuid, "Display"))
+            .SetString(
+                ProcessorKey,
+                "ProcessorNameString",
+                "AMD Ryzen 7 7800X3D 8-Core Processor")
+            .SetString(ProcessorKey, "VendorIdentifier", "AuthenticAMD")
+            .SetInt(ProcessorKey, "~MHz", 4200)
+            .SetSubKeys(ClassKey(DisplayGuid), "0000")
+            .SetString(
+                InstanceKey(DisplayGuid, "0000"),
+                "DriverDesc",
+                "NVIDIA GeForce RTX 5060")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "ProviderName", "NVIDIA")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverVersion", "32.0.16.2140")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDate", "11-21-2026");
+
+        var device = new DeviceInfo
+        {
+            Manufacturer = "ASUSTeK COMPUTER INC.",
+            Model = "System Product Name",
+            BoardManufacturer = "ASUSTeK COMPUTER INC.",
+            BoardProduct = "ROG STRIX B650E-F GAMING WIFI",
+            Chassis = ChassisType.Desktop,
+            GpuName = "NVIDIA GeForce RTX 5060",
+            GpuVendor = "NVIDIA",
+        };
+
+        var snapshot = Collect(Runner(), registry, device);
+        var hardware = snapshot.Hardware;
+        var chipset = snapshot.Advice.Single(advice => advice.Kind == HardwareAdviceKind.CpuChipset);
+        var board = snapshot.Advice.Single(advice => advice.Kind == HardwareAdviceKind.Board);
+        var gpu = snapshot.Advice.Single(advice => advice.Kind == HardwareAdviceKind.Gpu);
+
+        check(
+            "Diagnostics: la CPU AMD se lee del registro con hilos y MHz",
+            hardware.CpuName == "AMD Ryzen 7 7800X3D 8-Core Processor" &&
+            hardware.CpuVendor == "AMD" &&
+            hardware.CpuMhz == 4200 &&
+            hardware.CpuLogicalProcessors == Environment.ProcessorCount,
+            $"{hardware.CpuName} | {hardware.CpuVendor} | " +
+            $"{hardware.CpuMhz} | {hardware.CpuLogicalProcessors}");
+
+        check(
+            "Diagnostics: la placa ASUS y el chasis llegan desde la sonda",
+            hardware.BoardManufacturer == "ASUSTeK COMPUTER INC." &&
+            hardware.BoardProduct == "ROG STRIX B650E-F GAMING WIFI" &&
+            hardware.SystemManufacturer == "ASUSTeK COMPUTER INC." &&
+            hardware.SystemModel == "System Product Name" &&
+            hardware.Chassis == ChassisType.Desktop &&
+            !hardware.IsLaptop,
+            $"{hardware.BoardManufacturer} | {hardware.BoardProduct} | {hardware.Chassis}");
+
+        check(
+            "Diagnostics: la familia de chipset sigue al fabricante de la CPU",
+            hardware.ChipsetFamily == "AMD",
+            hardware.ChipsetFamily);
+
+        check(
+            "Diagnostics: el consejo contiene CPU/chipset, placa y GPU con su URL",
+            snapshot.Advice.Count == 3 &&
+            snapshot.Advice.Select(advice => advice.Kind).SequenceEqual(new[]
+            {
+                HardwareAdviceKind.CpuChipset,
+                HardwareAdviceKind.Board,
+                HardwareAdviceKind.Gpu,
+            }) &&
+            chipset.SourceUrl == AmdChipsetUrl &&
+            chipset.SourceLabel == "Chipset AMD" &&
+            board.SourceUrl == AsusSupportUrl &&
+            gpu.SourceUrl == NvidiaUrl,
+            string.Join(" | ", snapshot.Advice.Select(advice => $"{advice.Kind}:{advice.SourceUrl}")));
+
+        check(
+            "Diagnostics: el detalle de la CPU incluye chipset, hilos y MHz",
+            chipset.Detail.Contains("Chipset AMD", StringComparison.Ordinal) &&
+            chipset.Detail.Contains("hilos", StringComparison.Ordinal) &&
+            chipset.Detail.Contains("4200 MHz", StringComparison.Ordinal),
+            chipset.Detail);
+
+        check(
+            "Diagnostics: la placa muestra fabricante y modelo como valor",
+            board.Value == "ASUSTeK COMPUTER INC. ROG STRIX B650E-F GAMING WIFI",
+            board.Value);
+
+        check(
+            "Diagnostics: la GPU muestra version y fecha sin afirmar nada",
+            gpu.Value == "NVIDIA GeForce RTX 5060" &&
+            gpu.Detail.Contains("32.0.16.2140", StringComparison.Ordinal) &&
+            gpu.Detail.Contains("2026-11-21", StringComparison.Ordinal) &&
+            gpu.Detail.Contains("no consulta", StringComparison.Ordinal),
+            $"{gpu.Value} | {gpu.Detail}");
+
+        check(
+            "Diagnostics: ningun consejo queda sin URL oficial",
+            snapshot.Advice.All(advice => !string.IsNullOrWhiteSpace(advice.SourceUrl)),
+            string.Join(" | ", snapshot.Advice.Select(advice => advice.SourceUrl)));
+
+        check(
+            "Diagnostics: el consejo no afirma que haya un driver desactualizado",
+            snapshot.Advice.All(advice =>
+                !advice.Detail.Contains("desactualizado", StringComparison.OrdinalIgnoreCase)),
+            string.Join(" | ", snapshot.Advice.Select(advice => advice.Detail)));
+    }
+
+    private static void HardwareIntel(Action<string, bool, string?> check)
+    {
+        var registry = new FakeRegistryReader()
+            .SetString(
+                ProcessorKey,
+                "ProcessorNameString",
+                "12th Gen Intel(R) Core(TM) i7-12700K")
+            .SetString(ProcessorKey, "VendorIdentifier", "GenuineIntel")
+            .SetInt(ProcessorKey, "~MHz", 3600);
+
+        var device = new DeviceInfo
+        {
+            Manufacturer = "Dell Inc.",
+            Model = "OptiPlex 7000",
+            BoardManufacturer = "Dell Inc.",
+            BoardProduct = "0ABCDE",
+            Chassis = ChassisType.Desktop,
+            GpuName = "Intel(R) UHD Graphics 770",
+            GpuVendor = "Intel",
+        };
+
+        var snapshot = Collect(Runner(), registry, device);
+        var chipset = snapshot.Advice.Single(advice => advice.Kind == HardwareAdviceKind.CpuChipset);
+        var board = snapshot.Advice.Single(advice => advice.Kind == HardwareAdviceKind.Board);
+
+        check(
+            "Diagnostics: una CPU Intel produce chipset Intel",
+            snapshot.Hardware.CpuVendor == "Intel" &&
+            snapshot.Hardware.ChipsetFamily == "Intel",
+            $"{snapshot.Hardware.CpuVendor} | {snapshot.Hardware.ChipsetFamily}");
+
+        check(
+            "Diagnostics: el chipset Intel lleva a la utilidad Chipset INF",
+            chipset.SourceUrl == IntelChipsetUrl &&
+            chipset.SourceLabel == "Chipset Intel",
+            $"{chipset.SourceLabel} | {chipset.SourceUrl}");
+
+        check(
+            "Diagnostics: la placa Dell lleva al soporte Dell",
+            board.SourceUrl == DellSupportUrl,
+            board.SourceUrl);
+    }
+
+    private static void UnknownHardware(Action<string, bool, string?> check)
+    {
+        var unknownBoard = new DeviceInfo
+        {
+            Manufacturer = "Contoso",
+            Model = "Equipo",
+            BoardManufacturer = "Contoso",
+            BoardProduct = "X1",
+            Chassis = ChassisType.Desktop,
+            GpuName = "Contoso GPU",
+            GpuVendor = "Contoso",
+        };
+
+        var snapshot = Collect(Runner(), new FakeRegistryReader(), unknownBoard);
+        var board = snapshot.Advice.Single(advice => advice.Kind == HardwareAdviceKind.Board);
+        var gpu = snapshot.Advice.Single(advice => advice.Kind == HardwareAdviceKind.Gpu);
+        var chipset = snapshot.Advice.Single(advice => advice.Kind == HardwareAdviceKind.CpuChipset);
+
+        check(
+            "Diagnostics: una placa desconocida usa Windows Update",
+            board.Value == "Contoso X1" &&
+            board.SourceUrl == DriverUpdateSources.WindowsUpdateUrl &&
+            board.SourceLabel == DriverUpdateSources.WindowsUpdateLabel,
+            $"{board.Value} | {board.SourceLabel}:{board.SourceUrl}");
+
+        check(
+            "Diagnostics: una GPU desconocida usa Windows Update",
+            gpu.SourceUrl == DriverUpdateSources.WindowsUpdateUrl,
+            gpu.SourceUrl);
+
+        check(
+            "Diagnostics: una CPU no identificada conserva la fila con No identificado",
+            chipset.Value == "No identificado" &&
+            chipset.SourceUrl == DriverUpdateSources.WindowsUpdateUrl,
+            $"{chipset.Value} | {chipset.SourceUrl}");
+
+        var noData = Collect(Runner(), new FakeRegistryReader());
+        var noBoard = noData.Advice.Single(advice => advice.Kind == HardwareAdviceKind.Board);
+
+        check(
+            "Diagnostics: sin SMBIOS la placa queda No identificado y avisa en Notes",
+            noData.Hardware.BoardManufacturer == "Desconocido" &&
+            noData.Hardware.BoardProduct == "Desconocido" &&
+            noBoard.Value == "No identificado" &&
+            noBoard.SourceUrl == DriverUpdateSources.WindowsUpdateUrl &&
+            noData.Notes.Any(note => note.Contains("placa base", StringComparison.Ordinal)),
+            $"{noBoard.Value} | {string.Join(" | ", noData.Notes)}");
+
+        check(
+            "Diagnostics: sin CPU el chipset queda Desconocido y avisa en Notes",
+            noData.Hardware.CpuName == "Desconocido" &&
+            noData.Hardware.ChipsetFamily == "Desconocido" &&
+            noData.Notes.Any(note => note.Contains("CPU", StringComparison.Ordinal)),
+            $"{noData.Hardware.CpuName} | {noData.Hardware.ChipsetFamily}");
+    }
+
+    private static void BoardSources(Action<string, bool, string?> check)
+    {
+        var cases = new (string Manufacturer, string Url)[]
+        {
+            ("ASUSTeK COMPUTER INC.", AsusSupportUrl),
+            ("ASUS", AsusSupportUrl),
+            ("Micro-Star International Co., Ltd.", MsiSupportUrl),
+            ("MSI", MsiSupportUrl),
+            ("GIGA-BYTE TECHNOLOGY CO., LTD.", GigabyteSupportUrl),
+            ("Gigabyte", GigabyteSupportUrl),
+            ("ASRock", AsRockSupportUrl),
+            ("Dell Inc.", DellSupportUrl),
+            ("Hewlett-Packard", HpSupportUrl),
+            ("HP", HpSupportUrl),
+            ("LENOVO", LenovoSupportUrl),
+            ("Acer", AcerSupportUrl),
+        };
+
+        var wrong = cases
+            .Where(item => HardwareUpdateSources.ForBoard(item.Manufacturer).Url != item.Url)
+            .Select(item =>
+                $"{item.Manufacturer}->{HardwareUpdateSources.ForBoard(item.Manufacturer).Url}")
+            .ToArray();
+
+        check(
+            "Diagnostics: ForBoard reconoce ASUS, MSI, Gigabyte, ASRock, Dell, HP, Lenovo y Acer",
+            wrong.Length == 0,
+            string.Join(" | ", wrong));
+
+        check(
+            "Diagnostics: las placas reconocidas declaran origen de fabricante",
+            cases.All(item =>
+                HardwareUpdateSources.ForBoard(item.Manufacturer).Kind == DriverUpdateKind.Vendor),
+            string.Join(" | ", cases.Select(item =>
+                $"{item.Manufacturer}:{HardwareUpdateSources.ForBoard(item.Manufacturer).Kind}")));
+
+        var unknown = HardwareUpdateSources.ForBoard("Contoso");
+        var empty = HardwareUpdateSources.ForBoard(" ");
+
+        check(
+            "Diagnostics: una placa sin marca cae en Windows Update",
+            unknown.Kind == DriverUpdateKind.WindowsUpdate &&
+            unknown.Url == DriverUpdateSources.WindowsUpdateUrl &&
+            empty.Kind == DriverUpdateKind.WindowsUpdate &&
+            empty.Url == DriverUpdateSources.WindowsUpdateUrl,
+            $"{unknown.Kind}:{unknown.Url} | {empty.Kind}:{empty.Url}");
+
+        var unknownChipset = HardwareUpdateSources.ForChipset("Qualcomm");
+        check(
+            "Diagnostics: un chipset sin familia cae en Windows Update",
+            unknownChipset.Kind == DriverUpdateKind.WindowsUpdate &&
+            unknownChipset.Url == DriverUpdateSources.WindowsUpdateUrl,
+            $"{unknownChipset.Kind}:{unknownChipset.Url}");
+    }
+
+    private static void Reviews(Action<string, bool, string?> check)
+    {
+        var recent = new DateTimeOffset(2026, 11, 21, 0, 0, 0, TimeSpan.Zero);
+        var old = new DateTimeOffset(2022, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+        var drivers = new[]
+        {
+            ReviewRow(
+                "Display",
+                "Controlador de video basico",
+                "Microsoft",
+                string.Empty,
+                recent,
+                DriverImportance.Critical),
+            ReviewRow(
+                "Display",
+                "NVIDIA GeForce RTX 5060",
+                "NVIDIA",
+                "32.0.16.2140",
+                recent,
+                DriverImportance.Critical),
+            ReviewRow(
+                "Net",
+                "Adaptador Ethernet",
+                "Microsoft",
+                string.Empty,
+                recent,
+                DriverImportance.High),
+            ReviewRow(
+                "Mouse",
+                "HID-compliant mouse",
+                "Microsoft",
+                string.Empty,
+                recent,
+                DriverImportance.Medium),
+            ReviewRow(
+                "Display",
+                "AMD Radeon RX 580",
+                "Advanced Micro Devices, Inc.",
+                "30.0.1.0",
+                old,
+                DriverImportance.Critical),
+            ReviewRow(
+                "HDC",
+                "Controladora SATA",
+                "Contoso",
+                "1.0.0.0",
+                old,
+                DriverImportance.Critical,
+                isProblem: true,
+                problemCode: 28),
+        };
+
+        var reviews = DriverReviewPolicy.Build(drivers, FixedNow);
+        var byName = reviews.ToDictionary(review => review.Driver.Name, StringComparer.OrdinalIgnoreCase);
+
+        check(
+            "Diagnostics: solo los drivers con senal reciben review",
+            reviews.Count == 4 &&
+            !byName.ContainsKey("NVIDIA GeForce RTX 5060") &&
+            !byName.ContainsKey("HID-compliant mouse"),
+            string.Join(" | ", reviews.Select(review => $"{review.Severity}:{review.Driver.Name}")));
+
+        check(
+            "Diagnostics: Display con proveedor Microsoft es Critical",
+            byName.TryGetValue("Controlador de video basico", out var generic) &&
+            generic.Severity == DriverReviewSeverity.Critical &&
+            generic.Reason.Contains("genérico", StringComparison.Ordinal),
+            $"{generic?.Severity} | {generic?.Reason}");
+
+        check(
+            "Diagnostics: Net con proveedor Microsoft es High",
+            byName.TryGetValue("Adaptador Ethernet", out var network) &&
+            network.Severity == DriverReviewSeverity.High,
+            $"{network?.Severity} | {network?.Reason}");
+
+        check(
+            "Diagnostics: un driver viejo en clase importante es Medium y habla de revisar",
+            byName.TryGetValue("AMD Radeon RX 580", out var dated) &&
+            dated.Severity == DriverReviewSeverity.Medium &&
+            dated.Reason.Contains("3 años", StringComparison.Ordinal) &&
+            dated.Reason.Contains("revisar", StringComparison.Ordinal),
+            $"{dated?.Severity} | {dated?.Reason}");
+
+        check(
+            "Diagnostics: un dispositivo con problema es Critical con su codigo",
+            byName.TryGetValue("Controladora SATA", out var problem) &&
+            problem.Severity == DriverReviewSeverity.Critical &&
+            problem.Reason.Contains("código 28", StringComparison.Ordinal),
+            $"{problem?.Severity} | {problem?.Reason}");
+
+        check(
+            "Diagnostics: los reviews se ordenan por severidad (Critical primero)",
+            reviews[0].Severity == DriverReviewSeverity.Critical &&
+            reviews[^1].Severity == DriverReviewSeverity.Medium &&
+            reviews.Select(review => review.Severity).SequenceEqual(
+                reviews.Select(review => review.Severity)
+                    .OrderBy(severity => (int)severity)),
+            string.Join(",", reviews.Select(review => review.Severity)));
+
+        // El tope por clase deja 12 filas visibles, pero los reviews se
+        // calculan sobre las 15 para no perder las ocultas.
+        var instances = Enumerable.Range(0, 15)
+            .Select(index => index.ToString("D4", System.Globalization.CultureInfo.InvariantCulture))
+            .ToArray();
+
+        var registry = RegistryWithClasses((DisplayGuid, "Display"))
+            .SetSubKeys(ClassKey(DisplayGuid), instances);
+
+        foreach (var instance in instances)
+        {
+            registry
+                .SetString(
+                    InstanceKey(DisplayGuid, instance),
+                    "DriverDesc",
+                    "GPU generica " + instance)
+                .SetString(InstanceKey(DisplayGuid, instance), "ProviderName", "Microsoft")
+                .SetString(InstanceKey(DisplayGuid, instance), "DriverVersion", "10.0.0." + instance)
+                .SetString(InstanceKey(DisplayGuid, instance), "DriverDate", "11-21-2026");
+        }
+
+        var limited = Collect(Runner(), registry);
+
+        check(
+            "Diagnostics: los reviews cubren las filas que oculta el tope por clase",
+            limited.Drivers.Count == 12 &&
+            limited.Reviews.Count == 15 &&
+            limited.Reviews.All(review =>
+                review.Driver.Class.Equals("Display", StringComparison.OrdinalIgnoreCase) &&
+                review.Severity == DriverReviewSeverity.Critical),
+            $"drivers={limited.Drivers.Count} reviews={limited.Reviews.Count}");
+    }
+
+    private static void ReviewFilters(Action<string, bool, string?> check)
+    {
+        var recent = FixedNow.AddDays(-30);
+        var old = FixedNow.AddDays(-2000);
+
+        var drivers = new[]
+        {
+            ReviewRow(
+                "Net",
+                "WAN Miniport (IP)",
+                "Microsoft",
+                "10.0.26100.1",
+                recent,
+                DriverImportance.High,
+                matchingDeviceId: "ms_ndiswanip"),
+            ReviewRow(
+                "SCSIAdapter",
+                "Microsoft Storage Spaces Controller",
+                "Microsoft",
+                "10.0.26100.9818",
+                recent,
+                DriverImportance.Critical,
+                matchingDeviceId: @"Root\Spaceport"),
+            ReviewRow(
+                "USB",
+                "USB Composite Device",
+                "Microsoft",
+                "10.0.26100.9818",
+                old,
+                DriverImportance.High,
+                matchingDeviceId: @"USB\COMPOSITE"),
+            ReviewRow(
+                "USB",
+                "Unknown USB Device (Device Descriptor Request Failed)",
+                "Microsoft",
+                "10.0.26100.9818",
+                old,
+                DriverImportance.High,
+                matchingDeviceId: @"USB\DEVICE_DESCRIPTOR_FAILURE"),
+            ReviewRow(
+                "HDC",
+                "Standard SATA AHCI Controller",
+                "Microsoft",
+                "10.0.26100.9818",
+                recent,
+                DriverImportance.Critical,
+                matchingDeviceId: @"PCI\CC_010601"),
+            ReviewRow(
+                "MEDIA",
+                "USB Audio 2.0",
+                "Microsoft",
+                "10.0.26100.9818",
+                recent,
+                DriverImportance.High,
+                matchingDeviceId: @"USB\Class_01&SubClass_00&Prot_20"),
+        };
+
+        var reviews = DriverReviewPolicy.Build(drivers, FixedNow);
+        var byName = reviews.ToDictionary(review => review.Driver.Name, StringComparer.OrdinalIgnoreCase);
+
+        check(
+            "Diagnostics: WAN Miniport y Storage Spaces virtuales no generan review",
+            !byName.ContainsKey("WAN Miniport (IP)") &&
+            !byName.ContainsKey("Microsoft Storage Spaces Controller"),
+            string.Join(" | ", reviews.Select(review => review.Driver.Name)));
+
+        check(
+            "Diagnostics: un USB compuesto no se marca solo por fecha antigua",
+            !byName.ContainsKey("USB Composite Device"),
+            string.Join(" | ", reviews.Select(review => review.Driver.Name)));
+
+        check(
+            "Diagnostics: un USB no identificado se revisa como Medium",
+            byName.TryGetValue("Unknown USB Device (Device Descriptor Request Failed)", out var usb) &&
+            usb.Severity == DriverReviewSeverity.Medium &&
+            usb.Reason.Contains("no pudo identificar", StringComparison.Ordinal),
+            $"{usb?.Severity} | {usb?.Reason}");
+
+        check(
+            "Diagnostics: el almacenamiento generico es Medium y habla de la placa",
+            byName.TryGetValue("Standard SATA AHCI Controller", out var storage) &&
+            storage.Severity == DriverReviewSeverity.Medium &&
+            storage.Reason.Contains("almacenamiento genérico", StringComparison.Ordinal) &&
+            storage.Reason.Contains("placa", StringComparison.Ordinal),
+            $"{storage?.Severity} | {storage?.Reason}");
+
+        check(
+            "Diagnostics: el audio USB generico es Medium",
+            byName.TryGetValue("USB Audio 2.0", out var audio) &&
+            audio.Severity == DriverReviewSeverity.Medium,
+            $"{audio?.Severity} | {audio?.Reason}");
+    }
+
+    private static DriverInfo ReviewRow(
+        string className,
+        string name,
+        string provider,
+        string version,
+        DateTimeOffset? date,
+        DriverImportance importance,
+        bool isProblem = false,
+        int? problemCode = null,
+        string? matchingDeviceId = null)
+    {
+        return new DriverInfo
+        {
+            Class = className,
+            Name = name,
+            Provider = provider,
+            Version = version,
+            Date = date,
+            Importance = importance,
+            IsProblem = isProblem,
+            ProblemCode = problemCode,
+            MatchingDeviceId = matchingDeviceId,
+        };
+    }
+
+    // -----------------------------------------------------------------
     // Redistribuibles: evaluacion pura con datos inyectados
     // -----------------------------------------------------------------
 
@@ -714,10 +1251,11 @@ No se encontro ningun dispositivo en el sistema.
 
     private static DiagnosticsSnapshot Collect(
         ICommandRunner commands,
-        IRegistryReader? registry = null)
+        IRegistryReader? registry = null,
+        DeviceInfo? device = null)
     {
         var service = new SystemDiagnostics(
-            new FakeEnvironmentProbe(),
+            new FakeEnvironmentProbe { Device = device ?? new DeviceInfo() },
             commands,
             registry ?? new FakeRegistryReader(),
             () => FixedNow);

@@ -19,10 +19,16 @@ namespace RongoBoost.App.ViewModels;
 /// </summary>
 public sealed class DriversViewModel : PageViewModel
 {
-    /// <summary>Dias a partir de los cuales un driver se marca como antiguo.</summary>
-    public const int StaleDriverDays = 365;
+    /// <summary>
+    /// Dias a partir de los cuales un driver se marca como antiguo: 1095, es
+    /// decir, 3 anos. Coincide con <c>DriverReviewPolicy.MaxDriverAgeDays</c>:
+    /// la fecha es una senal para revisar, nunca una prueba de que exista una
+    /// version nueva.
+    /// </summary>
+    public const int StaleDriverDays = 1095;
 
     private const string MissingValue = "—";
+    private const string UnknownValue = "Desconocido";
 
     private readonly ISystemDiagnostics _diagnostics;
     private readonly ObservableCollection<DriverRow> _drivers = new();
@@ -40,6 +46,7 @@ public sealed class DriversViewModel : PageViewModel
     private int _problemCount;
     private string _capturedAtText = string.Empty;
     private string _notesText = string.Empty;
+    private string _reviewCountText = "Sin analizar";
     private bool _hasSnapshot;
 
     /// <summary>
@@ -216,6 +223,35 @@ public sealed class DriversViewModel : PageViewModel
     }
 
     // -----------------------------------------------------------------
+    // Equipo y controladores a revisar
+    // -----------------------------------------------------------------
+
+    /// <summary>
+    /// Una fila por componente (CPU y chipset, placa y GPU) con el dato local
+    /// identificado y su fuente oficial de soporte.
+    /// </summary>
+    public ObservableCollection<HardwareRow> HardwareRows { get; } = new();
+
+    /// <summary>
+    /// Controladores que Windows ya senala (problema, driver generico o fecha
+    /// antigua), en el orden de Core. No es una lista de versiones nuevas.
+    /// </summary>
+    public ObservableCollection<ReviewRow> ReviewRows { get; } = new();
+
+    /// <summary>Resumen de los controladores a revisar, listo para el badge.</summary>
+    public string ReviewCountText
+    {
+        get => _reviewCountText;
+        private set => SetProperty(ref _reviewCountText, value);
+    }
+
+    /// <summary>True si hay al menos un controlador con senales de revision.</summary>
+    public bool HasReviews => ReviewRows.Count > 0;
+
+    /// <summary>True si ya hay captura y no aparecio ningun controlador a revisar.</summary>
+    public bool ShowEmptyReviews => _hasSnapshot && !HasReviews;
+
+    // -----------------------------------------------------------------
     // Redistribuibles
     // -----------------------------------------------------------------
 
@@ -310,7 +346,10 @@ public sealed class DriversViewModel : PageViewModel
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 
-        var problemCount = snapshot.Drivers.Count(driver => driver.IsProblem);
+        // El resumen usa el conteo completo que expone Core: el tope de 12
+        // filas por clase puede dejar un dispositivo con problema fuera de la
+        // lista mostrada, y aun asi debe contarse.
+        var problemCount = snapshot.ProblemDeviceCount;
         var driverCount = snapshot.Drivers.Count(driver => !driver.IsProblem);
 
         _problemCount = problemCount;
@@ -320,9 +359,15 @@ public sealed class DriversViewModel : PageViewModel
             !driver.IsProblem &&
             driver.Class.Equals("Display", StringComparison.OrdinalIgnoreCase));
 
-        GpuText = gpu is null || string.IsNullOrWhiteSpace(gpu.Name)
-            ? "No disponible"
-            : gpu.Name.Trim();
+        // La GPU sale del hardware identificado (DXGI/SMBIOS) y solo cae al
+        // driver Display cuando ese dato no se pudo leer.
+        var gpuName = snapshot.Hardware.GpuName;
+        GpuText = !string.IsNullOrWhiteSpace(gpuName) &&
+                  !gpuName.Trim().Equals(UnknownValue, StringComparison.OrdinalIgnoreCase)
+            ? gpuName.Trim()
+            : gpu is null || string.IsNullOrWhiteSpace(gpu.Name)
+                ? "No disponible"
+                : gpu.Name.Trim();
         GpuDriverText = gpu is null ? MissingValue : FormatVersionAndDate(gpu);
         DriverCountText = driverCount == 1
             ? "1 driver inventariado"
@@ -344,6 +389,25 @@ public sealed class DriversViewModel : PageViewModel
             _drivers.Add(new DriverRow(driver, snapshot.CapturedAt));
         }
 
+        HardwareRows.Clear();
+        foreach (var advice in snapshot.Advice)
+        {
+            HardwareRows.Add(new HardwareRow(advice, OpenDownload));
+        }
+
+        ReviewRows.Clear();
+        foreach (var review in snapshot.Reviews)
+        {
+            ReviewRows.Add(new ReviewRow(review, OpenDownload));
+        }
+
+        ReviewCountText = ReviewRows.Count switch
+        {
+            0 => "Sin señales de revisión",
+            1 => "1 controlador a revisar",
+            var count => count + " controladores a revisar",
+        };
+
         Runtimes.Clear();
         foreach (var runtime in snapshot.Runtimes)
         {
@@ -356,6 +420,8 @@ public sealed class DriversViewModel : PageViewModel
         OnPropertyChanged(nameof(HasProblemDevices));
         OnPropertyChanged(nameof(ProblemBadgeText));
         OnPropertyChanged(nameof(HasRuntimes));
+        OnPropertyChanged(nameof(HasReviews));
+        OnPropertyChanged(nameof(ShowEmptyReviews));
         OnPropertyChanged(nameof(ShowEmptyDrivers));
         OnPropertyChanged(nameof(EmptyDriversText));
         OnPropertyChanged(nameof(FilterSummaryText));
@@ -475,8 +541,12 @@ public sealed class DriverRow
         Date = info.Date;
         IsProblem = info.IsProblem;
         ProblemCode = info.ProblemCode;
+        // La fecha de un driver inbox de Microsoft (p. ej. 2006) es metadata
+        // del INF, no la edad real del paquete: no se marca como "Antiguo".
         IsOld = info.Date is DateTimeOffset date &&
-                (capturedAt - date).TotalDays > DriversViewModel.StaleDriverDays;
+                (capturedAt - date).TotalDays > DriversViewModel.StaleDriverDays &&
+                !string.IsNullOrWhiteSpace(info.Provider) &&
+                !info.Provider.Contains("Microsoft", StringComparison.OrdinalIgnoreCase);
         Importance = info.Importance;
         UpdateLabel = string.IsNullOrWhiteSpace(info.UpdateLabel) ? "Actualizar" : info.UpdateLabel;
         UpdateUrl = info.UpdateUrl;
@@ -619,4 +689,146 @@ public sealed class RuntimeRow
 
     /// <summary>Abre el enlace oficial de descarga en el navegador.</summary>
     public RelayCommand DownloadCommand { get; }
+}
+
+/// <summary>
+/// Fila de "Equipo y fuentes oficiales": el componente identificado, que
+/// cubre la revision y el enlace oficial de soporte. Copia los datos de
+/// <see cref="HardwareAdvice"/>; el comando solo abre la web, nunca descarga.
+/// </summary>
+public sealed class HardwareRow
+{
+    private const string MissingValue = "—";
+
+    /// <summary>Proyecta un <see cref="HardwareAdvice"/> en una fila mostrable.</summary>
+    /// <param name="advice">Consejo original de Core.</param>
+    /// <param name="openSource">Accion que abre el enlace en el navegador.</param>
+    public HardwareRow(HardwareAdvice advice, Action<string> openSource)
+    {
+        ArgumentNullException.ThrowIfNull(advice);
+        ArgumentNullException.ThrowIfNull(openSource);
+
+        Component = string.IsNullOrWhiteSpace(advice.Component)
+            ? "Componente"
+            : advice.Component.Trim();
+        Value = string.IsNullOrWhiteSpace(advice.Value)
+            ? "No identificado"
+            : advice.Value.Trim();
+        Detail = advice.Detail?.Trim() ?? string.Empty;
+        SourceLabel = string.IsNullOrWhiteSpace(advice.SourceLabel)
+            ? "Web oficial"
+            : advice.SourceLabel.Trim();
+        SourceUrl = advice.SourceUrl;
+        OpenSourceCommand = new RelayCommand(
+            () => openSource(SourceUrl),
+            () => HasSource);
+    }
+
+    /// <summary>Componente ("CPU y chipset", "Placa", "GPU").</summary>
+    public string Component { get; }
+
+    /// <summary>Dato identificado, o "No identificado".</summary>
+    public string Value { get; }
+
+    /// <summary>Que cubre la revision, con las cifras disponibles.</summary>
+    public string Detail { get; }
+
+    /// <summary>Etiqueta del boton de fuente ("Web del fabricante" o similar).</summary>
+    public string SourceLabel { get; }
+
+    /// <summary>Enlace oficial tal cual lo entrega Core.</summary>
+    public string SourceUrl { get; }
+
+    /// <summary>True si hay un enlace que abrir.</summary>
+    public bool HasSource => !string.IsNullOrWhiteSpace(SourceUrl);
+
+    /// <summary>Abre la web oficial en el navegador. No descarga ni instala nada.</summary>
+    public RelayCommand OpenSourceCommand { get; }
+}
+
+/// <summary>
+/// Fila de "Controladores a revisar": nombre, clase, proveedor, version/fecha,
+/// motivo concreto y severidad. Copia los datos de <see cref="DriverReview"/> y
+/// reutiliza el enlace oficial de la fila del inventario.
+/// </summary>
+public sealed class ReviewRow
+{
+    private const string MissingValue = "—";
+
+    /// <summary>Proyecta un <see cref="DriverReview"/> en una fila mostrable.</summary>
+    /// <param name="review">Revision original de Core.</param>
+    /// <param name="openSource">Accion que abre el enlace en el navegador.</param>
+    public ReviewRow(DriverReview review, Action<string> openSource)
+    {
+        ArgumentNullException.ThrowIfNull(review);
+        ArgumentNullException.ThrowIfNull(openSource);
+
+        var driver = review.Driver;
+
+        Name = string.IsNullOrWhiteSpace(driver.Name) ? MissingValue : driver.Name.Trim();
+        Class = string.IsNullOrWhiteSpace(driver.Class) ? "Sin clase" : driver.Class.Trim();
+        ProviderText = string.IsNullOrWhiteSpace(driver.Provider) ? MissingValue : driver.Provider.Trim();
+        VersionDateText = FormatVersionAndDate(driver);
+        Reason = review.Reason?.Trim() ?? string.Empty;
+        Severity = review.Severity;
+        SourceLabel = string.IsNullOrWhiteSpace(driver.UpdateLabel) ? "Actualizar" : driver.UpdateLabel.Trim();
+        SourceUrl = driver.UpdateUrl;
+        OpenSourceCommand = new RelayCommand(
+            () => openSource(SourceUrl),
+            () => HasSource);
+    }
+
+    /// <summary>Nombre del dispositivo.</summary>
+    public string Name { get; }
+
+    /// <summary>Clase del dispositivo ("Display", "Net", "MEDIA"...).</summary>
+    public string Class { get; }
+
+    /// <summary>Proveedor declarado, o "—" si no se leyo.</summary>
+    public string ProviderText { get; }
+
+    /// <summary>Version y fecha en formato "{version} · dd/MM/yyyy", o "—".</summary>
+    public string VersionDateText { get; }
+
+    /// <summary>Motivos de la revision, ya combinados por Core.</summary>
+    public string Reason { get; }
+
+    /// <summary>Severidad maxima de las senales encontradas.</summary>
+    public DriverReviewSeverity Severity { get; }
+
+    /// <summary>Etiqueta corta de la severidad para el badge.</summary>
+    public string SeverityText => Severity switch
+    {
+        DriverReviewSeverity.Critical => "Crítico",
+        DriverReviewSeverity.High => "Importante",
+        DriverReviewSeverity.Medium => "Medio",
+        _ => "Medio",
+    };
+
+    /// <summary>Etiqueta del boton de fuente ("Web del fabricante" o "Buscar en Windows Update").</summary>
+    public string SourceLabel { get; }
+
+    /// <summary>Enlace oficial tal cual lo entrega Core.</summary>
+    public string SourceUrl { get; }
+
+    /// <summary>True si hay un enlace que abrir.</summary>
+    public bool HasSource => !string.IsNullOrWhiteSpace(SourceUrl);
+
+    /// <summary>Abre la web oficial o Windows Update. No descarga ni instala nada.</summary>
+    public RelayCommand OpenSourceCommand { get; }
+
+    private static string FormatVersionAndDate(DriverInfo driver)
+    {
+        var version = string.IsNullOrWhiteSpace(driver.Version)
+            ? MissingValue
+            : driver.Version.Trim();
+        var date = driver.Date?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? MissingValue;
+
+        if (version == MissingValue && date == MissingValue)
+        {
+            return MissingValue;
+        }
+
+        return version + " · " + date;
+    }
 }

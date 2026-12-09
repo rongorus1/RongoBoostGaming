@@ -62,14 +62,20 @@ Durante el análisis y la página Inicio:
 - Metadatos: nombre, tamaño, fecha de modificación y atributos.
 - Tipo de entrada (archivo, directorio, *reparse point*).
 - Espacio libre del disco del sistema.
-- Información del equipo por SMBIOS: fabricante, modelo y tipo de chasis.
+- Información del equipo por SMBIOS: fabricante, modelo, placa base y tipo de chasis.
+- CPU por registro: nombre comercial y fabricante.
 - GPU por DXGI y nombre del adaptador.
+- En Diagnóstico: clase, nombre, proveedor, versión, fecha, identificador de hardware y código de problema de los drivers instalados.
 - Presencia de software de trabajo por rutas conocidas (sin registro ni WMI).
 - Procesos abiertos necesarios para avisar de que una caché está en uso.
 - Existencia de un reinicio pendiente de Windows.
 
 **No se lee el contenido de los archivos.** No se accede a documentos
 personales, correo, historial de navegación ni credenciales.
+
+**El diagnóstico no consulta webs ni envía datos.** Los botones de drivers solo
+abren la página oficial o Windows Update en el navegador; la app no descarga,
+no instala y no comprueba si existe una versión más nueva.
 
 ## Qué se escribe en el equipo
 

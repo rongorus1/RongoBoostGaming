@@ -18,6 +18,32 @@ public sealed record DiagnosticsSnapshot
     public IReadOnlyList<RuntimeInfo> Runtimes { get; init; } = Array.Empty<RuntimeInfo>();
 
     /// <summary>
+    /// Hardware identificado sin red: CPU, placa, chasis y GPU. Los datos que
+    /// no se pueden leer quedan como "Desconocido" y los numeros en 0.
+    /// </summary>
+    public HardwareInfo Hardware { get; init; } = new();
+
+    /// <summary>
+    /// Controladores a revisar por componente (CPU/chipset, placa y GPU), con
+    /// su enlace oficial. Siempre hay una fila por componente.
+    /// </summary>
+    public IReadOnlyList<HardwareAdvice> Advice { get; init; } = Array.Empty<HardwareAdvice>();
+
+    /// <summary>
+    /// Dispositivos que merecen una revision: problemas declarados por Windows,
+    /// drivers genericos y fechas muy antiguas. Se calcula sobre el inventario
+    /// completo, antes del tope por clase.
+    /// </summary>
+    public IReadOnlyList<DriverReview> Reviews { get; init; } = Array.Empty<DriverReview>();
+
+    /// <summary>
+    /// Numero de dispositivos con problema en la lista completa, antes del
+    /// tope por clase. La UI lo usa para que el resumen no oculte un problema
+    /// que quedo fuera de las filas mostradas.
+    /// </summary>
+    public int ProblemDeviceCount { get; init; }
+
+    /// <summary>
     /// <c>pnputil /enum-devices /problem</c> respondio con XML valido. Si es
     /// false, la lista no incluye dispositivos con problema porque no se pudo
     /// consultar (nunca porque se haya interpretado texto localizado).

@@ -1,3 +1,4 @@
+using RongoBoost.Core.Models;
 using RongoBoost.Core.Services;
 
 namespace RongoBoost.Core.Diagnostics;
@@ -7,6 +8,9 @@ namespace RongoBoost.Core.Diagnostics;
 /// lectura: no instala, no descarga y no modifica el registro.
 ///
 /// Fuentes, en este orden:
+/// - Hardware: CPU desde <c>HARDWARE\DESCRIPTION\System\CentralProcessor\0</c>,
+///   placa y chasis desde SMBIOS y GPU desde DXGI (via <see cref="IEnvironmentProbe"/>),
+///   con el driver Display como respaldo de la GPU.
 /// - Inventario: claves de clase del registro
 ///   (<c>HKLM\SYSTEM\CurrentControlSet\Control\Class\{GUID}\NNNN</c>). Cada
 ///   subclave con <c>DriverDesc</c> es un dispositivo instalado, igual que en
@@ -50,6 +54,10 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
 
     private const string CurrentVersionKey = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
 
+    private const string ProcessorKey =
+        @"HARDWARE\DESCRIPTION\System\CentralProcessor\0";
+
+    private readonly IEnvironmentProbe _probe;
     private readonly ICommandRunner _commands;
     private readonly IRegistryReader _registry;
     private readonly Func<DateTimeOffset> _clock;
@@ -65,8 +73,8 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
     /// implementacion real, de modo que la construccion nunca falla.
     /// </summary>
     /// <param name="probe">
-    /// Sonda del equipo. Se conserva en la firma por compatibilidad, pero el
-    /// inventario ya no depende de ella: la fuente de verdad es el registro.
+    /// Sonda del equipo. Aporta la placa y la GPU; el inventario sigue leyendo
+    /// el registro como fuente de verdad.
     /// </param>
     /// <param name="commands">Ejecutor de procesos (pnputil, dotnet).</param>
     /// <param name="registry">Lector del registro.</param>
@@ -77,7 +85,7 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
         IRegistryReader? registry,
         Func<DateTimeOffset>? clock = null)
     {
-        _ = probe;
+        _probe = probe ?? new EnvironmentProbe();
         _commands = commands ?? new ProcessCommandRunner();
         _registry = registry ?? new WindowsRegistryReader();
         _clock = clock ?? (() => DateTimeOffset.Now);
@@ -87,24 +95,56 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
     public DiagnosticsSnapshot Collect()
     {
         var notes = new List<string>();
-        var drivers = new List<DriverInfo>();
+        var allDrivers = new List<DriverInfo>();
+        var reviews = new List<DriverReview>();
         var runtimes = new List<RuntimeInfo>();
         var problemDevicesAvailable = false;
-        var capturedAt = DateTimeOffset.Now;
+
+        // El reloj se resuelve antes que nada: los reviews por antiguedad
+        // dependen de el y un fallo del reloj no debe invalidar la captura.
+        DateTimeOffset capturedAt;
+        try
+        {
+            capturedAt = _clock();
+        }
+        catch (Exception)
+        {
+            capturedAt = DateTimeOffset.Now;
+        }
 
         // Los dispositivos y los redistribuibles son fuentes independientes:
         // un fallo en una no debe impedir la otra.
         try
         {
-            drivers.AddRange(CollectDrivers(notes));
-            problemDevicesAvailable = AppendProblemDevices(drivers, notes);
+            allDrivers.AddRange(CollectDrivers(notes));
+            problemDevicesAvailable = AppendProblemDevices(allDrivers, notes);
 
-            // Los problemas se quedan al final; el resto, por importancia.
-            drivers.Sort(CompareDrivers);
+            // Los reviews se calculan sobre la lista completa (instalados y
+            // dispositivos con problema) antes del tope por clase, para que no
+            // se pierdan las filas que la UI oculta con "y N mas".
+            reviews.AddRange(DriverReviewPolicy.Build(allDrivers, capturedAt));
         }
         catch (Exception ex)
         {
             notes.Add("El inventario de drivers se interrumpio: " + ex.Message);
+        }
+
+        // El hardware y los consejos usan la lista completa: el tope de 12 por
+        // clase es solo una decision de presentacion.
+        var hardware = BuildHardware(allDrivers);
+        AddHardwareNotes(hardware, notes);
+
+        List<DriverInfo> shown;
+        try
+        {
+            shown = ApplyClassLimit(allDrivers, notes);
+            shown.Sort(CompareDrivers);
+        }
+        catch (Exception ex)
+        {
+            notes.Add("No se pudo aplicar el tope por clase: " + ex.Message);
+            shown = allDrivers;
+            shown.Sort(CompareDrivers);
         }
 
         try
@@ -116,19 +156,14 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
             notes.Add("No se pudieron evaluar los redistribuibles: " + ex.Message);
         }
 
-        try
-        {
-            capturedAt = _clock();
-        }
-        catch (Exception)
-        {
-            capturedAt = DateTimeOffset.Now;
-        }
-
         return new DiagnosticsSnapshot
         {
-            Drivers = drivers,
+            Drivers = shown,
             Runtimes = runtimes,
+            Hardware = hardware,
+            Advice = HardwareAdvicePolicy.Build(hardware, allDrivers),
+            Reviews = reviews,
+            ProblemDeviceCount = allDrivers.Count(driver => driver.IsProblem),
             ProblemDevicesAvailable = problemDevicesAvailable,
             CapturedAt = capturedAt,
             Notes = notes,
@@ -139,11 +174,15 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
     // Dispositivos instalados (claves de clase)
     // -----------------------------------------------------------------
 
+    /// <summary>
+    /// Lee los dispositivos instalados y los deduplica. Devuelve la lista
+    /// completa, sin tope: <see cref="Collect"/> calcula los reviews sobre ella
+    /// y despues aplica el recorte por clase para lo que se muestra.
+    /// </summary>
     private List<DriverInfo> CollectDrivers(List<string> notes)
     {
         var installed = ReadInstalledDevices(notes);
-        var unique = Deduplicate(installed, notes);
-        return ApplyClassLimit(unique, notes);
+        return Deduplicate(installed, notes);
     }
 
     /// <summary>
@@ -368,6 +407,120 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
         return byName != 0
             ? byName
             : string.Compare(left.Version, right.Version, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // -----------------------------------------------------------------
+    // Hardware (CPU, placa y GPU)
+    // -----------------------------------------------------------------
+
+    /// <summary>
+    /// Compone el hardware identificado. La CPU se lee del registro; placa,
+    /// chasis y GPU vienen de la sonda. Si la GPU no se identifica por DXGI se
+    /// usa el primer driver Display sano del inventario como respaldo.
+    /// Nunca lanza: cada fuente degrada a "Desconocido".
+    /// </summary>
+    private HardwareInfo BuildHardware(IReadOnlyList<DriverInfo> drivers)
+    {
+        var cpuName = ReadString(ProcessorKey, "ProcessorNameString")?.Trim();
+        var vendorIdentifier = ReadString(ProcessorKey, "VendorIdentifier")?.Trim();
+        var cpuVendor = MapCpuVendor(vendorIdentifier);
+        var cpuMhz = ReadInt32(ProcessorKey, "~MHz") ?? 0;
+
+        DeviceInfo device;
+        try
+        {
+            device = _probe.Probe().Device ?? new DeviceInfo();
+        }
+        catch (Exception)
+        {
+            device = new DeviceInfo();
+        }
+
+        var gpuName = IsUnknownText(device.GpuName) ? null : device.GpuName.Trim();
+        var gpuVendor = IsUnknownText(device.GpuVendor) ? null : device.GpuVendor.Trim();
+
+        if (gpuName is null)
+        {
+            var display = drivers.FirstOrDefault(row =>
+                row.Class.Equals("Display", StringComparison.OrdinalIgnoreCase) &&
+                !row.IsProblem);
+
+            if (display is not null && !string.IsNullOrWhiteSpace(display.Name))
+            {
+                gpuName = display.Name.Trim();
+                gpuVendor = string.IsNullOrWhiteSpace(display.Provider)
+                    ? null
+                    : display.Provider.Trim();
+            }
+        }
+
+        return new HardwareInfo
+        {
+            CpuName = string.IsNullOrWhiteSpace(cpuName) ? "Desconocido" : cpuName,
+            CpuVendor = cpuVendor,
+            CpuLogicalProcessors = Environment.ProcessorCount,
+            CpuMhz = cpuMhz > 0 ? cpuMhz : 0,
+            ChipsetFamily = cpuVendor,
+            BoardManufacturer = device.BoardManufacturer,
+            BoardProduct = device.BoardProduct,
+            SystemManufacturer = device.Manufacturer,
+            SystemModel = device.Model,
+            Chassis = device.Chassis,
+            GpuName = gpuName ?? "Desconocido",
+            GpuVendor = gpuVendor ?? "Desconocido",
+        };
+    }
+
+    /// <summary>Anade una nota breve solo cuando falta la CPU o la placa.</summary>
+    private static void AddHardwareNotes(HardwareInfo hardware, List<string> notes)
+    {
+        if (IsUnknownText(hardware.CpuName))
+        {
+            notes.Add("No se pudo identificar la CPU; la familia de chipset queda sin determinar.");
+        }
+
+        if (IsUnknownText(hardware.BoardManufacturer) &&
+            IsUnknownText(hardware.BoardProduct))
+        {
+            notes.Add("No se pudo identificar la placa base; el enlace de soporte es Windows Update.");
+        }
+    }
+
+    private static string MapCpuVendor(string? vendorIdentifier)
+    {
+        if (string.IsNullOrWhiteSpace(vendorIdentifier))
+        {
+            return "Desconocido";
+        }
+
+        var value = vendorIdentifier.Trim();
+        if (value.Equals("GenuineIntel", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Intel";
+        }
+
+        if (value.Equals("AuthenticAMD", StringComparison.OrdinalIgnoreCase))
+        {
+            return "AMD";
+        }
+
+        return "Desconocido";
+    }
+
+    private static bool IsUnknownText(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return true;
+        }
+
+        var text = value.Trim();
+        return text.Equals("Desconocido", StringComparison.OrdinalIgnoreCase) ||
+               text.Equals("System manufacturer", StringComparison.OrdinalIgnoreCase) ||
+               text.Equals("System Product Name", StringComparison.OrdinalIgnoreCase) ||
+               text.Equals("To be filled by O.E.M.", StringComparison.OrdinalIgnoreCase) ||
+               text.Equals("Default string", StringComparison.OrdinalIgnoreCase) ||
+               text.Equals("OEM", StringComparison.OrdinalIgnoreCase);
     }
 
     // -----------------------------------------------------------------
