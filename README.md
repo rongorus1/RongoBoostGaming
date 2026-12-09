@@ -11,7 +11,7 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 > conservan el nombre `RongoBoost` para no romper las actualizaciones.
 
 [![Build](https://img.shields.io/badge/build-passing-brightgreen)](.github/workflows/ci.yml)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.9.0-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.9.1-brightgreen)](https://github.com/rongorus1/RongoBoostGaming/releases/latest)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](#requisitos)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
@@ -111,6 +111,7 @@ no se ha modificado nada por el camino.
 | **1.8.4** | El aviso actualiza dentro de la app y reconsulta la release sin caché al pulsar «Actualizar». | Publicada |
 | **1.8.5** | La caché conserva los assets: el plan de actualización sobrevive a un 304 o un 429. | Publicada |
 | **1.9.0** | Diagnóstico por hardware: CPU, placa, GPU y chipset; controladores a revisar con fuentes oficiales. | Publicada |
+| **1.9.1** | Conteo completo de drivers, deduplicación de pnputil y GPU de fabricante no reconocido en Medium. | Publicada |
 
 El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 

@@ -70,7 +70,6 @@ public static class DriverReviewPolicy
         }
 
         var reviews = new List<DriverReview>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var driver in drivers)
         {
@@ -79,18 +78,9 @@ public static class DriverReviewPolicy
                 continue;
             }
 
-            var identity = string.Join(
-                "\u001f",
-                driver.Class,
-                driver.Name,
-                driver.Version,
-                driver.Provider);
-
-            if (!seen.Add(identity))
-            {
-                continue;
-            }
-
+            // El inventario ya deduplica clase + nombre + version. No se vuelve
+            // a colapsar aqui: dos filas con el mismo nombre pero distinto
+            // proveedor pueden ser revisiones distintas.
             var review = Evaluate(driver, capturedAt);
             if (review is not null)
             {
@@ -155,12 +145,17 @@ public static class DriverReviewPolicy
                               provider.Contains("Microsoft", StringComparison.OrdinalIgnoreCase);
 
         // 2) La GPU no usa un driver de NVIDIA, AMD o Intel.
-        if (isDisplay && !IsKnownGpuVendor(provider))
+        //    - Microsoft o proveedor vacio: lo cubre la regla de generico
+        //      (Critical para Display).
+        //    - Fabricante no reconocido pero real (SiS, VIA, Qualcomm...): es
+        //      una senal Media, no un Critical, porque el driver puede ser
+        //      legitimo y solo falta catalogarlo.
+        if (isDisplay && !IsKnownGpuVendor(provider) && !genericProvider)
         {
             AddReason(
-                DriverReviewSeverity.Critical,
-                "La GPU no usa un driver de NVIDIA, AMD o Intel; " +
-                "puede ser el driver genérico de Windows.");
+                DriverReviewSeverity.Medium,
+                $"La GPU usa un driver de un fabricante no reconocido ({provider}); " +
+                "revisa su web o Windows Update.");
         }
 
         // 3) Driver generico en clases donde el fabricante suele publicar uno.

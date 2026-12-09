@@ -164,6 +164,7 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
             Advice = HardwareAdvicePolicy.Build(hardware, allDrivers),
             Reviews = reviews,
             ProblemDeviceCount = allDrivers.Count(driver => driver.IsProblem),
+            TotalDriverCount = allDrivers.Count(driver => !driver.IsProblem),
             ProblemDevicesAvailable = problemDevicesAvailable,
             CapturedAt = capturedAt,
             Notes = notes,
@@ -544,10 +545,58 @@ public sealed class SystemDiagnostics : ISystemDiagnostics
 
         foreach (var device in devices)
         {
-            drivers.Add(Enrich(device));
+            // pnputil describe el dispositivo con DeviceDescription, mientras
+            // que el registro usa DriverDesc. Si es la misma pieza, se marca la
+            // fila existente en vez de duplicarla en el inventario y en el
+            // conteo de problemas.
+            var index = drivers.FindIndex(existing => SameDevice(existing, device));
+            if (index >= 0)
+            {
+                var existing = drivers[index];
+                drivers[index] = existing with
+                {
+                    IsProblem = true,
+                    ProblemCode = device.ProblemCode,
+                    Name = string.IsNullOrWhiteSpace(existing.Name) ? device.Name : existing.Name,
+                    Provider = string.IsNullOrWhiteSpace(existing.Provider)
+                        ? device.Provider
+                        : existing.Provider,
+                };
+            }
+            else
+            {
+                drivers.Add(Enrich(device));
+            }
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// True si dos filas describen la misma pieza. Se compara la clase y el
+    /// identificador de hardware cuando ambos existen; si no, el nombre. No se
+    /// comparan versiones: pnputil no las publica.
+    /// </summary>
+    private static bool SameDevice(DriverInfo left, DriverInfo right)
+    {
+        if (!left.Class.Equals(right.Class, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(left.MatchingDeviceId) &&
+            !string.IsNullOrWhiteSpace(right.MatchingDeviceId) &&
+            left.MatchingDeviceId.Equals(
+                right.MatchingDeviceId,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        // pnputil puede publicar un InstanceId distinto del MatchingDeviceId
+        // del registro; el nombre es el respaldo practico.
+        return !string.IsNullOrWhiteSpace(left.Name) &&
+               left.Name.Equals(right.Name, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

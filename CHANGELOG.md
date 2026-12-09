@@ -6,6 +6,29 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.9.1] — 2026-12-09
+
+### Fixed
+
+- **`ProblemDeviceCount` y `TotalDriverCount`** cuentan la lista completa, antes
+  del tope de 12 por clase. Hay prueba con un problema que queda fuera de las
+  filas visibles.
+- **`pnputil` ya no duplica** una pieza que también está en el registro: si
+  coincide por identificador o nombre, se marca la fila existente con su código
+  de problema en vez de añadir otra.
+- Los reviews ya no vuelven a colapsar filas que el inventario ya deduplicó; dos
+  filas con el mismo nombre pero distinto proveedor se revisan por separado.
+  Dos dispositivos idénticos siguen siendo una sola fila lógica por diseño.
+- Una **GPU de fabricante no reconocido** (SiS, VIA, Qualcomm…) pasa a ser
+  **Medium** con un texto de «revisa su web o Windows Update», no Critical.
+- El reconocimiento de placa para **HP** y **MSI** es más estricto (evita marcas
+  que solo empiezan por esas letras).
+
+### Tests
+
+- **733 comprobaciones.** Nuevas: conteo truncado, deduplicación de `pnputil`,
+  `TotalDriverCount` y GPU de fabricante no reconocido.
+
 ## [1.9.0] — 2026-12-08
 
 ### Added

@@ -44,6 +44,12 @@ public sealed record DiagnosticsSnapshot
     public int ProblemDeviceCount { get; init; }
 
     /// <summary>
+    /// Numero de drivers sanos en la lista completa, antes del tope por clase.
+    /// Evita que el resumen subcuente cuando una clase se recorta a 12 filas.
+    /// </summary>
+    public int TotalDriverCount { get; init; }
+
+    /// <summary>
     /// <c>pnputil /enum-devices /problem</c> respondio con XML valido. Si es
     /// false, la lista no incluye dispositivos con problema porque no se pudo
     /// consultar (nunca porque se haya interpretado texto localizado).

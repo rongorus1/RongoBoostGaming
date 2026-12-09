@@ -350,7 +350,7 @@ public sealed class DriversViewModel : PageViewModel
         // filas por clase puede dejar un dispositivo con problema fuera de la
         // lista mostrada, y aun asi debe contarse.
         var problemCount = snapshot.ProblemDeviceCount;
-        var driverCount = snapshot.Drivers.Count(driver => !driver.IsProblem);
+        var driverCount = snapshot.TotalDriverCount;
 
         _problemCount = problemCount;
         _problemDevicesAvailable = snapshot.ProblemDevicesAvailable;

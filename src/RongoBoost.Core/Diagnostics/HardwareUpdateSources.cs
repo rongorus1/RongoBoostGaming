@@ -105,7 +105,7 @@ public static class HardwareUpdateSources
         }
 
         if (normalized.Contains("MICROSTAR", StringComparison.Ordinal) ||
-            normalized.Contains("MSI", StringComparison.Ordinal))
+            normalized.StartsWith("MSI", StringComparison.Ordinal))
         {
             return Msi;
         }
@@ -126,7 +126,8 @@ public static class HardwareUpdateSources
         }
 
         if (normalized.Contains("HEWLETT", StringComparison.Ordinal) ||
-            normalized.StartsWith("HP", StringComparison.Ordinal))
+            normalized.Equals("HP", StringComparison.Ordinal) ||
+            normalized.StartsWith("HPINC", StringComparison.Ordinal))
         {
             return Hp;
         }

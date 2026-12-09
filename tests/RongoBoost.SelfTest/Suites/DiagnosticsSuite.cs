@@ -39,6 +39,34 @@ No se encontro ningun dispositivo en el sistema.
 </PnpUtil>
 """;
 
+    private const string DuplicateProblemDeviceXml = """
+<?xml version="1.0" encoding="utf-8"?>
+<PnpUtil Version="10.0.22621" Command="/enum-devices /problem /format xml">
+  <Device InstanceId="PCI\VEN_10DE&amp;DEV_2D05\4&amp;1&amp;0">
+    <DeviceDescription>NVIDIA GeForce RTX 5060</DeviceDescription>
+    <ClassName>Display</ClassName>
+    <ClassGuid>{4d36e968-e325-11ce-bfc1-08002be10318}</ClassGuid>
+    <ManufacturerName>NVIDIA</ManufacturerName>
+    <Status>Error</Status>
+    <ProblemCode>28</ProblemCode>
+  </Device>
+</PnpUtil>
+""";
+
+    private const string TruncatedProblemDeviceXml = """
+<?xml version="1.0" encoding="utf-8"?>
+<PnpUtil Version="10.0.22621" Command="/enum-devices /problem /format xml">
+  <Device InstanceId="PCI\VEN_1234&amp;DEV_5678\5&amp;2&amp;0">
+    <DeviceDescription>ZZZ Problem GPU</DeviceDescription>
+    <ClassName>Display</ClassName>
+    <ClassGuid>{4d36e968-e325-11ce-bfc1-08002be10318}</ClassGuid>
+    <ManufacturerName>Contoso</ManufacturerName>
+    <Status>Error</Status>
+    <ProblemCode>28</ProblemCode>
+  </Device>
+</PnpUtil>
+""";
+
     private const string ClassRootKey = @"SYSTEM\CurrentControlSet\Control\Class";
 
     private const string DisplayGuid = "{4d36e968-e325-11ce-bfc1-08002be10318}";
@@ -363,6 +391,12 @@ No se encontro ningun dispositivo en el sistema.
             "Diagnostics: el recorte queda explicado en Notes",
             snapshot.Notes.Any(note => note.Contains("recortadas", StringComparison.OrdinalIgnoreCase)),
             string.Join(" | ", snapshot.Notes));
+
+        check(
+            "Diagnostics: TotalDriverCount cuenta la lista completa, no la recortada",
+            snapshot.TotalDriverCount == 16 &&
+            snapshot.Drivers.Count == 13,
+            $"total={snapshot.TotalDriverCount} mostrados={snapshot.Drivers.Count}");
     }
 
     // -----------------------------------------------------------------
@@ -460,6 +494,55 @@ No se encontro ningun dispositivo en el sistema.
             failed.Drivers.Count == 0 &&
             failed.Notes.Any(note => note.Contains("/enum-devices", StringComparison.Ordinal)),
             string.Join(" | ", failed.Notes));
+
+        // Misma pieza en el registro y en pnputil: se marca la fila existente,
+        // no se duplica el dispositivo ni el conteo de problemas.
+        var duplicateRegistry = RegistryWithClasses((DisplayGuid, "Display"))
+            .SetSubKeys(ClassKey(DisplayGuid), "0000")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDesc", "NVIDIA GeForce RTX 5060")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "ProviderName", "NVIDIA")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverVersion", "32.0.16.2140")
+            .SetString(InstanceKey(DisplayGuid, "0000"), "DriverDate", "11-21-2026");
+
+        var duplicate = Collect(Runner(DuplicateProblemDeviceXml), duplicateRegistry);
+        check(
+            "Diagnostics: pnputil no duplica una pieza que ya esta en el registro",
+            duplicate.Drivers.Count == 1 &&
+            duplicate.Drivers[0].IsProblem &&
+            duplicate.Drivers[0].ProblemCode == 28 &&
+            duplicate.ProblemDeviceCount == 1 &&
+            duplicate.TotalDriverCount == 0,
+            $"filas={duplicate.Drivers.Count} problemas={duplicate.ProblemDeviceCount} sanos={duplicate.TotalDriverCount}");
+
+        // Un problema en una clase recortada no debe desaparecer del conteo ni
+        // de los reviews, aunque no quepa en las 12 filas visibles.
+        var manyInstances = Enumerable.Range(0, 13)
+            .Select(index => index.ToString("D4", System.Globalization.CultureInfo.InvariantCulture))
+            .ToArray();
+
+        var manyRegistry = RegistryWithClasses((DisplayGuid, "Display"))
+            .SetSubKeys(ClassKey(DisplayGuid), manyInstances);
+
+        foreach (var instance in manyInstances)
+        {
+            manyRegistry
+                .SetString(InstanceKey(DisplayGuid, instance), "DriverDesc", "GPU " + instance)
+                .SetString(InstanceKey(DisplayGuid, instance), "ProviderName", "NVIDIA")
+                .SetString(InstanceKey(DisplayGuid, instance), "DriverVersion", "1.0.0." + instance)
+                .SetString(InstanceKey(DisplayGuid, instance), "DriverDate", "11-21-2026");
+        }
+
+        var truncatedProblem = Collect(Runner(TruncatedProblemDeviceXml), manyRegistry);
+        check(
+            "Diagnostics: un problema truncado sigue en ProblemDeviceCount y en Reviews",
+            truncatedProblem.Drivers.Count == 12 &&
+            truncatedProblem.Drivers.All(driver => !driver.IsProblem) &&
+            truncatedProblem.ProblemDeviceCount == 1 &&
+            truncatedProblem.TotalDriverCount == 13 &&
+            truncatedProblem.Reviews.Count(review =>
+                review.Driver.Name == "ZZZ Problem GPU" &&
+                review.Severity == DriverReviewSeverity.Critical) == 1,
+            $"filas={truncatedProblem.Drivers.Count} problemas={truncatedProblem.ProblemDeviceCount} sanos={truncatedProblem.TotalDriverCount} reviews={truncatedProblem.Reviews.Count}");
     }
 
     // -----------------------------------------------------------------
@@ -914,6 +997,13 @@ No se encontro ningun dispositivo en el sistema.
                 recent,
                 DriverImportance.High,
                 matchingDeviceId: @"USB\Class_01&SubClass_00&Prot_20"),
+            ReviewRow(
+                "Display",
+                "GPU SiS",
+                "SiS",
+                "1.0.0.0",
+                recent,
+                DriverImportance.Critical),
         };
 
         var reviews = DriverReviewPolicy.Build(drivers, FixedNow);
@@ -950,6 +1040,13 @@ No se encontro ningun dispositivo en el sistema.
             byName.TryGetValue("USB Audio 2.0", out var audio) &&
             audio.Severity == DriverReviewSeverity.Medium,
             $"{audio?.Severity} | {audio?.Reason}");
+
+        check(
+            "Diagnostics: una GPU de fabricante no reconocido es Medium, no Critical",
+            byName.TryGetValue("GPU SiS", out var sis) &&
+            sis.Severity == DriverReviewSeverity.Medium &&
+            sis.Reason.Contains("no reconocido", StringComparison.Ordinal),
+            $"{sis?.Severity} | {sis?.Reason}");
     }
 
     private static DriverInfo ReviewRow(
