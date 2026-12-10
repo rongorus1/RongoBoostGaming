@@ -4,7 +4,7 @@ param(
     [switch]$NoTest
 )
 
-# Build reproducible de la solucion RongoBoost.
+# Build determinista de la solucion RongoBoost.
 # Uso: powershell -File build\build.ps1 [-Configuration Release] [-NoTest]
 # Aborta con codigo distinto de 0 en el primer error.
 

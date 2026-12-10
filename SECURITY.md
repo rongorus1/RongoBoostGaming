@@ -4,11 +4,12 @@
 
 | Versión | Estado | Soporte de seguridad |
 | --- | --- | --- |
-| 1.0.x | En preparación, no publicada | No aplica hasta publicar |
-| < 1.0 | No publicada | No |
+| 1.9.x | Publicada | Sí; solo la última menor recibe correcciones |
+| < 1.9 | No soportada | No |
 
-No hay versiones publicadas. Cuando exista la 1.0, solo la última versión menor
-recibirá correcciones de seguridad.
+La última release es **1.9.1**. Solo la última versión menor recibe correcciones
+de seguridad; las anteriores se consideran no soportadas. No hay programa de
+recompensas económicas.
 
 ## Reportar una vulnerabilidad
 
@@ -75,7 +76,7 @@ cadena de ejecución.
 | Ruta fuera de raíz | Normalización canónica, contención por segmento, vetos | Implementado |
 | *Reparse point* o TOCTOU | Rechazo de enlaces y revalidación antes de borrar | Implementado |
 | Borrado parcial con plan inválido | Validación todo o nada | Implementado |
-| Dependencia comprometida | Cero paquetes NuGet; única salida HTTPS a `api.github.com`, sin cuerpo ni identificadores | Implementado |
+| Dependencia comprometida | Cero paquetes NuGet; solo GitHub: `api.github.com` para la versión y los assets de la release para la descarga, sin cuerpo ni identificadores | Implementado |
 | Binario sustituido en disco | Instalación en ruta no escribible + firma | **Planificado** |
 | Logs con rutas personales | Logs locales; el usuario debe revisarlos antes de compartir | Parcial |
 | Plan alterado entre revisión y ejecución | Hash del plan aprobado | **Planificado** |

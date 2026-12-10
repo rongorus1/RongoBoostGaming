@@ -3,9 +3,9 @@
 > Estado: el `SelfTest` cubre modelos, guardas, catálogo, inventario, entorno y
 > el motor de limpieza de Core (ejecución por entrada, DryRun y guardas), además
 > del plan JSON con su validador y ejecutor, el historial CSV, el registro de
-> ejecución, el lanzador de elevación y la fase profunda del ejecutor (servicios
-> de Windows Update, propiedad de Windows.old y DISM). La UI y las pruebas
-> manuales siguen planificadas; este documento fija cómo se prueban.
+> ejecución, el lanzador de elevación, la fase profunda, salud, diagnóstico por
+> hardware, actualizaciones y ajustes. Son **733 comprobaciones**. La interfaz
+> se valida con capturas y QA manual; su automatización sigue pendiente.
 
 ## Estrategia
 
@@ -17,8 +17,8 @@
 | Limpieza real | SelfTest sobre árboles propios en `%TEMP%` | Borrado por entrada, en uso, DryRun, grupos protegidos | Implementado (motor, sin UI) |
 | Plan y ejecución | SelfTest sobre `%TEMP%\omega-plan-<guid>` | JSON estricto, validación, DryRun y pasada real, historial y log | Implementado (Core, sin UI) |
 | Fase profunda | SelfTest con espías de `IServiceControl`/`IDeepCleanService` | Orden stop → limpieza → start, DISM y takeown condicionados, builders de `sc`/`dism`/`takeown`/`icacls` | Implementado (Core, sin UI; no ejecuta herramientas reales) |
-| DryRun | Motor de Core invocado desde el SelfTest | Plan completo sin borrar | Implementado en Core; flujo de UI pendiente |
-| QA manual | Checklist de abajo | UI y flujo completo | Planificado |
+| DryRun | Motor de Core invocado desde el SelfTest | Plan completo sin borrar | Implementado en Core y en la UI |
+| QA manual | Checklist de abajo | UI y flujo completo | Implementado (manual) |
 
 No se usan frameworks de test externos (xUnit, NUnit, MSTest) para mantener el
 build offline y sin paquetes. Si en el futuro se adopta uno, requiere ADR y
@@ -35,8 +35,8 @@ Contrato:
 - Imprime `SELFTEST OK` y devuelve **0** si todo pasa.
 - Devuelve distinto de 0 ante cualquier fallo, e indica qué comprobación falló.
 - No requiere elevación, ni red, ni datos del usuario.
-- Las comprobaciones que necesiten disco (planificadas) crearán sus propias
-  carpetas de prueba bajo `%TEMP%` y las eliminarán al terminar.
+- Las comprobaciones que necesiten disco crean sus propias carpetas de prueba
+  bajo `%TEMP%` y las eliminan al terminar.
 
 Comprobaciones actuales:
 
@@ -202,7 +202,7 @@ Comprobaciones actuales:
   GPU, `DriveInfo` para el disco y `Process` para las apps abiertas. Si una
   fuente falla, devuelve su valor de reserva sin lanzar.
 
-Comprobaciones previstas (planificadas):
+Comprobaciones de guardas ya incluidas:
 
 - Normalización: `..`, separadores mezclados, puntos/espacios finales.
 - Contención: `C:\Temp\x` dentro de `C:\Temp`, fuera de `C:\Temp2`.
@@ -217,15 +217,14 @@ Comprobaciones previstas (planificadas):
 Objetivo: ejecutar el flujo completo (análisis → plan → validación) sin tocar el
 disco.
 
-- El motor de Core (`Cleaner` con `CleanOptions.DryRun`) ya cumple la parte de
-  limpieza: enumera, suma tamaños y devuelve `Simulated` sin borrar nada; y
-  `PlanExecutor` ya escribe log, historial y resultado JSON en una pasada
-  simulada.
-- Falta el flujo de UI (plan visible y confirmación); el motor no solicita
-  elevación en ningún caso.
+- El motor de Core (`Cleaner` con `CleanOptions.DryRun`) enumera, suma tamaños y
+  devuelve `Simulated` sin borrar nada; `PlanExecutor` escribe log, historial y
+  resultado JSON en una pasada simulada.
+- La UI muestra el plan, permite confirmarlo y no solicita elevación para
+  simular.
 - Informa por grupo: `FreedBytes` (candidatos), `DeletedCount` (candidatos),
-  `FailedCount` y `SkippedCount`; el detalle por elemento llegará con el plan.
-- Debe ser el modo por defecto en CI y en las pruebas de guardas.
+  `FailedCount` y `SkippedCount`.
+- Es el modo por defecto en CI y en las pruebas de guardas.
 
 Criterio de aceptación del DryRun: para un mismo árbol de prueba, el conjunto
 de elementos "WouldDelete" coincide exactamente con lo que borraría una
@@ -247,19 +246,19 @@ Ejecutar antes de cada entrega, en una máquina virtual o perfil desechable.
 - [ ] La ventana se redimensiona sin recortes y se centra al abrir.
 - [ ] Cerrar la ventana termina el proceso (sin procesos huérfanos).
 
-### Cuando exista la funcionalidad (planificado)
+### Flujo completo (implementado)
 
 - [ ] El análisis termina y muestra tamaños coherentes con el Explorador.
 - [ ] Cancelar el análisis no deja la UI bloqueada.
 - [ ] Los elementos de nivel Seguro vienen preseleccionados; el resto no.
 - [ ] "Trabajo" no aparece en "limpiar todo".
-- [ ] El plan muestra rutas completas y tamaños antes de confirmar.
+- [ ] El plan muestra los grupos y las rutas que se tocarán antes de confirmar.
 - [ ] Cancelar el UAC no borra nada y la UI lo informa.
 - [ ] Un plan manipulado a mano (ruta fuera de raíz) se rechaza completo.
 - [ ] Un junction dentro de la raíz no se atraviesa.
 - [ ] Un archivo bloqueado se omite y se informa, sin error fatal.
 - [ ] El log local refleja el resultado por elemento.
-- [ ] La app solo abre la conexión de comprobación de versión (`api.github.com`) y solo si está activada; con ella desactivada, ninguna (verificar con Monitor de recursos).
+- [ ] La app solo se conecta a GitHub para comprobar la versión y, si se pulsa Actualizar, descargar el ZIP; sin telemetría (verificar con Monitor de recursos).
 - [ ] Ejecutar dos veces seguidas no falla ni duplica el trabajo.
 
 ### Accesibilidad y DPI

@@ -41,7 +41,7 @@ jobs:
         run: dotnet restore RongoBoost.sln --nologo
 
       - name: Build (Release)
-        run: dotnet build RongoBoost.sln -c Release --no-restore --nologo
+        run: dotnet build RongoBoost.sln -c Release --no-restore --nologo -p:TreatWarningsAsErrors=true -p:ContinuousIntegrationBuild=true
 
       - name: SelfTest
         run: dotnet run --project tests\RongoBoost.SelfTest -c Release --no-build

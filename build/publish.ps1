@@ -50,6 +50,29 @@ try {
         throw "dotnet publish fallo con codigo $LASTEXITCODE. Si faltan runtime packs, ejecuta la publicacion con acceso a NuGet."
     }
 
+    # El nombre del ensamblado es RongoBoost.App; el artefacto distribuido se
+    # llama RongoBoost.exe, como indican README y las notas de release.
+    $publishedExe = Get-ChildItem $distDir -Filter "*.exe" | Select-Object -First 1
+    if ($null -eq $publishedExe) {
+        throw "dotnet publish no genero ningun ejecutable en $distDir."
+    }
+
+    $finalExe = Join-Path $distDir "RongoBoost.exe"
+    if ($publishedExe.FullName -ne $finalExe) {
+        Move-Item $publishedExe.FullName $finalExe -Force
+    }
+
+    # MIT exige el aviso en la copia distribuida. Van junto al ejecutable para
+    # que cualquier ZIP que se construya desde dist los incluya.
+    foreach ($legal in @("LICENSE", "PRIVACY.md", "NOTICE.md")) {
+        $source = Join-Path $repoRoot $legal
+        if (-not (Test-Path $source)) {
+            throw "Falta el archivo legal obligatorio: $source"
+        }
+
+        Copy-Item $source (Join-Path $distDir $legal) -Force
+    }
+
     Write-Host ""
     Write-Host "PUBLISH OK -> $distDir" -ForegroundColor Green
     exit 0
