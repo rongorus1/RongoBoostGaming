@@ -59,8 +59,11 @@ powershell -File build\release.ps1 -NuGetSource https://api.nuget.org/v3/index.j
 # Solo la variante ligera (no necesita runtime packs)
 powershell -File build\release.ps1 -SkipSelfContained
 
-# Solo a dist\, sin ZIP
-powershell -File build\publish.ps1 -Runtime win-x64 -SelfContained $true
+# Solo a dist\, sin ZIP (por defecto self-contained)
+powershell -File build\publish.ps1 -Runtime win-x64
+
+# Variante ligera framework-dependent
+powershell -File build\publish.ps1 -FrameworkDependent
 ```
 
 `build\release.ps1` genera en `release\`:

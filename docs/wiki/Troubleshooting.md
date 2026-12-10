@@ -12,7 +12,7 @@ El build es **framework-dependent** y el equipo no tiene el runtime. Instala
 o usa una publicación self-contained:
 
 ```powershell
-powershell -File build\publish.ps1 -SelfContained $true
+powershell -File build\publish.ps1
 ```
 
 ### «No se encuentra dotnet» o versión incorrecta
@@ -195,7 +195,7 @@ tiene fuentes. Habilita temporalmente una fuente oficial:
 
 ```powershell
 dotnet nuget add source https://api.nuget.org/v3/index.json -n temporal
-powershell -File build\publish.ps1 -SelfContained $true
+powershell -File build\publish.ps1
 dotnet nuget remove source temporal
 ```
 

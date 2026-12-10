@@ -128,7 +128,7 @@ El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 dotnet build RongoBoost.sln -c Release      # 0 errores, 0 advertencias
 dotnet run --project tests\RongoBoost.SelfTest -c Release
 powershell -File build\build.ps1             # restore + build + SelfTest
-powershell -File build\publish.ps1 -Runtime win-x64 -SelfContained $true
+powershell -File build\publish.ps1 -Runtime win-x64
 ```
 
 Publicar self-contained necesita red la primera vez para los *runtime packs*; compilar y probar, no. Ver [docs/RELEASE.md](docs/RELEASE.md).

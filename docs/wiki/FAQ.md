@@ -165,7 +165,7 @@ desactives la protección del sistema para ejecutarla.
 ### La app no arranca y pide .NET
 
 Si usas un build framework-dependent, instala el **.NET 10 Desktop Runtime**.
-También puedes publicar con `-SelfContained $true`.
+También puedes publicar self-contained, que es el modo por defecto de `build\publish.ps1`; usa `-FrameworkDependent` para la variante ligera.
 
 ### ¿Dónde reporto un fallo?
 

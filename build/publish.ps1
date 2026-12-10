@@ -2,13 +2,14 @@
 param(
     [string]$Configuration = "Release",
     [string]$Runtime = "win-x64",
-    [bool]$SelfContained = $true
+    [switch]$FrameworkDependent
 )
 
 # Publica RongoBoost.App como ejecutable unico en <raiz>\dist.
-# Uso: powershell -File build\publish.ps1 [-Configuration Release] [-Runtime win-x64] [-SelfContained $true]
+# Uso: powershell -File build\publish.ps1 [-Configuration Release] [-Runtime win-x64] [-FrameworkDependent]
+# Por defecto publica self-contained; -FrameworkDependent genera la variante ligera.
 #
-# NOTA: con -SelfContained $true, dotnet necesita los runtime packs
+# NOTA: con self-contained, dotnet necesita los runtime packs
 # (Microsoft.NETCore.App.Runtime.<RID>). Si no estan en la cache local de NuGet,
 # la publicacion requiere red y fallara en un entorno offline. Ademas, el
 # NuGet.config de este repositorio no declara fuentes: para publicar hay que
@@ -24,7 +25,7 @@ if (-not (Test-Path $project)) {
     throw "No se encontro el proyecto: $project"
 }
 
-$selfContainedArg = if ($SelfContained) { "true" } else { "false" }
+$selfContainedArg = if ($FrameworkDependent) { "false" } else { "true" }
 
 Push-Location $repoRoot
 try {

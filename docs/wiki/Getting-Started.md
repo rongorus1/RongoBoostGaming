@@ -122,7 +122,7 @@ No hay telemetría ni envío de datos. Ver [Privacy](Privacy.md).
 Si quieres un único `.exe` para llevar a otro equipo:
 
 ```powershell
-powershell -File build\publish.ps1 -Runtime win-x64 -SelfContained $true
+powershell -File build\publish.ps1 -Runtime win-x64
 ```
 
 El resultado queda en `dist\`. La primera publicación self-contained necesita
