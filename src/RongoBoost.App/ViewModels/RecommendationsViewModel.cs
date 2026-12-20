@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using RongoBoost.App.Mvvm;
+using RongoBoost.Core.Diagnostics;
 using RongoBoost.Core.Recommendations;
 
 namespace RongoBoost.App.ViewModels;
@@ -10,14 +11,19 @@ namespace RongoBoost.App.ViewModels;
 /// motor real y presenta el resultado agrupado por impacto.
 ///
 /// Es solo lectura. Nada se aplica solo: abrir Ajustes o una página oficial
-/// solo lanza el destino con el shell de Windows, y la limpieza se indica para
-/// que el usuario la haga desde la página Limpiar. La recolección se ejecuta en
-/// segundo plano porque tarda alrededor de un segundo.
+/// solo lanza el destino con el shell de Windows, y la limpieza navega a la
+/// página Limpiar, donde el usuario decide qué hacer sin preselecciones.
+/// La recolección se ejecuta en segundo plano porque tarda alrededor de un
+/// segundo y reutiliza la captura compartida de la sesión.
 /// </summary>
 public sealed class RecommendationsViewModel : PageViewModel, IBusyPage
 {
-    private readonly Func<FactsCollection> _collectFacts;
+    /// <summary>Título exacto de la página Limpiar en el shell.</summary>
+    public const string CleanupPageTitle = "Limpiar";
+
+    private readonly Func<bool, FactsCollection> _collectFacts;
     private readonly Func<SystemFacts, IReadOnlyList<Recommendation>> _evaluate;
+    private readonly Action<string>? _navigateTo;
 
     private bool _isLoading;
     private bool _hasAnalyzed;
@@ -37,9 +43,19 @@ public sealed class RecommendationsViewModel : PageViewModel, IBusyPage
     /// <param name="evaluate">
     /// Motor de evaluación. Nulo usa <see cref="RecommendationEngine.Evaluate"/>.
     /// </param>
+    /// <param name="navigateTo">
+    /// Navegación del shell por título de página. La usa "Ir a Limpiar" para
+    /// cambiar de página de verdad; sin ella se muestra el aviso en línea.
+    /// </param>
+    /// <param name="capture">
+    /// Captura compartida de la sesión. Si se aporta, los hechos se reutilizan
+    /// entre Inicio, Diagnóstico y Recomendaciones.
+    /// </param>
     public RecommendationsViewModel(
         SystemFactsCollector? collector = null,
-        Func<SystemFacts, IReadOnlyList<Recommendation>>? evaluate = null)
+        Func<SystemFacts, IReadOnlyList<Recommendation>>? evaluate = null,
+        Action<string>? navigateTo = null,
+        SharedCaptureSession? capture = null)
         : base(
             "Recomendaciones para este equipo",
             "Consejos con fuente para este equipo. Nada se aplica solo: tú decides qué hacer.",
@@ -47,11 +63,23 @@ public sealed class RecommendationsViewModel : PageViewModel, IBusyPage
             "recomendaciones. No cambia la configuración, no descarga nada y no " +
             "ejecuta limpiezas desde aquí.")
     {
-        var realCollector = collector ?? new SystemFactsCollector();
-        _collectFacts = realCollector.Collect;
+        _navigateTo = navigateTo;
+
+        if (capture is not null)
+        {
+            _collectFacts = refresh => capture.GetFacts(refresh);
+        }
+        else
+        {
+            var realCollector = collector ?? new SystemFactsCollector();
+            _collectFacts = _ => realCollector.Collect();
+        }
+
         _evaluate = evaluate ?? RecommendationEngine.Evaluate;
 
-        AnalyzeCommand = new AsyncRelayCommand(AnalyzeAsync, () => !IsLoading);
+        AnalyzeCommand = new AsyncRelayCommand(
+            () => AnalyzeAsync(refresh: true),
+            () => !IsLoading);
     }
 
     // -----------------------------------------------------------------
@@ -156,13 +184,13 @@ public sealed class RecommendationsViewModel : PageViewModel, IBusyPage
             return Task.CompletedTask;
         }
 
-        return AnalyzeAsync();
+        return AnalyzeAsync(refresh: false);
     }
 
     /// <summary>F5: repite el análisis con los hechos actuales.</summary>
-    public override Task RefreshAsync() => AnalyzeAsync();
+    public override Task RefreshAsync() => AnalyzeAsync(refresh: true);
 
-    private async Task AnalyzeAsync()
+    private async Task AnalyzeAsync(bool refresh)
     {
         if (IsLoading)
         {
@@ -177,7 +205,7 @@ public sealed class RecommendationsViewModel : PageViewModel, IBusyPage
         {
             var (collection, recommendations) = await Task.Run(() =>
                 {
-                    var facts = _collectFacts();
+                    var facts = _collectFacts(refresh);
                     return (Facts: facts, Recommendations: _evaluate(facts.Facts));
                 })
                 .ConfigureAwait(true);
@@ -254,9 +282,18 @@ public sealed class RecommendationsViewModel : PageViewModel, IBusyPage
                 break;
 
             case RecommendationActionKind.RunCleanup:
-                // No hay servicio de navegación en esta página: se indica el
-                // camino en lugar de mover la selección del shell por detrás.
-                card.ActionMessage = "Hazlo desde la página Limpiar.";
+                if (_navigateTo is not null)
+                {
+                    // Navega de verdad a Limpiar sin preseleccionar grupos: la
+                    // página Limpiar conserva sus propias reglas y estado.
+                    card.ActionMessage = string.Empty;
+                    _navigateTo(CleanupPageTitle);
+                }
+                else
+                {
+                    card.ActionMessage = "Hazlo desde la página Limpiar.";
+                }
+
                 break;
 
             case RecommendationActionKind.Inform:

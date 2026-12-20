@@ -70,7 +70,9 @@ public static class FactNames
     public const string VisualEffects = "visual_effects";
 
     /// <summary>
-    /// GPU y edad del driver. Neutro: edad 0 dias, por debajo del maximo de 365.
+    /// GPU y edad del driver. Neutro: edad 0 dias, por debajo de los umbrales
+    /// de sugerencia de frescura del motor (365 dias, 1 ano) y de revision de
+    /// controladores (1095 dias, 3 anos).
     /// </summary>
     public const string GpuDriver = "gpu_driver";
 

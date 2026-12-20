@@ -1,8 +1,9 @@
 # Contribuir
 
-Gracias por el interés. El proyecto está en preparación y las contribuciones más
-útiles ahora son reportes reproducibles, pruebas en equipos reales y mejoras de
-documentación. Esta página resume el flujo; la guía completa está en
+Gracias por el interés. El proyecto está en desarrollo (la 1.10.0 aún no está
+publicada) y las contribuciones más útiles ahora son reportes reproducibles,
+pruebas en equipos reales y mejoras de documentación. Esta página resume el
+flujo; la guía completa está en
 [CONTRIBUTING.md](https://github.com/rongorus1/RongoBoostGaming/blob/main/CONTRIBUTING.md).
 
 ## Antes de empezar
@@ -47,8 +48,9 @@ Requisitos para fusionar:
 - **0 errores y 0 advertencias.**
 - `SELFTEST OK` y código de salida `0`.
 - Cobertura nueva en el SelfTest para cada guarda, grupo o regla del plan.
-- Sin telemetría ni paquetes externos; la única conexión es la comprobación de
-  versión, desactivable.
+- Sin telemetría ni paquetes externos; la única conexión es con GitHub para la
+  comprobación de versión (desactivable) y la descarga voluntaria de la
+  actualización y de `SHA256SUMS.txt` solo al pulsar «Actualizar».
 
 ### Qué probar según el cambio
 
@@ -86,7 +88,10 @@ Un PR que toque limpieza debe:
 - No seguir *reparse points*.
 - No borrar sin plan aprobado y validado.
 - Añadir cobertura de SelfTest para cada guarda nueva.
-- No introducir red, telemetría ni dependencias externas.
+- No introducir nuevos destinos de red ni clientes HTTP, telemetría ni
+  dependencias externas. La única conexión permitida es con GitHub para la
+  comprobación de versión (desactivable) y la descarga voluntaria de la
+  actualización y de `SHA256SUMS.txt` solo al pulsar «Actualizar».
 
 Un PR que relaje estas reglas se rechaza aunque el resto esté correcto.
 
@@ -97,7 +102,7 @@ Un PR que relaje estas reglas se rechaza aunque el resto esté correcto.
 - Rellena la
   [plantilla de PR](https://github.com/rongorus1/RongoBoostGaming/blob/main/.github/PULL_REQUEST_TEMPLATE.md).
 - Indica cómo verificaste el cambio (comandos y salida relevante).
-- Actualiza `CHANGELOG.md` dentro de `Unreleased` si cambia el comportamiento.
+- Actualiza `CHANGELOG.md` (sección en desarrollo) si cambia el comportamiento.
 - Actualiza README, wiki o ADR si cambia una decisión o el uso.
 - Si tocas el plan, la CLI o el historial, documenta el cambio de contrato.
 
@@ -111,8 +116,8 @@ defecto del repositorio (`CODEOWNERS`).
 
 - La fuente de la wiki está en `docs/wiki/`. Si cambias una página, actualiza
   también el repositorio; no edites solo la wiki publicada.
-- Las capturas están en `docs/assets/screenshots/`; la de Avanzado sigue
-  pendiente. Ver [docs/SCREENSHOTS.md](https://github.com/rongorus1/RongoBoostGaming/blob/main/docs/SCREENSHOTS.md).
+- Las capturas están en `docs/assets/screenshots/`; las cinco páginas tienen
+  captura, incluida Avanzado. Ver [docs/SCREENSHOTS.md](https://github.com/rongorus1/RongoBoostGaming/blob/main/docs/SCREENSHOTS.md).
 - No publiques rutas personales, correos ni datos de terceros.
 
 ## Licencia de las contribuciones

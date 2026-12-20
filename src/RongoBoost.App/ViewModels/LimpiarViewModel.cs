@@ -4,6 +4,7 @@ using RongoBoost.App.Mvvm;
 using RongoBoost.App.Services;
 using RongoBoost.Core.Models;
 using RongoBoost.Core.Services;
+using RongoBoost.Core.Settings;
 
 namespace RongoBoost.App.ViewModels;
 
@@ -32,10 +33,16 @@ public sealed class LimpiarViewModel : PageViewModel, IBusyPage
 
     private readonly AppServices _services;
     private readonly PlanRunner _runner;
+    private readonly CleaningProfileStore _profileStore;
     private readonly ObservableCollection<GroupRowViewModel> _groups = new();
     private readonly ObservableCollection<ScanEntry> _selectedDetail = new();
     private readonly ObservableCollection<ResultRowViewModel> _results = new();
+    private readonly ObservableCollection<CleaningProfileOptionViewModel> _profiles = new();
 
+    private CleaningProfileOptionViewModel? _selectedProfile;
+    private string _customProfileName = string.Empty;
+    private string _profileMessage = string.Empty;
+    private bool _profileMessageIsError;
     private GroupRowViewModel? _selectedGroup;
     private bool _isBusy;
     private bool _isCleaning;
@@ -53,18 +60,23 @@ public sealed class LimpiarViewModel : PageViewModel, IBusyPage
     private string _lastResultText = string.Empty;
     private string _selectedDetailHeader = "Detalle del grupo";
 
-    /// <summary>Crea la página de limpieza con los servicios de la app.</summary>
-    public LimpiarViewModel(AppServices services)
+    /// <summary>
+    /// Crea la página de limpieza con los servicios de la app. El almacén de
+    /// perfiles es opcional: sin él se usa el archivo local del usuario; las
+    /// pruebas pueden inyectar uno temporal.
+    /// </summary>
+    public LimpiarViewModel(AppServices services, CleaningProfileStore? profileStore = null)
         : base(
             "Limpiar",
             "Análisis, revisión y limpieza",
-            "Elige grupos por riesgo, revisa sus tamaños y ejecuta una simulación " +
+            "Elige un perfil o grupos por riesgo, revisa sus tamaños y ejecuta una simulación " +
             "antes de confirmar. La limpieza real va en un proceso elevado que " +
             "revalida cada ruta antes de borrar.")
     {
         ArgumentNullException.ThrowIfNull(services);
         _services = services;
         _runner = new PlanRunner(services);
+        _profileStore = profileStore ?? new CleaningProfileStore();
 
         ScanCommand = new AsyncRelayCommand(ScanAsync, () => CanScan);
         CleanCommand = new AsyncRelayCommand(CleanAsync, () => CanClean);
@@ -72,7 +84,11 @@ public sealed class LimpiarViewModel : PageViewModel, IBusyPage
         SelectAllCommand = new RelayCommand(SelectAll, () => CanSelect);
         SelectNoneCommand = new RelayCommand(SelectNone, () => CanSelect);
         CancelWaitCommand = new RelayCommand(CancelWait);
+        SaveProfileCommand = new RelayCommand(SaveCustomProfile, () => CanEditProfiles);
+        UpdateProfileCommand = new RelayCommand(UpdateCustomProfile, () => CanUpdateProfile);
+        DeleteProfileCommand = new RelayCommand(DeleteCustomProfile, () => CanDeleteProfile);
 
+        LoadProfiles();
         RefreshFreeSpace();
     }
 
@@ -94,6 +110,9 @@ public sealed class LimpiarViewModel : PageViewModel, IBusyPage
             OnPropertyChanged(nameof(CanScan));
             OnPropertyChanged(nameof(CanSelect));
             OnPropertyChanged(nameof(CanClean));
+            OnPropertyChanged(nameof(CanEditProfiles));
+            OnPropertyChanged(nameof(CanUpdateProfile));
+            OnPropertyChanged(nameof(CanDeleteProfile));
         }
     }
 
@@ -321,6 +340,102 @@ public sealed class LimpiarViewModel : PageViewModel, IBusyPage
     public RelayCommand CancelWaitCommand { get; }
 
     // -----------------------------------------------------------------
+    // Perfiles de limpieza
+    // -----------------------------------------------------------------
+
+    /// <summary>
+    /// Perfiles integrados (Esencial, Gaming, Streaming, Personalizado) y
+    /// personalizados guardados por el usuario, en el orden del selector.
+    /// </summary>
+    public ObservableCollection<CleaningProfileOptionViewModel> Profiles => _profiles;
+
+    /// <summary>
+    /// Perfil elegido en el selector. Cambiarlo solo marca o desmarca filas
+    /// existentes: nunca analiza, no limpia y no ejecuta nada.
+    /// </summary>
+    public CleaningProfileOptionViewModel? SelectedProfile
+    {
+        get => _selectedProfile;
+        set
+        {
+            if (value is null)
+            {
+                // El ComboBox puede publicar null mientras se reconstruye la
+                // lista: se conserva la selección vigente y se reafirma.
+                if (_selectedProfile is not null)
+                {
+                    OnPropertyChanged();
+                }
+
+                return;
+            }
+
+            if (!SetProperty(ref _selectedProfile, value))
+            {
+                return;
+            }
+
+            OnPropertyChanged(nameof(SelectedProfileDescription));
+            OnPropertyChanged(nameof(CanUpdateProfile));
+            OnPropertyChanged(nameof(CanDeleteProfile));
+
+            if (value.IsCustom)
+            {
+                CustomProfileName = value.Name;
+            }
+
+            if (IsBusy)
+            {
+                // Al terminar el análisis, ApplyScan vuelve a aplicar el
+                // perfil elegido; nunca se interrumpe la operación en curso.
+                SetProfileMessage(
+                    "El perfil se aplicará cuando termine la operación en curso.",
+                    isError: false);
+                return;
+            }
+
+            ApplySelectedProfile();
+        }
+    }
+
+    /// <summary>Descripción del perfil seleccionado.</summary>
+    public string SelectedProfileDescription => _selectedProfile?.Description ?? string.Empty;
+
+    /// <summary>Nombre escrito para guardar o actualizar un perfil personalizado.</summary>
+    public string CustomProfileName
+    {
+        get => _customProfileName;
+        set => SetProperty(ref _customProfileName, value ?? string.Empty);
+    }
+
+    /// <summary>Último aviso o error de la sección de perfiles.</summary>
+    public string ProfileMessage => _profileMessage;
+
+    /// <summary>True si hay un aviso de perfiles que mostrar.</summary>
+    public bool HasProfileMessage => !string.IsNullOrWhiteSpace(ProfileMessage);
+
+    /// <summary>True si el aviso de perfiles es un error de validación o guardado.</summary>
+    public bool ProfileMessageIsError => _profileMessageIsError;
+
+    /// <summary>True si se pueden tocar perfiles (no hay análisis ni limpieza en curso).</summary>
+    public bool CanEditProfiles => !IsBusy;
+
+    /// <summary>True si hay un perfil personalizado seleccionado que actualizar.</summary>
+    public bool CanUpdateProfile => !IsBusy && _selectedProfile?.IsCustom == true;
+
+    /// <summary>True si hay un perfil personalizado seleccionado que eliminar.</summary>
+    public bool CanDeleteProfile => !IsBusy && _selectedProfile?.IsCustom == true;
+
+    /// <summary>Guarda la selección actual como un perfil personalizado nuevo.</summary>
+    public RelayCommand SaveProfileCommand { get; }
+
+    /// <summary>Actualiza el perfil personalizado seleccionado con la selección actual.</summary>
+    public RelayCommand UpdateProfileCommand { get; }
+
+    /// <summary>Elimina el perfil personalizado seleccionado.</summary>
+    public RelayCommand DeleteProfileCommand { get; }
+
+    // -----------------------------------------------------------------
     // Ciclo de vida
     // -----------------------------------------------------------------
 
@@ -442,6 +557,15 @@ public sealed class LimpiarViewModel : PageViewModel, IBusyPage
 
         OnPropertyChanged(nameof(CanSelect));
         RecomputeSelection();
+
+        // Un análisis nuevo reconstruye las filas con su estado por defecto.
+        // Si había un perfil de Ids fijos elegido, se vuelve a aplicar para
+        // que la tabla y el selector sigan contando la misma historia. El
+        // perfil Personalizado conserva la selección por defecto.
+        if (_selectedProfile is not null && !_selectedProfile.IsPersonalizado)
+        {
+            ApplyProfileToRows(_selectedProfile.Profile);
+        }
     }
 
     private void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -500,6 +624,253 @@ public sealed class LimpiarViewModel : PageViewModel, IBusyPage
         }
 
         RecomputeSelection();
+    }
+
+    // -----------------------------------------------------------------
+    // Perfiles: carga, aplicación y gestión de personalizados
+    // -----------------------------------------------------------------
+
+    private void LoadProfiles()
+    {
+        _profiles.Clear();
+
+        foreach (var builtIn in CleaningProfilePresets.All)
+        {
+            _profiles.Add(new CleaningProfileOptionViewModel(builtIn));
+        }
+
+        // Load nunca lanza: archivo ausente, roto o con versión desconocida
+        // devuelve una lista vacía y los integrados siguen disponibles.
+        foreach (var custom in _profileStore.Load())
+        {
+            _profiles.Add(new CleaningProfileOptionViewModel(custom));
+        }
+
+        _selectedProfile = _profiles.FirstOrDefault();
+        OnPropertyChanged(nameof(SelectedProfile));
+        OnPropertyChanged(nameof(SelectedProfileDescription));
+        OnPropertyChanged(nameof(CanUpdateProfile));
+        OnPropertyChanged(nameof(CanDeleteProfile));
+        SetProfileMessage(
+            "Elige un perfil para marcar sus grupos. Elegir un perfil solo cambia la selección: " +
+            "después revisa la tabla, simula y, si todo cuadra, limpia.",
+            isError: false);
+    }
+
+    private void ApplySelectedProfile()
+    {
+        var option = _selectedProfile;
+        if (option is null)
+        {
+            return;
+        }
+
+        if (option.IsPersonalizado)
+        {
+            SetProfileMessage(
+                "Perfil Personalizado: se conserva la selección actual. Elige uno de tus perfiles " +
+                "guardados o escribe un nombre y pulsa «Guardar perfil».",
+                isError: false);
+            return;
+        }
+
+        if (_groups.Count == 0)
+        {
+            SetProfileMessage(
+                "No hay grupos analizados todavía: pulsa «Analizar» para aplicar el perfil.",
+                isError: false);
+            return;
+        }
+
+        ApplyProfileToRows(option.Profile);
+    }
+
+    /// <summary>
+    /// Traduce el perfil a marcas en las filas existentes. Solo cambia
+    /// <see cref="GroupRowViewModel.IsSelected"/> de filas seleccionables y
+    /// recalcula el resumen: no analiza, no limpia ni toca el disco.
+    /// </summary>
+    private void ApplyProfileToRows(CleaningProfile profile)
+    {
+        var application = CleaningProfileResolver.Resolve(_services.Catalog, profile.GroupIds);
+        var selectedIds = new HashSet<string>(application.SelectedIds, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var row in _groups)
+        {
+            row.IsSelected = row.IsSelectable && selectedIds.Contains(row.Id);
+        }
+
+        RecomputeSelection();
+
+        var message =
+            $"Perfil «{profile.Name}» aplicado: {SelectedCount} grupos marcados. " +
+            "Revisa la tabla y después simula o limpia; elegir un perfil no ejecuta nada.";
+        if (application.HasWarning)
+        {
+            message += " " + application.Warning;
+        }
+
+        SetProfileMessage(message, isError: false);
+    }
+
+    private void SaveCustomProfile()
+    {
+        var name = CleaningProfileRules.NormalizeName(CustomProfileName);
+        var existing = _profiles
+            .Where(option => option.IsCustom)
+            .Select(option => option.Profile)
+            .ToList();
+        var selection = CurrentSelectedIds();
+
+        var error = CleaningProfileRules.ValidateNew(name, selection, existing);
+        if (error is not null)
+        {
+            SetProfileMessage(error, isError: true);
+            return;
+        }
+
+        var profile = new CleaningProfile
+        {
+            Id = "custom-" + Guid.NewGuid().ToString("N"),
+            Name = name,
+            Description = CleaningProfileRules.DefaultCustomDescription,
+            GroupIds = CleaningProfileRules.SanitizeGroupIds(selection),
+            IsBuiltIn = false,
+        };
+
+        var updated = existing.Append(profile).ToList();
+        if (!_profileStore.Save(updated))
+        {
+            SetProfileMessage(
+                "No se pudo guardar el perfil en disco. Revisa los permisos de la carpeta de datos.",
+                isError: true);
+            return;
+        }
+
+        var option = new CleaningProfileOptionViewModel(profile);
+        _profiles.Add(option);
+        _selectedProfile = option;
+        OnPropertyChanged(nameof(SelectedProfile));
+        OnPropertyChanged(nameof(SelectedProfileDescription));
+        OnPropertyChanged(nameof(CanUpdateProfile));
+        OnPropertyChanged(nameof(CanDeleteProfile));
+        SetProfileMessage(
+            $"Perfil «{profile.Name}» guardado con {profile.GroupIds.Count} grupos.",
+            isError: false);
+    }
+
+    private void UpdateCustomProfile()
+    {
+        var option = _selectedProfile;
+        if (option is null || !option.IsCustom)
+        {
+            return;
+        }
+
+        var existing = _profiles
+            .Where(item => item.IsCustom)
+            .Select(item => item.Profile)
+            .ToList();
+        var name = CleaningProfileRules.NormalizeName(CustomProfileName);
+        var selection = CurrentSelectedIds();
+
+        var error = CleaningProfileRules.ValidateUpdate(option.Id, name, selection, existing);
+        if (error is not null)
+        {
+            SetProfileMessage(error, isError: true);
+            return;
+        }
+
+        var updatedProfile = option.Profile with
+        {
+            Name = name,
+            GroupIds = CleaningProfileRules.SanitizeGroupIds(selection),
+        };
+
+        var updatedList = existing
+            .Select(profile => string.Equals(profile.Id, option.Id, StringComparison.OrdinalIgnoreCase)
+                ? updatedProfile
+                : profile)
+            .ToList();
+        if (!_profileStore.Save(updatedList))
+        {
+            SetProfileMessage(
+                "No se pudo actualizar el perfil en disco. Revisa los permisos de la carpeta de datos.",
+                isError: true);
+            return;
+        }
+
+        var updatedOption = new CleaningProfileOptionViewModel(updatedProfile);
+        var index = _profiles.IndexOf(option);
+        if (index >= 0)
+        {
+            _profiles[index] = updatedOption;
+        }
+
+        _selectedProfile = updatedOption;
+        CustomProfileName = updatedProfile.Name;
+        OnPropertyChanged(nameof(SelectedProfile));
+        OnPropertyChanged(nameof(SelectedProfileDescription));
+        OnPropertyChanged(nameof(CanUpdateProfile));
+        OnPropertyChanged(nameof(CanDeleteProfile));
+        SetProfileMessage(
+            $"Perfil «{updatedProfile.Name}» actualizado con {updatedProfile.GroupIds.Count} grupos.",
+            isError: false);
+    }
+
+    private void DeleteCustomProfile()
+    {
+        var option = _selectedProfile;
+        if (option is null || !option.IsCustom)
+        {
+            return;
+        }
+
+        var remaining = _profiles
+            .Where(item => item.IsCustom && !ReferenceEquals(item, option))
+            .Select(item => item.Profile)
+            .ToList();
+        if (!_profileStore.Save(remaining))
+        {
+            SetProfileMessage(
+                "No se pudo eliminar el perfil en disco. Revisa los permisos de la carpeta de datos.",
+                isError: true);
+            return;
+        }
+
+        _profiles.Remove(option);
+        _selectedProfile = _profiles.FirstOrDefault(item => item.IsPersonalizado);
+        CustomProfileName = string.Empty;
+        OnPropertyChanged(nameof(SelectedProfile));
+        OnPropertyChanged(nameof(SelectedProfileDescription));
+        OnPropertyChanged(nameof(CanUpdateProfile));
+        OnPropertyChanged(nameof(CanDeleteProfile));
+        SetProfileMessage(
+            $"Perfil «{option.Name}» eliminado. La selección actual no cambia.",
+            isError: false);
+    }
+
+    private IReadOnlyList<string> CurrentSelectedIds()
+    {
+        return _groups
+            .Where(row => row.IsSelectable && row.IsSelected)
+            .Select(row => row.Id)
+            .ToArray();
+    }
+
+    private void SetProfileMessage(string? text, bool isError)
+    {
+        if (_profileMessageIsError != isError)
+        {
+            _profileMessageIsError = isError;
+            OnPropertyChanged(nameof(ProfileMessageIsError));
+        }
+
+        var value = text ?? string.Empty;
+        if (SetProperty(ref _profileMessage, value, nameof(ProfileMessage)))
+        {
+            OnPropertyChanged(nameof(HasProfileMessage));
+        }
     }
 
     private void LoadDetail(GroupRowViewModel? row)

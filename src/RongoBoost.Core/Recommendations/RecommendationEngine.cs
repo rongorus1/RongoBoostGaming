@@ -1,4 +1,5 @@
 using System.Globalization;
+using RongoBoost.Core.Diagnostics;
 
 namespace RongoBoost.Core.Recommendations;
 
@@ -14,7 +15,18 @@ public static class RecommendationEngine
     private const string RestartTarget = "restart";
 
     private const double MinimumFreeSpacePercent = 10d;
-    private const int GpuDriverMaxAgeDays = 365;
+
+    /// <summary>
+    /// Antiguedad a partir de la cual el motor sugiere revisar el driver de la
+    /// GPU: 365 dias (un ano). Es un criterio de frescura distinto de la
+    /// revision conservadora de controladores de
+    /// <see cref="DriverReviewPolicy.MaxDriverAgeDays"/> (1095 dias, 3 anos):
+    /// la recomendacion avisa antes y la lista de revision solo marca fechas
+    /// muy antiguas para no generar ruido. Ambas son senales para revisar, no
+    /// pruebas de que exista una version nueva.
+    /// </summary>
+    public const int GpuDriverRecommendationAgeDays = 365;
+
     private const int MaximumStartupApps = 8;
     private const long LargeTempFilesBytes = 5L * 1024 * 1024 * 1024;
     private const long ModestRamBytes = 8L * 1024 * 1024 * 1024;
@@ -141,7 +153,7 @@ public static class RecommendationEngine
 
     private static void AddGpuDriverAge(SystemFacts facts, List<Recommendation> recommendations)
     {
-        if (facts.GpuDriverAgeDays <= GpuDriverMaxAgeDays)
+        if (facts.GpuDriverAgeDays <= GpuDriverRecommendationAgeDays)
         {
             return;
         }
@@ -150,10 +162,12 @@ public static class RecommendationEngine
 
         recommendations.Add(new Recommendation(
             "gpu_driver_old",
-            "Actualiza el driver de la GPU desde el fabricante",
-            "Los drivers antiguos acumulan errores corregidos y pierden compatibilidad con juegos nuevos; " +
-            "el fabricante publica la version vigente para tu modelo.",
-            $"Driver de {vendor} con {facts.GpuDriverAgeDays} dias desde su fecha.",
+            "Revisa el driver de la GPU en la web del fabricante",
+            "Los drivers con mas de un ano sin actualizar pueden acumular errores corregidos y " +
+            "perder compatibilidad con juegos nuevos; la antiguedad es una senal para revisar el " +
+            "driver en la web del fabricante, no una prueba de que exista una version nueva.",
+            $"Driver de {vendor} con {facts.GpuDriverAgeDays} dias desde su fecha (mas de un ano; " +
+            "sugerencia de frescura).",
             RecommendationImpact.Medium,
             RecommendationRisk.Low,
             false,

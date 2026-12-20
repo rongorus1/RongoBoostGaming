@@ -2,24 +2,27 @@ using System.Globalization;
 using RongoBoost.App.Mvvm;
 using RongoBoost.App.Services;
 using RongoBoost.Core.Models;
+using RongoBoost.Core.Recommendations;
 
 namespace RongoBoost.App.ViewModels;
 
 /// <summary>
 /// Página de inicio: resume el equipo real (fabricante, modelo, tipo, GPU y
-/// disco libre), el software de trabajo detectado, el tamaño del catálogo y el
-/// estado de privilegios.
+/// disco libre), el estado "Listo para jugar", el software de trabajo
+/// detectado, el tamaño del catálogo y el estado de privilegios.
 ///
-/// Es solo lectura: no analiza rutas, no pide elevación y no limpia nada. El
-/// botón "Ir a Limpiar" navega a la página Limpiar, que hace su propio
-/// análisis; "Refrescar" vuelve a consultar el entorno.
+/// Es solo lectura: no analiza rutas, no pide elevación, no usa red y no
+/// limpia nada. "Listo para jugar" evalúa la captura compartida de la sesión y
+/// enlaza con Diagnóstico, Recomendaciones o Limpiar; "Ir a Limpiar" navega a
+/// la página Limpiar, que hace su propio análisis; "Refrescar" vuelve a
+/// consultar el entorno y renueva la captura compartida.
 /// </summary>
 public sealed class InicioViewModel : PageViewModel
 {
     private const double BytesPerGb = 1024d * 1024d * 1024d;
 
     private readonly AppServices _services;
-    private readonly Action _navigateToClean;
+    private readonly Action<string> _navigateTo;
 
     private bool _isLoading;
     private string? _errorText;
@@ -32,12 +35,18 @@ public sealed class InicioViewModel : PageViewModel
     private string _privilegeText = string.Empty;
     private string _privilegeNotice = string.Empty;
     private string _lastUpdatedText = string.Empty;
+    private ReadinessState _readinessState = ReadinessState.NoData;
+    private string _readinessStatusText = ReadinessReport.TextFor(ReadinessState.NoData);
+    private string _readinessSummary = "Recopilando datos del equipo…";
+    private string _readinessUpdatedText = string.Empty;
+    private IReadOnlyList<ReadinessRow> _readinessRows = Array.Empty<ReadinessRow>();
 
     /// <summary>
-    /// Crea la página de inicio. <paramref name="navigateToClean"/> es la
-    /// navegación del shell: la página no conoce la ventana ni sus controles.
+    /// Crea la página de inicio. <paramref name="navigateTo"/> es la navegación
+    /// del shell por título de página: la página no conoce la ventana ni sus
+    /// controles y solo enlaza a páginas existentes.
     /// </summary>
-    public InicioViewModel(AppServices services, Action navigateToClean)
+    public InicioViewModel(AppServices services, Action<string> navigateTo)
         : base(
             "Inicio",
             "Tu equipo, de un vistazo",
@@ -46,13 +55,15 @@ public sealed class InicioViewModel : PageViewModel
             "plan ya aprobado.")
     {
         ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(navigateToClean);
+        ArgumentNullException.ThrowIfNull(navigateTo);
 
         _services = services;
-        _navigateToClean = navigateToClean;
+        _navigateTo = navigateTo;
 
-        GoToCleanCommand = new RelayCommand(() => _navigateToClean());
-        RefreshCommand = new AsyncRelayCommand(ReloadAsync, () => !IsLoading);
+        GoToCleanCommand = new RelayCommand(() => _navigateTo("Limpiar"));
+        RefreshCommand = new AsyncRelayCommand(
+            () => ReloadAsync(refreshCapture: true),
+            () => !IsLoading);
 
         RefreshPrivileges();
 
@@ -197,6 +208,45 @@ public sealed class InicioViewModel : PageViewModel
     /// <summary>True si hay un error que mostrar.</summary>
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorText);
 
+    // -----------------------------------------------------------------
+    // Listo para jugar
+    // -----------------------------------------------------------------
+
+    /// <summary>Estado global: Correcto, Revisar o Sin datos.</summary>
+    public ReadinessState ReadinessState
+    {
+        get => _readinessState;
+        private set => SetProperty(ref _readinessState, value);
+    }
+
+    /// <summary>Etiqueta visible del estado global.</summary>
+    public string ReadinessStatusText
+    {
+        get => _readinessStatusText;
+        private set => SetProperty(ref _readinessStatusText, value);
+    }
+
+    /// <summary>Resumen en una línea, sin puntuación ni promesas de rendimiento.</summary>
+    public string ReadinessSummary
+    {
+        get => _readinessSummary;
+        private set => SetProperty(ref _readinessSummary, value);
+    }
+
+    /// <summary>Nota de origen y límites de la evaluación.</summary>
+    public string ReadinessUpdatedText
+    {
+        get => _readinessUpdatedText;
+        private set => SetProperty(ref _readinessUpdatedText, value);
+    }
+
+    /// <summary>Evidencias revisadas, cada una con su acción a una página existente.</summary>
+    public IReadOnlyList<ReadinessRow> ReadinessRows
+    {
+        get => _readinessRows;
+        private set => SetProperty(ref _readinessRows, value);
+    }
+
     /// <summary>Navega a la página Limpiar a través del shell.</summary>
     public RelayCommand GoToCleanCommand { get; }
 
@@ -208,15 +258,15 @@ public sealed class InicioViewModel : PageViewModel
     // -----------------------------------------------------------------
 
     /// <summary>
-    /// Carga los datos reales al entrar en la página. Se repite en cada
-    /// entrada: es una consulta corta y de solo lectura.
+    /// Carga los datos reales al entrar en la página. Reutiliza la captura
+    /// compartida de la sesión si Diagnóstico o Recomendaciones ya la pidieron.
     /// </summary>
-    public Task LoadAsync() => ReloadAsync();
+    public Task LoadAsync() => ReloadAsync(refreshCapture: false);
 
-    /// <summary>Tecla F5: vuelve a consultar el entorno.</summary>
-    public override Task RefreshAsync() => ReloadAsync();
+    /// <summary>Tecla F5: vuelve a consultar el entorno y renueva la captura.</summary>
+    public override Task RefreshAsync() => ReloadAsync(refreshCapture: true);
 
-    private async Task ReloadAsync()
+    private async Task ReloadAsync(bool refreshCapture)
     {
         if (IsLoading)
         {
@@ -257,10 +307,46 @@ public sealed class InicioViewModel : PageViewModel
             WorkSoftwareText = "Detección de software no disponible";
             AppendError("No se pudo detectar software de trabajo: " + ex.Message);
         }
+
+        try
+        {
+            // La captura compartida es de solo lectura: evita repetir pnputil y
+            // dotnet en Diagnóstico y Recomendaciones durante la misma sesión.
+            var capture = _services.Capture;
+            var report = await Task.Run(() =>
+                {
+                    var facts = capture.GetFacts(refreshCapture);
+                    var snapshot = capture.GetDiagnostics(refresh: false);
+                    return ReadinessEvaluator.Evaluate(facts, snapshot);
+                })
+                .ConfigureAwait(true);
+
+            ApplyReadiness(report);
+        }
+        catch (Exception ex)
+        {
+            // Sin captura no se asume que el equipo esté listo: Sin datos.
+            ApplyReadiness(ReadinessEvaluator.Evaluate(null, null));
+            AppendError("No se pudo evaluar si el equipo está listo para jugar: " + ex.Message);
+        }
         finally
         {
             IsLoading = false;
         }
+    }
+
+    private void ApplyReadiness(ReadinessReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        ReadinessState = report.Status;
+        ReadinessStatusText = report.StatusText;
+        ReadinessSummary = report.Summary;
+        ReadinessRows = report.Checks
+            .Select(check => new ReadinessRow(check, _navigateTo))
+            .ToArray();
+        ReadinessUpdatedText =
+            "Datos locales de la captura compartida de esta sesión · sin red, sin UAC y sin cambios.";
     }
 
     private void ApplyDevice(DeviceInfo device)
@@ -328,4 +414,59 @@ public sealed class InicioViewModel : PageViewModel
             _ => id.Replace('_', ' '),
         };
     }
+}
+
+/// <summary>
+/// Fila de evidencia de "Listo para jugar": estado, dato medido y acción a una
+/// página existente. El comando solo navega dentro del shell; no ejecuta nada.
+/// </summary>
+public sealed class ReadinessRow
+{
+    /// <summary>Proyecta una comprobación de Core en una fila mostrable.</summary>
+    public ReadinessRow(ReadinessCheck check, Action<string> navigateTo)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+        ArgumentNullException.ThrowIfNull(navigateTo);
+
+        Title = check.Title;
+        ReadinessState = check.Status;
+        StatusText = ReadinessReport.TextFor(check.Status);
+        Evidence = check.Evidence;
+        ActionPage = check.ActionPage;
+        HasAction = !string.IsNullOrWhiteSpace(check.ActionPage);
+        ActionText = HasAction ? "Ver en " + check.ActionPage : string.Empty;
+        ActionCommand = new RelayCommand(
+            () =>
+            {
+                if (!string.IsNullOrWhiteSpace(check.ActionPage))
+                {
+                    navigateTo(check.ActionPage);
+                }
+            },
+            () => HasAction);
+    }
+
+    /// <summary>Título del punto revisado.</summary>
+    public string Title { get; }
+
+    /// <summary>Estado del punto: Correcto, Revisar o Sin datos.</summary>
+    public ReadinessState ReadinessState { get; }
+
+    /// <summary>Etiqueta visible del estado del punto.</summary>
+    public string StatusText { get; }
+
+    /// <summary>Dato medido que respalda el estado.</summary>
+    public string Evidence { get; }
+
+    /// <summary>Título de la página existente donde ampliar la información.</summary>
+    public string? ActionPage { get; }
+
+    /// <summary>True si hay una página enlazada.</summary>
+    public bool HasAction { get; }
+
+    /// <summary>Texto del botón de navegación.</summary>
+    public string ActionText { get; }
+
+    /// <summary>Navega a la página indicada sin ejecutar cambios.</summary>
+    public RelayCommand ActionCommand { get; }
 }

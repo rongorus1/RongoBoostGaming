@@ -5,7 +5,8 @@
     Se mantienen deliberadamente mínimas: sin analizadores ni paquetes externos.
   -->
   <PropertyGroup>
-    <Version>1.9.1</Version>
+    <!-- 1.10.0 en desarrollo: no es una version publicada. -->
+    <Version>1.10.0</Version>
     <Authors>Rongorus</Authors>
     <Company>Rongorus</Company>
     <Product>RongoBoost</Product>

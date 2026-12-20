@@ -18,6 +18,9 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 [![Telemetría](https://img.shields.io/badge/telemetr%C3%ADa-ninguna-success)](PRIVACY.md)
 [![Red](https://img.shields.io/badge/red-solo%20actualizaciones-success)](PRIVACY.md)
 
+> **En desarrollo:** este árbol prepara la **1.10.0**, que **no está publicada**
+> (sin release, tag ni binarios). La última release publicada es la **1.9.1**.
+
 <img src="docs/assets/screenshots/limpiar.png" alt="Pantalla Limpiar con el análisis y la simulación activa" width="880">
 
 </div>
@@ -30,6 +33,13 @@ La app mide, te enseña el plan y espera tu decisión. Nada se borra solo.
 | **Diagnóstico.** CPU, placa, GPU y familia de chipset con datos locales; controladores a revisar por problema, driver genérico o antigüedad; enlaces oficiales y redistribuibles. Solo lectura. | **Recomendaciones.** Trece reglas del equipo con fuente, riesgo y reversibilidad, más una nota sobre la herramienta externa WinUtil. Ninguna promete FPS y ninguna se aplica sola. |
 | **Actualizaciones.** Aviso al arrancar y botón «Actualizar»: descarga el ZIP de la release de GitHub, verifica su SHA-256 y reinicia. | **Tema claro y oscuro.** Cambio en caliente desde Ajustes, con la paleta clara medida para no perder contraste. |
 | **Historial.** Cada pasada en CSV y un log por ejecución, en `%LOCALAPPDATA%\RongoBoostApp`. | **Ajustes.** Datos locales y dos fondos de escritorio de marca, con restauración del anterior. |
+
+### En desarrollo (1.10.0, sin publicar)
+
+- **Perfiles de limpieza** Esencial, Gaming, Streaming y Personalizado, con perfiles propios en JSON local y las mismas guardas de plan.
+- **Inicio «Listo para jugar»**: seis comprobaciones en Correcto / Revisar / Sin datos, sin puntuación y sin consultar la red.
+- **Informe diagnóstico local** HTML + JSON versionado, con vista previa y privacidad por defecto (interfaz integrada en Diagnóstico, pendiente de validación manual).
+- **Diagnóstico y reparación de Windows Update**: lectura de eventos y CBS/CSI, clasificación, prerrequisitos, plan en escalera con DryRun, respaldos `.old-<fecha>` y confirmación por paso (interfaz integrada en Diagnóstico, pendiente de validación manual). Sin descargas ni cambios de políticas o registro de Windows Update.
 
 ## Cómo funciona
 
@@ -112,6 +122,7 @@ no se ha modificado nada por el camino.
 | **1.8.5** | La caché conserva los assets: el plan de actualización sobrevive a un 304 o un 429. | Publicada |
 | **1.9.0** | Diagnóstico por hardware: CPU, placa, GPU y chipset; controladores a revisar con fuentes oficiales. | Publicada |
 | **1.9.1** | Conteo completo de drivers, deduplicación de pnputil y GPU de fabricante no reconocido en Medium. | Publicada |
+| **1.10.0** | Perfiles de limpieza, «Listo para jugar», informe local y diagnóstico/reparación de Windows Update (interfaz integrada, pendiente de validación manual). | En desarrollo — no publicada |
 
 El detalle vive en [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -143,7 +154,7 @@ RongoBoostApp/
 ├─ src/
 │  ├─ RongoBoost.Core/        # net10.0 · motor, guardas y diagnósticos (sin UI)
 │  └─ RongoBoost.App/         # net10.0-windows · WPF, MVVM y CLI
-├─ tests/RongoBoost.SelfTest/ # net10.0 · 670 comprobaciones, sin frameworks
+├─ tests/RongoBoost.SelfTest/ # net10.0 · 1026 comprobaciones, sin frameworks
 ├─ assets/                    # icono y material de marca
 ├─ docs/                      # arquitectura, seguridad, release, ADR y wiki
 ├─ build/                     # build.ps1 y publish.ps1

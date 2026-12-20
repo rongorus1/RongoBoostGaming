@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:diag="clr-namespace:RongoBoost.Core.Diagnostics;assembly=RongoBoost.Core"
+             xmlns:wu="clr-namespace:RongoBoost.Core.WindowsUpdate;assembly=RongoBoost.Core"
              Background="Transparent">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
@@ -119,6 +120,38 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+
+        <!-- Semaforo de Windows Update: verde, ambar o rojo segun el diagnostico. -->
+        <Style x:Key="UpdateLightBadge" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge.Neutral}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding UpdateLight}" Value="{x:Static wu:UpdateTrafficLight.Ok}">
+                    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                    <Setter Property="BorderBrush" Value="#6638E07B" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding UpdateLight}" Value="{x:Static wu:UpdateTrafficLight.Warning}">
+                    <Setter Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
+                    <Setter Property="BorderBrush" Value="#66E3B341" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding UpdateLight}" Value="{x:Static wu:UpdateTrafficLight.Critical}">
+                    <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
+                    <Setter Property="BorderBrush" Value="#66E5534B" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="UpdateLightText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Neutral}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding UpdateLight}" Value="{x:Static wu:UpdateTrafficLight.Ok}">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding UpdateLight}" Value="{x:Static wu:UpdateTrafficLight.Warning}">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding UpdateLight}" Value="{x:Static wu:UpdateTrafficLight.Critical}">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
 
     <StackPanel MaxWidth="920" HorizontalAlignment="Stretch">
@@ -149,6 +182,10 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Content="Exportar informe"
+                                Command="{Binding ExportReportCommand}"
+                                ToolTip="Abre la vista previa del informe diagnóstico; solo guarda si eliges la ruta."
+                                Margin="0,0,8,0" />
                         <Button Content="Catálogo de Windows Update"
                                 Command="{Binding OpenCatalogCommand}"
                                 Margin="0,0,8,0" />
@@ -234,6 +271,126 @@
                            Text="{Binding NotesText}"
                            Margin="0,12,0,0"
                            Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+        </Border>
+
+        <!-- ======================== Windows Update ======================== -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.H2}"
+                                       Text="Windows Update"
+                                       VerticalAlignment="Center" />
+                            <Border Style="{StaticResource UpdateLightBadge}" Margin="12,0,0,0">
+                                <TextBlock Style="{StaticResource UpdateLightText}"
+                                           Text="{Binding UpdateBadgeText}" />
+                            </Border>
+                            <Border Style="{StaticResource Badge.Neutral}" Margin="8,0,0,0">
+                                <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="Solo lectura" />
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,6,0,0"
+                                    Visibility="{Binding HasUpdateAnalysis, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="Último análisis: " />
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding UpdateAnalyzedAtText}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Content="Analizar Windows Update"
+                                Command="{Binding AnalyzeUpdatesCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Ver plan de reparación"
+                                Command="{Binding OpenRepairPlanCommand}"
+                                MinWidth="160" />
+                    </StackPanel>
+                </Grid>
+
+                <ProgressBar IsIndeterminate="True"
+                             Margin="0,12,0,0"
+                             Visibility="{Binding IsAnalyzingUpdates, Converter={StaticResource BoolToVis}}" />
+
+                <Border Background="{DynamicResource Brush.DangerSoft}"
+                        BorderBrush="#66E5534B"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,9"
+                        Margin="0,12,0,0"
+                        Visibility="{Binding HasUpdateError, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding UpdateErrorText}"
+                               Foreground="{DynamicResource Brush.Danger}"
+                               FontSize="12"
+                               TextWrapping="Wrap" />
+                </Border>
+
+                <TextBlock Margin="0,12,0,0"
+                           FontSize="13"
+                           Foreground="{DynamicResource Brush.Text}"
+                           TextWrapping="Wrap"
+                           LineHeight="20"
+                           Text="{Binding UpdateSummaryText}" />
+
+                <Border Style="{StaticResource Divider}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Text.Label}"
+                               Text="ÚLTIMA INSTALACIÓN" Margin="0,0,0,10" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Text.Body}"
+                               Text="{Binding UpdateLastInstalledText}"
+                               Foreground="{DynamicResource Brush.Text}" Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Text.Label}"
+                               Text="ERROR REPETIDO" Margin="0,0,0,10" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Text.Body}"
+                               Text="{Binding UpdateErrorValueText}" Margin="0,0,0,10" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource Text.Label}"
+                               Text="CAUSA PROBABLE" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Text.Body}"
+                               Text="{Binding UpdateCauseText}" />
+                </Grid>
+
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Margin="0,12,0,0"
+                           Text="{Binding UpdateNotesText}"
+                           Visibility="{Binding HasUpdateNotes, Converter={StaticResource BoolToVis}}" />
+
+                <Border Background="{DynamicResource Brush.BackgroundAlt}"
+                        BorderBrush="{DynamicResource Brush.Border}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,9"
+                        Margin="0,12,0,0"
+                        Visibility="{Binding HasUpdateEvidence, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Label}" Text="EVIDENCIAS LOCALES" />
+                        <TextBlock Style="{StaticResource Text.Caption}"
+                                   Margin="0,4,0,0"
+                                   Text="{Binding UpdateEvidenceText}" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Margin="0,12,0,0"
+                           Text="Analizar el historial y abrir el plan no modifica el equipo ni pide administrador. La reparación solo se ejecuta si confirmas cada paso en su ventana y Windows solicita UAC." />
             </StackPanel>
         </Border>
 

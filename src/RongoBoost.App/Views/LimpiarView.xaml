@@ -7,6 +7,115 @@
         <conv:BytesToTextConverter x:Key="BytesToText" />
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
+        <!-- Selector de perfil: usa los mismos pinceles del tema que el resto
+             de la página y funciona con ratón y teclado. -->
+        <Style x:Key="Profile.ComboItem" TargetType="{x:Type ComboBoxItem}">
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="6">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.SurfaceHover}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Selection}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.SelectionText}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Profile.Combo" TargetType="{x:Type ComboBox}">
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            <Setter Property="Background" Value="{DynamicResource Brush.BackgroundAlt}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.ControlBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="MaxDropDownHeight" Value="280" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+                        <Grid>
+                            <ToggleButton Focusable="False"
+                                          ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                        <Border x:Name="Chrome"
+                                                Background="{DynamicResource Brush.BackgroundAlt}"
+                                                BorderBrush="{DynamicResource Brush.ControlBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ContentPresenter Grid.Column="0"
+                                                                  Margin="11,7"
+                                                                  VerticalAlignment="Center"
+                                                                  HorizontalAlignment="Left"
+                                                                  Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
+                                                                  ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
+                                                                  ContentStringFormat="{Binding SelectionBoxItemStringFormat, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="&#xE70D;"
+                                                           FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="11"
+                                                           Margin="0,0,12,0"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource Brush.TextSecondary}" />
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Slide">
+                                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                        Margin="0,4,0,0"
+                                        Padding="4"
+                                        Background="{DynamicResource Brush.Surface}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Casilla de selección de fila, acorde al tema oscuro. -->
         <Style x:Key="RowCheck" TargetType="{x:Type CheckBox}">
             <Setter Property="Cursor" Value="Hand" />
@@ -163,6 +272,137 @@
                 <TextBlock Style="{StaticResource Text.Caption}"
                            Text="{Binding DryRunWarning}"
                            Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- ======================= Perfiles de limpieza ==================== -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.H2}" Text="Perfil de limpieza" />
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Margin="0,6,0,0"
+                           Text="Elige un perfil para marcar sus grupos. Elegir un perfil solo cambia la selección: no analiza ni limpia por sí solo. Después revisa la tabla, simula y, si todo cuadra, limpia." />
+
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Style="{StaticResource Text.Label}"
+                               Text="PERFIL"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0" />
+
+                    <ComboBox Grid.Column="1"
+                              Style="{StaticResource Profile.Combo}"
+                              ItemContainerStyle="{StaticResource Profile.ComboItem}"
+                              ItemsSource="{Binding Profiles}"
+                              SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                              DisplayMemberPath="Name"
+                              IsEnabled="{Binding CanEditProfiles}"
+                              AutomationProperties.Name="Perfil de limpieza"
+                              ToolTip="Elige un perfil integrado o uno de tus perfiles guardados" />
+                </Grid>
+
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Text="{Binding SelectedProfileDescription}"
+                           Margin="0,8,0,0" />
+
+                <Border Margin="0,10,0,0"
+                        CornerRadius="8"
+                        BorderThickness="1"
+                        Padding="12,9"
+                        Visibility="{Binding HasProfileMessage, Converter={StaticResource BoolToVis}}">
+                    <Border.Style>
+                        <Style TargetType="{x:Type Border}">
+                            <Setter Property="Background" Value="{DynamicResource Brush.BackgroundAlt}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ProfileMessageIsError}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
+                                    <Setter Property="BorderBrush" Value="#66E5534B" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding ProfileMessage}"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ProfileMessageIsError}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Border>
+
+                <Border Style="{StaticResource Divider}" />
+
+                <TextBlock Style="{StaticResource Text.Label}" Text="PERFILES PERSONALIZADOS" />
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Margin="0,4,0,0"
+                           Text="Guarda la selección actual con un nombre (máximo 40 caracteres). Elige un perfil guardado en el selector para actualizarlo o eliminarlo." />
+
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Grid.Column="0" Margin="0,0,10,0">
+                        <TextBox Text="{Binding CustomProfileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding CanEditProfiles}"
+                                 MaxLength="40"
+                                 Padding="10,8"
+                                 AutomationProperties.Name="Nombre del perfil personalizado" />
+                        <TextBlock Text="Nombre del perfil (p. ej. «Mi PC de trabajo»)"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                   Opacity="0.7">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CustomProfileName}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+
+                    <Button Grid.Column="1"
+                            Content="Guardar perfil"
+                            Command="{Binding SaveProfileCommand}"
+                            IsEnabled="{Binding CanEditProfiles}"
+                            ToolTip="Guarda la selección actual como un perfil personalizado nuevo"
+                            Margin="0,0,8,0" />
+                    <Button Grid.Column="2"
+                            Content="Actualizar"
+                            Command="{Binding UpdateProfileCommand}"
+                            IsEnabled="{Binding CanUpdateProfile}"
+                            ToolTip="Actualiza el perfil personalizado seleccionado con la selección actual"
+                            Margin="0,0,8,0" />
+                    <Button Grid.Column="3"
+                            Content="Eliminar"
+                            Style="{StaticResource Button.Danger}"
+                            Command="{Binding DeleteProfileCommand}"
+                            IsEnabled="{Binding CanDeleteProfile}"
+                            ToolTip="Elimina el perfil personalizado seleccionado" />
+                </Grid>
             </StackPanel>
         </Border>
 

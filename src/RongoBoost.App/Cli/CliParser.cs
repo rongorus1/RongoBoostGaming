@@ -1,5 +1,6 @@
 using RongoBoost.Core.Health;
 using RongoBoost.Core.Settings;
+using RongoBoost.Core.WindowsUpdate;
 
 namespace RongoBoost.App.Cli;
 
@@ -51,7 +52,8 @@ public sealed record CliParseResult(
     CliOptions? Options = null,
     string? Error = null,
     HealthCliRequest? Health = null,
-    bool CheckUpdates = false)
+    bool CheckUpdates = false,
+    WindowsUpdateCliRequest? WindowsUpdateRepair = null)
 {
     /// <summary>No se pidió ejecución: toca mostrar la interfaz.</summary>
     public static CliParseResult NoRequest() => new(CliParseStatus.None);
@@ -69,6 +71,14 @@ public sealed record CliParseResult(
     /// </summary>
     public static CliParseResult ValidCheckUpdates() =>
         new(CliParseStatus.Valid, CheckUpdates: true);
+
+    /// <summary>
+    /// Petición válida de reparación de Windows Update. El contrato completo
+    /// (lista blanca de ids y rutas permitidas) vive en
+    /// <see cref="WindowsUpdateCliParser"/>.
+    /// </summary>
+    public static CliParseResult ValidWindowsUpdateRepair(WindowsUpdateCliRequest request) =>
+        new(CliParseStatus.Valid, WindowsUpdateRepair: request);
 
     /// <summary>Petición mal formada; el mensaje explica qué falta o sobra.</summary>
     public static CliParseResult Invalid(string error) => new(CliParseStatus.Invalid, Error: error);
@@ -117,6 +127,21 @@ public static class CliParser
                 ? CliParseResult.ValidCheckUpdates()
                 : CliParseResult.Invalid(
                     $"{UpdateCheckCli.Argument} no se combina con otros argumentos.");
+        }
+
+        // La reparacion de Windows Update tiene su propio contrato estricto
+        // (lista blanca de pasos y rutas bajo windows-update). Se detecta antes
+        // que salud para no mezclar modos.
+        if (args.Contains(WindowsUpdateCliParser.RepairArgument, StringComparer.Ordinal))
+        {
+            var repair = WindowsUpdateCliParser.Parse(args);
+            return repair.Status switch
+            {
+                WindowsUpdateCliStatus.Valid => CliParseResult.ValidWindowsUpdateRepair(repair.Request!),
+                WindowsUpdateCliStatus.None => CliParseResult.NoRequest(),
+                _ => CliParseResult.Invalid(
+                    repair.Error ?? "Solicitud de reparación de Windows Update no válida."),
+            };
         }
 
         // El modo salud tiene su propio contrato y su propia lista blanca. Se

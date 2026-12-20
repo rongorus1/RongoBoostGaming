@@ -909,6 +909,47 @@ No se encontro ningun dispositivo en el sistema.
                     .OrderBy(severity => (int)severity)),
             string.Join(",", reviews.Select(review => review.Severity)));
 
+        // Frontera de antiguedad: criterio de revision de controladores de 1095
+        // dias (3 anos); el motor de frescura usa 365 dias y la revision 1095.
+        var atBoundary = DriverReviewPolicy.Build(
+            new[]
+            {
+                ReviewRow(
+                    "Display",
+                    "GPU en el limite",
+                    "NVIDIA",
+                    "1.0.0.0",
+                    FixedNow.AddDays(-DriverReviewPolicy.MaxDriverAgeDays),
+                    DriverImportance.Critical),
+            },
+            FixedNow);
+        var overBoundary = DriverReviewPolicy.Build(
+            new[]
+            {
+                ReviewRow(
+                    "Display",
+                    "GPU pasada la frontera",
+                    "NVIDIA",
+                    "1.0.0.0",
+                    FixedNow.AddDays(-(DriverReviewPolicy.MaxDriverAgeDays + 1)),
+                    DriverImportance.Critical),
+            },
+            FixedNow);
+
+        check(
+            "Diagnostics: la antiguedad de revision usa 1095 dias y no marca 1095 exactos",
+            DriverReviewPolicy.MaxDriverAgeDays == 1095 &&
+            atBoundary.Count == 0,
+            $"umbral={DriverReviewPolicy.MaxDriverAgeDays} enFrontera={atBoundary.Count}");
+
+        check(
+            "Diagnostics: 1096 dias en clase importante es Medium con aviso de revisar",
+            overBoundary.Count == 1 &&
+            overBoundary[0].Severity == DriverReviewSeverity.Medium &&
+            overBoundary[0].Reason.Contains("3 años", StringComparison.Ordinal) &&
+            overBoundary[0].Reason.Contains("revisar", StringComparison.Ordinal),
+            overBoundary.FirstOrDefault()?.Reason ?? "(sin review)");
+
         // El tope por clase deja 12 filas visibles, pero los reviews se
         // calculan sobre las 15 para no perder las ocultas.
         var instances = Enumerable.Range(0, 15)

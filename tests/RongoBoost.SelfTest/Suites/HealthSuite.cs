@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using RongoBoost.Core.Diagnostics;
 using RongoBoost.Core.Health;
 
 namespace RongoBoost.SelfTest;
@@ -46,11 +47,40 @@ public static class HealthSuite
         ArgumentNullException.ThrowIfNull(check);
 
         RunCatalog(check);
+        RunHostIdentity(check);
         RunCliParsing(check);
         RunJsonAndStore(check);
         RunStorePathGuard(check);
         RunRunner(check);
         RunSplitter(check);
+    }
+
+    private static void RunHostIdentity(Action<string, bool, string?> check)
+    {
+        check(
+            "Health host: acepta el artefacto publicado RongoBoost.exe y el desarrollo RongoBoost.App.exe",
+            HealthHostIdentity.IsAcceptedExecutable(@"C:\Apps\RongoBoost\RongoBoost.exe") &&
+            HealthHostIdentity.IsAcceptedExecutable(@"C:\repo\bin\Debug\net10.0-windows\RongoBoost.App.exe") &&
+            HealthHostIdentity.IsAcceptedExecutable("RongoBoost.exe") &&
+            HealthHostIdentity.IsAcceptedExecutable("rongoboost.app.EXE"),
+            "RongoBoost.exe y RongoBoost.App.exe");
+
+        check(
+            "Health host: rechaza hosts ajenos, extensiones raras y rutas vacias",
+            !HealthHostIdentity.IsAcceptedExecutable(null) &&
+            !HealthHostIdentity.IsAcceptedExecutable(string.Empty) &&
+            !HealthHostIdentity.IsAcceptedExecutable("   ") &&
+            !HealthHostIdentity.IsAcceptedExecutable(@"C:\tools\dotnet.exe") &&
+            !HealthHostIdentity.IsAcceptedExecutable(@"C:\repo\RongoBoost.SelfTest.exe") &&
+            !HealthHostIdentity.IsAcceptedExecutable(@"C:\repo\RongoBoost.App.exe.bak") &&
+            !HealthHostIdentity.IsAcceptedExecutable(@"C:\repo\RongoBoost"),
+            "hosts ajenos rechazados");
+
+        check(
+            "Health host: los nombres aceptados no dependen de la carpeta",
+            HealthHostIdentity.IsAcceptedExecutable(@"D:\release\dist\RongoBoost.exe") &&
+            HealthHostIdentity.IsAcceptedExecutable(@"\\equipo\carpeta\RongoBoost.exe"),
+            "rutas variadas");
     }
 
     private static void RunCatalog(Action<string, bool, string?> check)

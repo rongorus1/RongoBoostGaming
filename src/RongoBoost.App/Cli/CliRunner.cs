@@ -64,6 +64,11 @@ public static class CliRunner
             return RunUpdateCheck();
         }
 
+        if (request.Status == CliParseStatus.Valid && request.WindowsUpdateRepair is not null)
+        {
+            return WindowsUpdateRepairLauncher.Run(request.WindowsUpdateRepair);
+        }
+
         if (request.Status == CliParseStatus.Valid && request.Health is not null)
         {
             return HealthLauncher.Run(request.Health);

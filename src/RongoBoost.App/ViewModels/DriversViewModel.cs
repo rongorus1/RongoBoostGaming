@@ -4,7 +4,12 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Windows.Data;
 using RongoBoost.App.Mvvm;
+using RongoBoost.App.Services;
 using RongoBoost.Core.Diagnostics;
+using RongoBoost.Core.Health;
+using RongoBoost.Core.Reporting;
+using RongoBoost.Core.Services;
+using RongoBoost.Core.WindowsUpdate;
 
 namespace RongoBoost.App.ViewModels;
 
@@ -21,16 +26,21 @@ public sealed class DriversViewModel : PageViewModel
 {
     /// <summary>
     /// Dias a partir de los cuales un driver se marca como antiguo: 1095, es
-    /// decir, 3 anos. Coincide con <c>DriverReviewPolicy.MaxDriverAgeDays</c>:
-    /// la fecha es una senal para revisar, nunca una prueba de que exista una
-    /// version nueva.
+    /// decir, 3 anos. Comparte la constante con
+    /// <see cref="DriverReviewPolicy.MaxDriverAgeDays"/> y el motor de
+    /// recomendaciones: la fecha es una senal para revisar, nunca una prueba de
+    /// que exista una version nueva.
     /// </summary>
-    public const int StaleDriverDays = 1095;
+    public const int StaleDriverDays = DriverReviewPolicy.MaxDriverAgeDays;
 
     private const string MissingValue = "—";
     private const string UnknownValue = "Desconocido";
 
     private readonly ISystemDiagnostics _diagnostics;
+    private readonly AppServices? _services;
+    private readonly SharedCaptureSession? _capture;
+    private readonly WindowsUpdateAnalysisService _updateAnalysis;
+    private readonly DiagnosticReportExporter _reportExporter;
     private readonly ObservableCollection<DriverRow> _drivers = new();
     private readonly ListCollectionView _driversView;
 
@@ -49,6 +59,21 @@ public sealed class DriversViewModel : PageViewModel
     private string _reviewCountText = "Sin analizar";
     private bool _hasSnapshot;
 
+    private bool _isAnalyzingUpdates;
+    private bool _hasUpdateAnalysis;
+    private string? _updateErrorText;
+    private UpdateTrafficLight _updateLight = UpdateTrafficLight.Unknown;
+    private string _updateBadgeText = "Sin analizar";
+    private string _updateSummaryText =
+        "Sin analizar. Pulsa «Analizar» para revisar Windows Update (solo lectura).";
+    private string _updateLastInstalledText = "Sin datos";
+    private string _updateErrorValueText = "Sin datos";
+    private string _updateCauseText = "Sin datos";
+    private string _updateNotesText = "Sin datos";
+    private string _updateEvidenceText = string.Empty;
+    private string _updateAnalyzedAtText = string.Empty;
+    private WindowsUpdateAnalysisResult? _updateAnalysisResult;
+
     /// <summary>
     /// Crea la pagina. Si no se inyecta un servicio de diagnostico se usa el
     /// real del equipo (<see cref="SystemDiagnostics"/>), igual que el resto de
@@ -57,16 +82,43 @@ public sealed class DriversViewModel : PageViewModel
     /// <param name="diagnostics">
     /// Fuente del diagnostico; las pruebas pueden sustituirla por datos fijos.
     /// </param>
-    public DriversViewModel(ISystemDiagnostics? diagnostics = null)
+    /// <param name="capture">
+    /// Captura compartida de la sesion (diagnostico y hechos). Si no se aporta,
+    /// se recupera la de <see cref="AppServices"/> cuando el diagnostico
+    /// recibido es el de la sesion.
+    /// </param>
+    /// <param name="updateAnalysis">
+    /// Analisis de solo lectura de Windows Update; inyectable para pruebas.
+    /// </param>
+    /// <param name="reportExporter">
+    /// Exportador del informe diagnostico; inyectable para pruebas.
+    /// </param>
+    /// <param name="services">
+    /// Servicios de la sesion; normalmente se resuelven a partir de la captura.
+    /// </param>
+    public DriversViewModel(
+        ISystemDiagnostics? diagnostics = null,
+        SharedCaptureSession? capture = null,
+        WindowsUpdateAnalysisService? updateAnalysis = null,
+        DiagnosticReportExporter? reportExporter = null,
+        AppServices? services = null)
         : base(
             "Diagnóstico",
-            "Drivers y redistribuibles, sin tocar nada",
-            "Inventario de solo lectura de los drivers instalados y de los " +
-            "redistribuibles que suelen pedir los juegos. Rongo no instala, no " +
-            "descarga y no modifica el registro: solo muestra lo que Windows " +
-            "declara.")
+            "Drivers, actualizaciones de Windows y redistribuibles, sin tocar nada",
+            "Inventario de solo lectura de los drivers instalados, estado de " +
+            "Windows Update y redistribuibles que suelen pedir los juegos. Rongo " +
+            "no instala ni descarga nada por su cuenta: analizar, ver el plan, " +
+            "simularlo o exportar el informe no modifica el equipo; solo la " +
+            "reparación confirmada paso a paso pide UAC.")
     {
-        _diagnostics = diagnostics ?? new SystemDiagnostics();
+        ISystemDiagnostics resolvedDiagnostics = diagnostics
+            ?? (ISystemDiagnostics?)capture?.Diagnostics
+            ?? new SystemDiagnostics();
+        _diagnostics = resolvedDiagnostics;
+        _services = services ?? AppServices.TryResolveForDiagnostics(resolvedDiagnostics);
+        _capture = capture ?? _services?.Capture;
+        _updateAnalysis = updateAnalysis ?? new WindowsUpdateAnalysisService();
+        _reportExporter = reportExporter ?? new DiagnosticReportExporter();
 
         _driversView = (ListCollectionView)CollectionViewSource.GetDefaultView(_drivers);
         _driversView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(DriverRow.Class)));
@@ -76,8 +128,13 @@ public sealed class DriversViewModel : PageViewModel
             new SortDescription(nameof(DriverRow.Name), ListSortDirection.Ascending));
         _driversView.Filter = MatchesFilter;
 
-        AnalyzeCommand = new AsyncRelayCommand(ReloadAsync, () => !IsLoading);
+        AnalyzeCommand = new AsyncRelayCommand(() => ReloadAsync(refresh: true), () => !IsLoading);
         OpenCatalogCommand = new RelayCommand(() => OpenDownload(CatalogUrl));
+        AnalyzeUpdatesCommand = new AsyncRelayCommand(AnalyzeWindowsUpdateAsync, () => !IsAnalyzingUpdates);
+        OpenRepairPlanCommand = new AsyncRelayCommand(
+            OpenRepairPlanAsync,
+            () => _updateAnalysisResult is not null && !IsAnalyzingUpdates);
+        ExportReportCommand = new RelayCommand(OpenReport, () => HasSnapshot);
         Runtimes = new ObservableCollection<RuntimeRow>();
     }
 
@@ -170,6 +227,146 @@ public sealed class DriversViewModel : PageViewModel
 
     /// <summary>True si la captura dejo avisos que conviene mostrar.</summary>
     public bool HasNotes => !string.IsNullOrWhiteSpace(NotesText);
+
+    // -----------------------------------------------------------------
+    // Windows Update (solo lectura)
+    // -----------------------------------------------------------------
+
+    /// <summary>True mientras se analiza el historial de Windows Update.</summary>
+    public bool IsAnalyzingUpdates
+    {
+        get => _isAnalyzingUpdates;
+        private set
+        {
+            if (!SetProperty(ref _isAnalyzingUpdates, value))
+            {
+                return;
+            }
+
+            RelayCommand.RaiseCanExecuteChanged();
+        }
+    }
+
+    /// <summary>True si ya se aplico al menos un analisis de Windows Update.</summary>
+    public bool HasUpdateAnalysis => _hasUpdateAnalysis;
+
+    /// <summary>Ultimo fallo no bloqueante del analisis de Windows Update.</summary>
+    public string? UpdateErrorText
+    {
+        get => _updateErrorText;
+        private set
+        {
+            if (SetProperty(ref _updateErrorText, value))
+            {
+                OnPropertyChanged(nameof(HasUpdateError));
+            }
+        }
+    }
+
+    /// <summary>True si el analisis de Windows Update dejo un error que mostrar.</summary>
+    public bool HasUpdateError => !string.IsNullOrWhiteSpace(UpdateErrorText);
+
+    /// <summary>Semaforo del diagnostico de Windows Update.</summary>
+    public UpdateTrafficLight UpdateLight
+    {
+        get => _updateLight;
+        private set => SetProperty(ref _updateLight, value);
+    }
+
+    /// <summary>Etiqueta corta del semaforo de Windows Update.</summary>
+    public string UpdateBadgeText
+    {
+        get => _updateBadgeText;
+        private set => SetProperty(ref _updateBadgeText, value);
+    }
+
+    /// <summary>Resumen legible del diagnostico de Windows Update.</summary>
+    public string UpdateSummaryText
+    {
+        get => _updateSummaryText;
+        private set => SetProperty(ref _updateSummaryText, value);
+    }
+
+    /// <summary>Ultima actualizacion instalada correctamente, con su fecha.</summary>
+    public string UpdateLastInstalledText
+    {
+        get => _updateLastInstalledText;
+        private set => SetProperty(ref _updateLastInstalledText, value);
+    }
+
+    /// <summary>Codigo de error repetido, "Ninguno" o "Sin datos".</summary>
+    public string UpdateErrorValueText
+    {
+        get => _updateErrorValueText;
+        private set => SetProperty(ref _updateErrorValueText, value);
+    }
+
+    /// <summary>Causa probable del fallo de Windows Update.</summary>
+    public string UpdateCauseText
+    {
+        get => _updateCauseText;
+        private set => SetProperty(ref _updateCauseText, value);
+    }
+
+    /// <summary>Notas de degradacion parcial o limites del diagnostico.</summary>
+    public string UpdateNotesText
+    {
+        get => _updateNotesText;
+        private set
+        {
+            if (SetProperty(ref _updateNotesText, value))
+            {
+                OnPropertyChanged(nameof(HasUpdateNotes));
+            }
+        }
+    }
+
+    /// <summary>True si hay notas del diagnostico de Windows Update.</summary>
+    public bool HasUpdateNotes => !string.IsNullOrWhiteSpace(UpdateNotesText);
+
+    /// <summary>Evidencias locales que respaldan la causa, una por linea.</summary>
+    public string UpdateEvidenceText
+    {
+        get => _updateEvidenceText;
+        private set
+        {
+            if (SetProperty(ref _updateEvidenceText, value))
+            {
+                OnPropertyChanged(nameof(HasUpdateEvidence));
+            }
+        }
+    }
+
+    /// <summary>True si hay evidencias locales que mostrar.</summary>
+    public bool HasUpdateEvidence => !string.IsNullOrWhiteSpace(UpdateEvidenceText);
+
+    /// <summary>Instante del ultimo analisis de Windows Update, en formato local.</summary>
+    public string UpdateAnalyzedAtText
+    {
+        get => _updateAnalyzedAtText;
+        private set => SetProperty(ref _updateAnalyzedAtText, value);
+    }
+
+    /// <summary>Analiza en segundo plano el historial de Windows Update (solo lectura).</summary>
+    public AsyncRelayCommand AnalyzeUpdatesCommand { get; }
+
+    /// <summary>Abre el plan de reparacion en una ventana aparte; no ejecuta nada.</summary>
+    public AsyncRelayCommand OpenRepairPlanCommand { get; }
+
+    /// <summary>Abre el informe diagnostico en una ventana aparte sin escribir archivos.</summary>
+    public RelayCommand ExportReportCommand { get; }
+
+    /// <summary>
+    /// Muestra la ventana del plan de reparacion. La conecta la vista; sin ella
+    /// no se abre nada y el comando informa del error.
+    /// </summary>
+    public Action<WindowsUpdatePlanViewModel>? ShowRepairPlan { get; set; }
+
+    /// <summary>
+    /// Muestra la ventana del informe diagnostico. La conecta la vista; sin
+    /// ella no se abre nada y el comando informa del error.
+    /// </summary>
+    public Action<DiagnosticReportViewModel>? ShowReport { get; set; }
 
     // -----------------------------------------------------------------
     // Drivers
@@ -269,7 +466,13 @@ public sealed class DriversViewModel : PageViewModel
     public bool IsLoading
     {
         get => _isLoading;
-        private set => SetProperty(ref _isLoading, value);
+        private set
+        {
+            if (SetProperty(ref _isLoading, value))
+            {
+                RelayCommand.RaiseCanExecuteChanged();
+            }
+        }
     }
 
     /// <summary>True cuando ya se aplico al menos una captura.</summary>
@@ -307,13 +510,177 @@ public sealed class DriversViewModel : PageViewModel
     // Ciclo de vida
     // -----------------------------------------------------------------
 
-    /// <summary>Carga la primera captura al entrar en la pagina.</summary>
-    public Task LoadAsync() => ReloadAsync();
+    /// <summary>
+    /// Carga la captura al entrar en la pagina. Reutiliza la captura compartida
+    /// de la sesion si Inicio o Recomendaciones ya la pidieron. El analisis de
+    /// Windows Update se lanza en paralelo y no bloquea la carga del
+    /// diagnostico de drivers.
+    /// </summary>
+    public Task LoadAsync()
+    {
+        _ = AnalyzeWindowsUpdateAsync();
+        return ReloadAsync(refresh: false);
+    }
 
     /// <summary>Tecla F5: repite el diagnostico completo.</summary>
-    public override Task RefreshAsync() => ReloadAsync();
+    public override Task RefreshAsync()
+    {
+        _ = AnalyzeWindowsUpdateAsync();
+        return ReloadAsync(refresh: true);
+    }
 
-    private async Task ReloadAsync()
+    private async Task AnalyzeWindowsUpdateAsync()
+    {
+        if (IsAnalyzingUpdates)
+        {
+            return;
+        }
+
+        IsAnalyzingUpdates = true;
+        UpdateErrorText = null;
+
+        try
+        {
+            // La lectura de eventos, CBS y espacio en disco es lenta y de solo
+            // lectura: se ejecuta en un hilo de fondo y no toca nada.
+            var result = await Task.Run(_updateAnalysis.Analyze).ConfigureAwait(true);
+            ApplyUpdateAnalysis(result);
+        }
+        catch (Exception ex)
+        {
+            // El contrato de Core degrada por fuente, pero la tarjeta nunca
+            // debe tumbar la pagina por un fallo inesperado.
+            UpdateErrorText = "No se pudo analizar Windows Update: " + ex.Message;
+        }
+        finally
+        {
+            IsAnalyzingUpdates = false;
+            RelayCommand.RaiseCanExecuteChanged();
+        }
+    }
+
+    private void ApplyUpdateAnalysis(WindowsUpdateAnalysisResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        var diagnosis = result.Diagnosis;
+        _updateAnalysisResult = result;
+        _hasUpdateAnalysis = true;
+
+        UpdateLight = diagnosis.TrafficLight;
+        UpdateBadgeText = diagnosis.TrafficLight switch
+        {
+            UpdateTrafficLight.Ok => "Al día",
+            UpdateTrafficLight.Warning => "Fallo puntual",
+            UpdateTrafficLight.Critical => "Fallo crónico",
+            _ => "Sin datos",
+        };
+        UpdateSummaryText = string.IsNullOrWhiteSpace(diagnosis.Summary)
+            ? "Sin datos: no se pudo leer el historial de Windows Update."
+            : diagnosis.Summary;
+        UpdateLastInstalledText = FormatLastInstalled(diagnosis);
+        UpdateErrorValueText = diagnosis.RepeatedErrorText ??
+            (diagnosis.Pattern == UpdateFailurePattern.NoFailures ? "Ninguno" : "Sin datos");
+        UpdateCauseText = string.IsNullOrWhiteSpace(diagnosis.CauseDescription)
+            ? "Sin datos"
+            : diagnosis.CauseDescription;
+        UpdateNotesText = diagnosis.Notes.Count == 0
+            ? string.Empty
+            : string.Join(" ", diagnosis.Notes);
+        UpdateEvidenceText = diagnosis.Evidence.Count == 0
+            ? string.Empty
+            : string.Join(
+                Environment.NewLine,
+                diagnosis.Evidence.Select(item => "• " + item.Source + ": " + item.Text));
+        UpdateAnalyzedAtText = result.AnalyzedAt
+            .ToLocalTime()
+            .ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+
+        OnPropertyChanged(nameof(HasUpdateAnalysis));
+        RelayCommand.RaiseCanExecuteChanged();
+    }
+
+    private static string FormatLastInstalled(WindowsUpdateDiagnosisReport diagnosis)
+    {
+        if (string.IsNullOrWhiteSpace(diagnosis.LastInstalledUpdate))
+        {
+            return "Sin datos";
+        }
+
+        var title = diagnosis.LastInstalledUpdate.Trim();
+        if (diagnosis.LastInstalledAtUtc is DateTimeOffset installed)
+        {
+            title += " · " + installed
+                .ToLocalTime()
+                .ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+        }
+
+        return title;
+    }
+
+    private Task OpenRepairPlanAsync()
+    {
+        var analysis = _updateAnalysisResult;
+        if (analysis is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var show = ShowRepairPlan;
+        if (show is null)
+        {
+            AppendError("No se pudo abrir la ventana del plan de reparación.");
+            return Task.CompletedTask;
+        }
+
+        try
+        {
+            // La reevaluación entre pasos usa el servicio real de solo lectura;
+            // el plan inicial se conserva como referencia para la escalera.
+            var planViewModel = new WindowsUpdatePlanViewModel(
+                analysis,
+                diagnose: () => _updateAnalysis.Diagnose());
+            show(planViewModel);
+        }
+        catch (Exception ex)
+        {
+            AppendError("No se pudo abrir el plan de reparación: " + ex.Message);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void OpenReport()
+    {
+        if (!HasSnapshot)
+        {
+            return;
+        }
+
+        var show = ShowReport;
+        if (show is null)
+        {
+            AppendError("No se pudo abrir la ventana del informe diagnóstico.");
+            return;
+        }
+
+        try
+        {
+            var provider = new DiagnosticReportInputProvider(
+                capture: _capture,
+                fallbackDiagnostics: _diagnostics,
+                history: _services?.History ?? new HistoryStore(),
+                health: new HealthResultStore());
+            var reportViewModel = new DiagnosticReportViewModel(provider.Build, _reportExporter);
+            show(reportViewModel);
+        }
+        catch (Exception ex)
+        {
+            AppendError("No se pudo abrir el informe diagnóstico: " + ex.Message);
+        }
+    }
+
+    private async Task ReloadAsync(bool refresh)
     {
         if (IsLoading)
         {
@@ -327,7 +694,9 @@ public sealed class DriversViewModel : PageViewModel
         {
             // Collect() es de solo lectura y lento (pnputil, dotnet, registro):
             // se ejecuta en un hilo de fondo y el resultado se aplica en la UI.
-            var snapshot = await Task.Run(() => _diagnostics.Collect()).ConfigureAwait(true);
+            // Con la captura compartida, un refresco explicito la renueva una
+            // sola vez para las tres paginas.
+            var snapshot = await Task.Run(() => CaptureSnapshot(refresh)).ConfigureAwait(true);
             ApplySnapshot(snapshot);
         }
         catch (Exception ex)
@@ -340,6 +709,16 @@ public sealed class DriversViewModel : PageViewModel
         {
             IsLoading = false;
         }
+    }
+
+    private DiagnosticsSnapshot CaptureSnapshot(bool refresh)
+    {
+        if (_diagnostics is SharedDiagnosticsCapture shared)
+        {
+            return shared.GetSnapshot(refresh);
+        }
+
+        return _diagnostics.Collect();
     }
 
     private void ApplySnapshot(DiagnosticsSnapshot snapshot)
@@ -416,6 +795,7 @@ public sealed class DriversViewModel : PageViewModel
 
         _hasSnapshot = true;
         OnPropertyChanged(nameof(HasSnapshot));
+        RelayCommand.RaiseCanExecuteChanged();
         OnPropertyChanged(nameof(ProblemsUnavailable));
         OnPropertyChanged(nameof(HasProblemDevices));
         OnPropertyChanged(nameof(ProblemBadgeText));
@@ -576,7 +956,7 @@ public sealed class DriverRow
     /// <summary>Codigo de problema de Windows, si existe.</summary>
     public int? ProblemCode { get; }
 
-    /// <summary>True si la fecha del driver tiene mas de 365 dias.</summary>
+    /// <summary>True si la fecha del driver supera los 1095 dias (3 anos).</summary>
     public bool IsOld { get; }
 
     /// <summary>Importancia del dispositivo, decidida por clase.</summary>

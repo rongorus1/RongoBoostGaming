@@ -6,6 +6,117 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto se adhiere a
 [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.10.0] — En desarrollo (no publicada) · 2026-12-16
+
+> Esta versión **no está publicada**: no hay release, tag ni binarios
+> distribuidos. La última release publicada es la 1.9.1. El estado de
+> verificación actual es build 0 errores / 0 advertencias y
+> **1026 comprobaciones PASS / 0 FAIL** (158 de ellas de Windows Update), sin
+> comandos reales ejecutados. Las interfaces de Windows Update y del informe
+> diagnóstico ya están integradas en la app, pendientes de validación manual
+> (no se ha lanzado la GUI).
+
+### Added
+
+- **Salud acepta el artefacto publicado.** `HealthHostIdentity` reconoce
+  `RongoBoost.exe` (nombre del publish) y `RongoBoost.App.exe` (desarrollo)
+  sin distinguir mayúsculas ni depender de la carpeta; rechaza cualquier otro
+  anfitrión (`dotnet`, SelfTest, extensiones raras) sin pedir UAC.
+- **Perfiles de limpieza.** Integrados **Esencial**, **Gaming**, **Streaming**
+  y **Personalizado** (`CleaningProfilePresets`) más perfiles propios en
+  `%LOCALAPPDATA%\RongoBoostApp\cleaning-profiles.json` (esquema `version: 1`,
+  máximo 20, nombre de hasta 40 caracteres, hasta 64 Ids). `CleaningProfileResolver`
+  omite Ids desconocidos o no seleccionables con aviso; los perfiles solo
+  marcan filas y conservan intactas las guardas de plan (`DryRun`,
+  `AllowProtected`, `PlanValidator`, Trabajo vetado). Un perfil nunca analiza,
+  no ejecuta ni toca el disco.
+- **Inicio «Listo para jugar».** `ReadinessEvaluator` resume seis puntos
+  (dispositivos con problema, controladores a revisar, redistribuibles,
+  espacio del disco del sistema, reinicio pendiente y antigüedad del driver de
+  GPU) en **Correcto / Revisar / Sin datos**, sin puntuación ni promesas de
+  rendimiento. Un dato ausente da «Sin datos», nunca «Correcto»; es solo
+  lectura, no consulta la red ni pide UAC, y enlaza a Diagnóstico,
+  Recomendaciones o Limpiar.
+- **Captura compartida por sesión.** `SharedCaptureSession` cachea diagnóstico
+  y hechos (`SharedDiagnosticsCapture`, `SharedFactsCapture`) para que Inicio,
+  Diagnóstico y Recomendaciones no repitan `pnputil` ni `dotnet` al cambiar de
+  página; un refresco explícito renueva la captura una vez para todas.
+- **Informe diagnóstico local HTML + JSON.** `DiagnosticReportExporter` genera
+  una vista previa en memoria (sin escribir en disco) con HTML autocontenido y
+  JSON versionado (`schemaVersion: 1`). Por defecto redacta nombre del equipo,
+  nombre de usuario y rutas personales; historial y salud son secciones
+  opcionales desactivadas por defecto. La escritura es explícita, local y
+  atómica; no hay subida ni uso de la red. La interfaz está integrada en
+  Diagnóstico (ventana de vista previa y guardado), pendiente de validación
+  manual.
+- **Diagnóstico y reparación de Windows Update (Core).**
+  - Lee eventos 19/20/43 del registro de eventos de Windows y
+    `ReportingEvents.log`; clasifica **sin datos / sin fallos / puntual /
+    crónico** (mismo error en 2+ KB, 2+ intentos o build parado más de 21 días
+    si hay fecha).
+  - Catálogo cerrado de **8 errores** (`0x800736B3`, `0x800F081F`,
+    `0x800F0922`, `0x80070070`, `0x800F0989`, `0x80073712`, `0x8024402C`,
+    `0x80242016`) y evidencia local CBS/CSI: paquetes `RollupFix` y primera
+    línea `CSI (F)` del `CbsPersist` más reciente (solo ante `0x800736B3`).
+  - Seis prerrequisitos (espacio, servicing stack, WinRE, reinicio pendiente,
+    servicios y caché) con estado honesto «sin datos» cuando falta el dato.
+  - `UpdateRepairPlanner` construye la escalera acotada por patrón y causa
+    (seguro → reparador → avanzado, con guías WinRE/ISO solo informativas);
+    `UpdateRepairStepCatalog` es la única lista blanca de comandos.
+  - `UpdateRepairExecutor` con `DryRun` sin efectos; `UpdateCacheManager`
+    renombra `SoftwareDistribution` y `catroot2` con respaldo
+    `.old-<fecha>` (nunca borra) y los restaura conservando lo actual como
+    `.replaced-<fecha>`; DISM/SFC reutilizan el catálogo de Salud.
+  - `UpdateRepairCoordinator` re-evalúa antes de cada paso, exige confirmación
+    por paso y se detiene si el patrón desaparece o un paso falla.
+  - CLI elevada `--wu-repair <id> --result <guid.json> [--log <ruta.log>]
+    [--dry-run]` con lista blanca de pasos, rutas confinadas a
+    `%LOCALAPPDATA%\RongoBoostApp\windows-update` y códigos de salida
+    0/1/2/3/4. Sin descargas, sin políticas de Windows Update y sin editar su
+    registro. La interfaz está integrada en Diagnóstico (tarjeta, plan en
+    escalera y confirmación por paso), pendiente de validación manual.
+
+### Changed
+
+- **Antigüedad de drivers separada en dos criterios.** La sugerencia de
+  frescura de Recomendaciones usa **365 días** (`GpuDriverRecommendationAgeDays`)
+  y la revisión de controladores de Diagnóstico/«Listo para jugar» usa
+  **1095 días** (`DriverReviewPolicy.MaxDriverAgeDays`); no se mezclan ni se
+  presentan como una versión más nueva.
+- La acción `RunCleanup` de Recomendaciones **navega a Limpiar** en lugar de
+  indicar la página; no preselecciona ni ejecuta nada.
+- `Directory.Build.props` pasa a `1.10.0` (en desarrollo, sin publicar).
+
+### Tests
+
+- **1026 comprobaciones PASS / 0 FAIL** (158 de Windows Update) y build
+  0 errores / 0 advertencias. Nuevas suites: `CleaningProfilesSuite`,
+  `ReadinessSuite`, `DiagnosticReportSuite` y `WindowsUpdateSuite` (todas
+  herméticas, con fixtures, espías y árboles temporales propios); se amplían
+  `HealthSuite`, `DiagnosticsSuite` y `RecommendationsSuite`.
+- **Correcciones de integración (C1/C2) cubiertas sin inflar el total:** carrera
+  de la captura compartida durante la recolección de hechos, redacción de
+  perfiles de usuario con espacios, estados «Sin datos» que no se vuelven
+  «Correcto», rechazo de reparse points/junctions antes de cualquier efecto en
+  el CLI y el almacén de Windows Update (incluidos `Load`/`Save`), XML de
+  eventos roto que degrada a `NoData`/`Unknown` sin dar verde, servicios
+  incompletos y diagnóstico parcial.
+- Ninguna prueba de Windows Update lanza `wevtutil`, `sc`, `dism`, `sfc` ni
+  UAC reales; los comandos reales no se han probado en esta tarea.
+
+### Known limitations
+
+- Las interfaces de Windows Update y del informe diagnóstico están integradas
+  en la app, pero **no se han validado manualmente** en la GUI ni en un equipo
+  limpio.
+- Servicing stack: el mínimo de la KB no se conoce sin dato local ni red; el
+  prerrequisito queda «sin datos».
+- Build parado: la regla de >21 días solo se aplica si hay fecha verificable
+  del último cambio de build.
+- `CbsPersist`: leer la línea `CSI (F)` puede requerir recorrer un archivo
+  grande (cientos de MB); solo se intenta ante `0x800736B3`.
+- Sin firma de código, sin instalador y sin release publicada de 1.10.0.
+
 ## [1.9.1] — 2026-12-09
 
 ### Fixed

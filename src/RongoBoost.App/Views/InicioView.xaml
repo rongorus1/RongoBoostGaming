@@ -1,9 +1,35 @@
 <UserControl x:Class="RongoBoost.App.Views.InicioView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rec="clr-namespace:RongoBoost.Core.Recommendations;assembly=RongoBoost.Core"
              Background="Transparent">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Badge de "Listo para jugar": verde si Correcto, ámbar si Revisar, neutro si Sin datos. -->
+        <Style x:Key="ReadinessBadge" TargetType="{x:Type Border}" BasedOn="{StaticResource Badge.Neutral}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ReadinessState}" Value="{x:Static rec:ReadinessState.Ready}">
+                    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                    <Setter Property="BorderBrush" Value="#6638E07B" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ReadinessState}" Value="{x:Static rec:ReadinessState.Review}">
+                    <Setter Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
+                    <Setter Property="BorderBrush" Value="#66E3B341" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ReadinessBadgeText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource BadgeText.Neutral}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ReadinessState}" Value="{x:Static rec:ReadinessState.Ready}">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ReadinessState}" Value="{x:Static rec:ReadinessState.Review}">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
 
     <StackPanel MaxWidth="900" HorizontalAlignment="Left">
@@ -96,6 +122,69 @@
                 <TextBlock Style="{StaticResource Text.Caption}"
                            Text="{Binding WorkSoftwareText}"
                            Margin="0,14,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- ======================= Listo para jugar ======================== -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Text.H2}" Text="Listo para jugar" VerticalAlignment="Center" />
+                    <Border Style="{StaticResource ReadinessBadge}" Margin="12,0,0,0">
+                        <TextBlock Style="{StaticResource ReadinessBadgeText}"
+                                   Text="{Binding ReadinessStatusText}" />
+                    </Border>
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Text.Body}"
+                           Text="{Binding ReadinessSummary}"
+                           Margin="0,8,0,0" />
+
+                <Border Style="{StaticResource Divider}" />
+
+                <ItemsControl ItemsSource="{Binding ReadinessRows}"
+                              AutomationProperties.Name="Evidencias de Listo para jugar">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Title}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Brush.Text}"
+                                                   VerticalAlignment="Center" />
+                                        <Border Style="{StaticResource ReadinessBadge}" Margin="10,0,0,0">
+                                            <TextBlock Style="{StaticResource ReadinessBadgeText}"
+                                                       Text="{Binding StatusText}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Evidence}"
+                                               Style="{StaticResource Text.Caption}"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+
+                                <Button Grid.Column="1"
+                                        Content="{Binding ActionText}"
+                                        Command="{Binding ActionCommand}"
+                                        Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}"
+                                        MinWidth="130"
+                                        Margin="12,0,0,0"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Text="{Binding ReadinessUpdatedText}" />
+                <TextBlock Style="{StaticResource Text.Caption}"
+                           Margin="0,4,0,0"
+                           Text="No es una puntuación ni una promesa de rendimiento: solo resume los datos locales ya capturados y enlaza a las páginas existentes." />
             </StackPanel>
         </Border>
 

@@ -5,15 +5,19 @@ hacer una primera pasada **sin borrar nada**.
 
 ## Descargar (sin compilar)
 
-Descarga el ZIP portable de
-[Releases](https://github.com/rongorus1/RongoBoostGaming/releases/latest):
+> La **1.10.0 está en desarrollo y no está publicada**. La última release
+> publicada es la **1.9.1**; descarga siempre desde
+> [Releases](https://github.com/rongorus1/RongoBoostGaming/releases/latest).
 
-- `RongoBoost-1.4.0-win-x64-self-contained.zip`: no requiere instalar .NET.
-- `RongoBoost-1.4.0-win-x64-framework-dependent.zip`: requiere .NET 10 Desktop Runtime.
+Descarga el ZIP portable de la última release publicada (1.9.1):
 
-Descomprime y ejecuta `RongoBoost.App.exe`. La app arranca sin administrador;
-pedirá UAC al limpiar. Si SmartScreen avisa, usa «Más información → Ejecutar de
-todas formas».
+- `RongoBoost-1.9.1-win-x64-self-contained.zip`: no requiere instalar .NET.
+- `RongoBoost-1.9.1-win-x64-framework-dependent-net10.zip`: requiere .NET 10 Desktop Runtime.
+
+Descomprime y ejecuta **`RongoBoost.exe`** (el nombre del ejecutable publicado;
+al compilar en desarrollo se genera `RongoBoost.App.exe`). La app arranca sin
+administrador; pedirá UAC al limpiar. Si SmartScreen avisa, usa
+«Más información → Ejecutar de todas formas».
 
 ## Requisitos
 
@@ -23,7 +27,7 @@ todas formas».
 | SDK (solo para compilar) | [.NET SDK 10.0.4xx](https://dotnet.microsoft.com/download/dotnet/10.0) |
 | PowerShell | 5.1 o superior |
 | Editor (opcional) | Visual Studio 2022 17.8+ o VS Code con extensión de C# |
-| Red | Solo para clonar y, si publicas self-contained, para los *runtime packs* |
+| Red | La app solo se conecta a GitHub para comprobar la versión (desactivable) y, si se pulsa «Actualizar», descargar la actualización; para compilar, solo para clonar y, si publicas self-contained, para los *runtime packs* |
 
 No hace falta restaurar paquetes NuGet: el repositorio no declara fuentes y el
 código no tiene dependencias externas.
@@ -34,7 +38,7 @@ Comprueba el SDK:
 dotnet --version
 ```
 
-Debe empezar por `8.0.4`. `global.json` fija `10.0.100` con
+Debe empezar por `10.0.4`. `global.json` fija `10.0.100` con
 `rollForward: latestFeature`, así que una versión superior de la misma banda
 también sirve.
 
@@ -55,8 +59,11 @@ dotnet build RongoBoost.sln -c Release
 dotnet run --project tests\RongoBoost.SelfTest -c Release
 ```
 
-El SelfTest debe terminar con `SELFTEST OK` y código de salida `0`. Cubre más de
-330 comprobaciones de guardas, catálogo, inventario, plan y limpieza.
+El SelfTest debe terminar con `SELFTEST OK` y código de salida `0`. Cubre
+**1026 comprobaciones** (incluidas 158 de Windows Update) de guardas, catálogo,
+inventario, plan, limpieza, salud, diagnóstico, recomendaciones, perfiles,
+«Listo para jugar», informe local y Windows Update, sin ejecutar comandos
+reales.
 
 Script todo en uno:
 
@@ -73,7 +80,8 @@ dotnet run --project src\RongoBoost.App -c Release
 La ventana arranca **sin privilegios** (`asInvoker`). Es lo correcto: la
 elevación se pide solo al ejecutar un plan.
 
-También puedes compilar y abrir el ejecutable generado:
+También puedes compilar y abrir el ejecutable generado en desarrollo (el
+publicado en `dist\` se llama `RongoBoost.exe`):
 
 ```powershell
 dotnet build src\RongoBoost.App -c Release
@@ -114,6 +122,11 @@ otra vez la selección y confirma.
 | `%LOCALAPPDATA%\RongoBoostApp\historial.csv` | Historial de pasadas | Sí, con la app cerrada |
 | `%LOCALAPPDATA%\RongoBoostApp\logs\run_*.log` | Log por pasada | Sí |
 | `%TEMP%\RongoBoostApp\plan-<guid>\` | Plan e informe temporales | La app los limpia al terminar |
+| `%LOCALAPPDATA%\RongoBoostApp\cleaning-profiles.json` | Perfiles de limpieza propios | Sí, con la app cerrada |
+| `%LOCALAPPDATA%\RongoBoostApp\health\` | Resultados JSON de Salud | Sí |
+| `%LOCALAPPDATA%\RongoBoostApp\windows-update\` | Resultados y logs de reparación de Windows Update | Sí |
+| `%LOCALAPPDATA%\RongoBoostApp\wallpaper.json` | Rutas del fondo aplicado y del anterior | Sí, con la app cerrada |
+| `%LOCALAPPDATA%\RongoBoostApp\update\staging\` | ZIP y extracción de la actualización de la app | Sí, con la app cerrada |
 
 No hay telemetría ni envío de datos. Ver [Privacy](Privacy.md).
 

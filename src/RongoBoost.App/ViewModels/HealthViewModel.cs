@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using RongoBoost.App.Mvvm;
+using RongoBoost.Core.Diagnostics;
 using RongoBoost.Core.Health;
 
 namespace RongoBoost.App.ViewModels;
@@ -463,11 +464,12 @@ public sealed record HealthLaunchOutcome
 /// Lanza un comando de salud en el ayudante elevado del propio ejecutable.
 ///
 /// Este proceso nunca ejecuta SFC, DISM ni CHKDSK: solo arranca
-/// <c>RongoBoost.App.exe --health &lt;id&gt; --result &lt;ruta&gt;</c> con el verbo
-/// <c>runas</c>, espera a que termine y lee el informe JSON con
-/// <see cref="HealthResultStore"/>. El id sale del catalogo y la ruta la genera
-/// el almacen, asi que por la linea de comandos no viaja nada elegido por el
-/// usuario.
+/// <c>RongoBoost.exe --health &lt;id&gt; --result &lt;ruta&gt;</c> (o
+/// <c>RongoBoost.App.exe</c> en desarrollo) con el verbo <c>runas</c>, espera a
+/// que termine y lee el informe JSON con <see cref="HealthResultStore"/>. El id
+/// sale del catalogo y la ruta la genera el almacen, asi que por la linea de
+/// comandos no viaja nada elegido por el usuario. Cualquier otro anfitrion se
+/// rechaza sin pedir elevacion.
 ///
 /// La espera es generosa (35 minutos: el limite interno del motor es 30 mas un
 /// margen) pero no mata al ayudante: si se agota, se informa y el proceso
@@ -508,19 +510,18 @@ public class HealthCommandLauncher
 
         var executable = _executablePath ?? Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(executable) ||
-            !string.Equals(
-                Path.GetFileNameWithoutExtension(executable),
-                "RongoBoost.App",
-                StringComparison.OrdinalIgnoreCase))
+            !HealthHostIdentity.IsAcceptedExecutable(executable))
         {
             // Desde otro host (por ejemplo, el SelfTest) no hay ayudante que
-            // elevar: se informa sin ejecutar nada.
+            // elevar: se informa sin ejecutar nada. Se aceptan tanto el
+            // RongoBoost.App.exe de desarrollo como el RongoBoost.exe publicado.
             return new HealthLaunchOutcome
             {
                 RequiresAdministrator = true,
                 Error =
-                    "No se pudo identificar el ejecutable de la aplicacion para " +
-                    "pedir la elevacion. Abre RongoBoost y reintenta.",
+                    "No se pudo identificar el ejecutable de la aplicacion " +
+                    "(RongoBoost.exe o RongoBoost.App.exe) para pedir la elevacion. " +
+                    "Abre RongoBoost y reintenta.",
             };
         }
 

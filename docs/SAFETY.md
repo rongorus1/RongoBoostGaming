@@ -1,8 +1,10 @@
 # Seguridad de las operaciones (SAFETY)
 
-> Estado: estas reglas son el **objetivo de diseño** de v1. El motor de limpieza
-> está planificado; todavía no hay código que borre archivos. Este documento es
-> la especificación que debe cumplir cualquier implementación futura.
+> Estado: **v1.10.0 en desarrollo (16/12/2026), no publicada**; la última
+> release publicada es la 1.9.1. El motor de limpieza está implementado y estas
+> reglas son la especificación vinculante que debe cumplir cualquier capa que
+> toque disco, servicios o registros. Las secciones de reparación de Windows
+> Update y del informe local se añaden a las reglas históricas sin rebajarlas.
 
 Borrar archivos es irreversible y, en esta aplicación, ocurre con privilegios
 elevados. Por eso las reglas de este documento son **inmutables**: no se
@@ -114,7 +116,10 @@ Reglas:
    permitida; si cualquier componente intermedio es un reparse point, se
    rechaza.
 5. Justo antes de borrar, se vuelve a comprobar el tipo de entrada; si cambió,
-   se omite y se reporta (mitigación de TOCTOU).
+   se omite y se reporta. Es una mitigación parcial: la comprobación previa y
+   la revalidación no forman una apertura atómica contra un atacante
+   concurrente que intercambie la ruta entre ambas; el TOCTOU residual no se
+   elimina.
 
 ## Reglas inmutables
 
@@ -134,8 +139,75 @@ Estas reglas no admiten excepción, ni parámetro, ni "modo avanzado":
    entre unidades).
 10. Toda operación queda registrada en un log local con resultado por elemento.
 11. Sin descargas: el ejecutor no descarga ni valida nada en línea. La
-    comprobación de versión vive en el proceso no elevado y es desactivable.
+    comprobación de versión vive en el proceso no elevado y es desactivable;
+    la descarga de la actualización de la app solo ocurre si el usuario pulsa
+    «Actualizar» y siempre contra GitHub.
 12. Cualquier nueva categoría o raíz requiere revisión de seguridad y un ADR.
+13. La reparación de Windows Update no borra: renombra con respaldo fechado,
+    exige confirmación por paso y nunca descarga ni cambia políticas o el
+    registro de Windows Update.
+
+## Reparación de Windows Update
+
+La reparación de Windows Update sigue los mismos principios: primero diagnostica
+en solo lectura, luego propone un plan y solo ejecuta un paso tras confirmación
+explícita del usuario y UAC.
+
+- **Lectura previa (sin efectos).** Se leen eventos 19/20/43 del registro de
+  eventos, `ReportingEvents.log`, el registro de CBS (paquetes `RollupFix`) y,
+  solo ante `0x800736B3`, la línea `CSI (F)` del `CbsPersist` más reciente.
+  También se consultan servicios, espacio, WinRE, reinicio pendiente y tamaño de
+  caché. Una fuente no legible queda como «sin datos»; no se deduce una causa
+  inventada. No usa la red.
+- **Plan acotado.** `UpdateRepairPlanner` decide la escalera según patrón y
+  causa. `UpdateRepairStepCatalog` es una lista blanca cerrada: el CLI elevado
+  solo acepta IDs ejecutables del catálogo, nunca comandos, argumentos ni rutas
+  libres. Las guías de WinRE y de actualización in-place con ISO son solo
+  informativas y no se ejecutan.
+- **Confirmación por paso.** `UpdateRepairCoordinator` reevalúa antes de cada
+  paso y no ejecuta nada sin `Confirm`; si el patrón desaparece o un paso falla,
+  se detiene y no escala a ciegas. `DryRun` muestra los comandos con la fecha
+  propuesta sin llamar a ningún colaborador ni tocar servicios, carpetas o
+  archivos.
+- **Renombrar con respaldo, nunca borrar.** El paso seguro detiene `wuauserv`,
+  `bits` y `cryptsvc`, renombra `SoftwareDistribution` y `catroot2` a
+  `.old-<fecha>` y vuelve a arrancar los servicios. Restaurar devuelve el
+  respaldo `.old-<fecha>` más reciente y conserva la carpeta actual como
+  `.replaced-<fecha>`. Las rutas se derivan de la carpeta de Windows
+  (`WindowsUpdateLocations`), no de argumentos del usuario.
+- **DISM/SFC.** Reutilizan el catálogo de Salud (lista blanca cerrada, sin
+  shell, elevación solo al ejecutar, riesgo visible).
+- **Alcance prohibido.** No se descargan actualizaciones ni ISO, no se pausan
+  actualizaciones, no se cambian políticas de Windows Update y no se edita su
+  registro. El ejecutor elevado no usa la red.
+- **Rutas de resultados y logs.** Solo bajo
+  `%LOCALAPPDATA%\RongoBoostApp\windows-update\`: resultados `.json` con nombre
+  GUID de 32 hexadecimales y logs `.log` con caracteres seguros, como hijos
+  directos de la raíz y sin puntos de reanálisis en el camino.
+- **Rechazo de reparse antes de efectos y límite TOCTOU.** Antes de cualquier
+  efecto (borrar el resultado previo, crear la raíz, abrir el log o ejecutar el
+  paso), el CLI `--wu-repair` y el almacén rechazan puntos de reanálisis en la
+  raíz, sus padres y la cadena del resultado/log; `Load` y `Save` también
+  rechazan cruzar un reparse. La comprobación se repite en cada frontera, pero
+  es estática: validar y revalidar no equivale a una apertura atómica, así que
+  un atacante concurrente que intercambie rutas entre la validación y la
+  operación puede quedar fuera del alcance (TOCTOU residual); no se declara
+  mitigación total.
+
+## Informe diagnóstico y exportación local
+
+- El informe HTML + JSON se genera por voluntad del usuario y es **local**: no
+  se sube a ningún servidor ni usa la red.
+- La vista previa se construye en memoria; no se escribe nada hasta que el
+  usuario elige guardar.
+- Por defecto se redactan nombre del equipo, nombre de usuario y rutas
+  personales; historial y salud solo se incluyen si se piden. El contenido se
+  escapa en HTML.
+- La escritura es explícita (temporal + movimiento atómico, UTF-8 sin BOM) y
+  solo en el destino elegido; un nombre base con separadores, `..` o caracteres
+  inválidos se rechaza.
+- El informe no amplía los datos leídos ni las conexiones de red: solo proyecta
+  datos ya capturados.
 
 ## Comprobaciones antes de borrar (por elemento)
 

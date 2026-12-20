@@ -1,3 +1,4 @@
+using RongoBoost.Core.Diagnostics;
 using RongoBoost.Core.Recommendations;
 
 namespace RongoBoost.SelfTest;
@@ -301,11 +302,49 @@ public static class RecommendationsSuite
             Has(healthy with { SystemDriveFreeBytes = 49 * Gib }, "disk_space_low"));
 
         Check(
-            "recommendations: 365 dias de driver no disparan la actualizacion",
+            "recommendations: 365 dias de driver no disparan la sugerencia de frescura",
             !Has(healthy with { GpuDriverAgeDays = 365 }, "gpu_driver_old"));
         Check(
-            "recommendations: 366 dias de driver si disparan la actualizacion",
+            "recommendations: 366 dias de driver si disparan la sugerencia de frescura",
             Has(healthy with { GpuDriverAgeDays = 366 }, "gpu_driver_old"));
+        Check(
+            "recommendations: la sugerencia de frescura (365 dias) y la revision de controladores (1095) son criterios separados",
+            RecommendationEngine.GpuDriverRecommendationAgeDays == 365 &&
+            DriverReviewPolicy.MaxDriverAgeDays == 1095 &&
+            RecommendationEngine.GpuDriverRecommendationAgeDays != DriverReviewPolicy.MaxDriverAgeDays,
+            $"engine={RecommendationEngine.GpuDriverRecommendationAgeDays} review={DriverReviewPolicy.MaxDriverAgeDays}");
+
+        var oldDriverText = Find(healthy with { GpuDriverAgeDays = 366 }, "gpu_driver_old");
+        Check(
+            "recommendations: el aviso de frescura cita un ano y se presenta como senal para revisar",
+            oldDriverText is not null &&
+            oldDriverText.Evidence.Contains("un ano", StringComparison.Ordinal) &&
+            !oldDriverText.Evidence.Contains("3 anos", StringComparison.Ordinal) &&
+            oldDriverText.Why.Contains("senal para revisar", StringComparison.Ordinal) &&
+            oldDriverText.Title.Contains("Revisa", StringComparison.Ordinal),
+            $"{oldDriverText?.Title} | {oldDriverText?.Evidence}");
+
+        // 500 dias: la recomendacion de frescura ya avisa, pero la revision
+        // conservadora de controladores (1095 dias) todavia no lo marca.
+        var midAge = healthy with { GpuDriverAgeDays = 500 };
+        var reviewAt500 = DriverReviewPolicy.Build(
+            new[]
+            {
+                new DriverInfo
+                {
+                    Class = "Display",
+                    Name = "GPU de prueba",
+                    Provider = "NVIDIA",
+                    Version = "1.0.0.0",
+                    Date = new DateTimeOffset(2025, 8, 4, 0, 0, 0, TimeSpan.Zero),
+                    Importance = DriverImportance.Critical,
+                },
+            },
+            new DateTimeOffset(2025, 8, 4, 0, 0, 0, TimeSpan.Zero).AddDays(500));
+        Check(
+            "recommendations: a los 500 dias avisa la frescura pero no la revision de 3 anos",
+            Has(midAge, "gpu_driver_old") && reviewAt500.Count == 0,
+            $"review={reviewAt500.Count}");
 
         Check(
             "recommendations: 8 apps de inicio no disparan la revision",

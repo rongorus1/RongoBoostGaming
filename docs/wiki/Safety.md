@@ -1,5 +1,8 @@
 # Seguridad de las operaciones
 
+> Estado: v1.10.0 **en desarrollo (16/12/2026), no publicada**; la última
+> release publicada es la 1.9.1.
+
 Borrar archivos es irreversible y, en esta aplicación, el proceso que borra se
 ejecuta con privilegios elevados. Esta página resume el modelo de seguridad y
 las reglas que ninguna versión puede relajar. La especificación completa está en
@@ -83,7 +86,9 @@ Un junction o symlink puede apuntar fuera de la raíz y convertir un borrado
 3. No se resuelve el destino para «ver a dónde va»: se rechaza.
 4. Cada componente de la ruta se comprueba desde la raíz permitida.
 5. Justo antes de borrar se vuelve a comprobar el tipo de entrada; si cambió, se
-   omite y se reporta (mitigación de TOCTOU).
+   omite y se reporta. Es una mitigación parcial: validar y revalidar no forman
+   una apertura atómica contra un atacante concurrente que intercambie la ruta
+   entre ambas comprobaciones; el TOCTOU residual no se elimina.
 
 ## Reglas inmutables
 
@@ -98,19 +103,64 @@ Un junction o symlink puede apuntar fuera de la raíz y convertir un borrado
 9. No se salta entre unidades respecto a la raíz del plan.
 10. Toda operación queda en un log local con resultado por grupo.
 11. Sin descargas: el ejecutor no descarga ni valida nada en línea. La
-    comprobación de versión no se ejecuta en el proceso elevado.
+    comprobación de versión no se ejecuta en el proceso elevado; la descarga de
+    una actualización de la app solo ocurre si el usuario pulsa «Actualizar» en
+    el proceso normal y siempre contra GitHub.
 12. Toda categoría o raíz nueva exige revisión de seguridad y un ADR.
+13. La reparación de Windows Update no borra: renombra con respaldo fechado,
+    exige confirmación por paso y no descarga ni cambia políticas o el registro
+    de Windows Update.
+
+## Reparación de Windows Update
+
+- **Diagnóstico de solo lectura:** eventos 19/20/43 del registro de eventos,
+  `ReportingEvents.log`, registro de CBS (paquetes `RollupFix`) y, solo ante
+  `0x800736B3`, primera línea `CSI (F)` del `CbsPersist` más reciente. Una
+  fuente no legible queda como «Sin datos»; no se inventa una causa.
+- **Lista blanca cerrada:** `UpdateRepairStepCatalog` es la única fuente de
+  comandos; el CLI `--wu-repair` solo acepta IDs ejecutables y rutas confinadas a
+  `%LOCALAPPDATA%\RongoBoostApp\windows-update` (resultado `.json` con nombre
+  GUID y log `.log` con caracteres seguros). Las guías de WinRE y de ISO son
+  informativas y no se ejecutan.
+- **Confirmación por paso:** `UpdateRepairCoordinator` re-evalúa antes de cada
+  paso y no ejecuta nada sin confirmación; si el patrón desaparece o un paso
+  falla, se detiene. `DryRun` no toca servicios, carpetas ni archivos.
+- **Respaldo, no borrado:** el paso seguro detiene `wuauserv`, `bits` y
+  `cryptsvc`, renombra `SoftwareDistribution` y `catroot2` a `.old-<fecha>` y
+  vuelve a arrancarlos. Restaurar devuelve el respaldo y conserva la carpeta
+  actual como `.replaced-<fecha>`. DISM/SFC reutilizan el catálogo de Salud.
+- **Rechazo de reparse antes de efectos:** antes de cualquier efecto (borrar el
+  resultado previo, crear la raíz, abrir el log o ejecutar el paso), el CLI
+  `--wu-repair` y el almacén rechazan *reparse points* en la raíz, sus padres y
+  la cadena del resultado/log, y revalidan en cada frontera; `Load`/`Save`
+  también rechazan cruzar un reparse. Es una comprobación estática más
+  revalidación, no una apertura atómica: un atacante concurrente que intercambie
+  rutas entre la validación y la operación puede quedar fuera del alcance
+  (TOCTOU residual); no se declara mitigación total.
+- **No usa la red y no toca políticas:** no descarga actualizaciones ni ISO, no
+  pausa actualizaciones y no edita políticas o el registro de Windows Update.
+
+## Informe diagnóstico local
+
+- Es voluntario y local: la vista previa HTML + JSON se crea en memoria y solo
+  se escribe si el usuario elige guardar; no hay subida ni uso de la red.
+- Por defecto redacta nombre del equipo, nombre de usuario y rutas personales;
+  historial y Salud solo se incluyen si se piden. El contenido se escapa en HTML
+  y la escritura es explícita y atómica en el destino elegido.
 
 ## Qué nunca se toca
 
 - Documentos, escritorio, descargas, imágenes, música, vídeos y OneDrive.
 - Partidas guardadas, proyectos, ajustes de IDE y entornos de desarrollo.
 - `System32`, `SysWOW64`, `WinSxS`, `Windows\Installer` y Windows Defender.
-- Controladores, servicios distintos de los declarados por un grupo
-  (`wuauserv`, `bits`, `dosvc`) y el registro del sistema.
+- Controladores, servicios distintos de los declarados por un grupo o por la
+  reparación de Windows Update (`wuauserv`, `bits`, `dosvc`, `cryptsvc`) y el
+  registro del sistema.
 - La papelera por ruta: solo se mide; el motor actual no la vacía.
 - `Windows.old` salvo que se pida explícitamente en Avanzado, en modo real.
-- Cualquier cosa fuera del equipo local (no hay red).
+- Cualquier cosa fuera del equipo local: la limpieza y la reparación de Windows
+  Update no usan la red; la única conexión de la app es contra GitHub para
+  versión y actualización de la propia app, con consentimiento del usuario.
 
 ## Comprobaciones antes de borrar
 

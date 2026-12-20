@@ -1,11 +1,18 @@
 # Pruebas
 
-> Estado: el `SelfTest` cubre modelos, guardas, catálogo, inventario, entorno y
-> el motor de limpieza de Core (ejecución por entrada, DryRun y guardas), además
-> del plan JSON con su validador y ejecutor, el historial CSV, el registro de
-> ejecución, el lanzador de elevación, la fase profunda, salud, diagnóstico por
-> hardware, actualizaciones y ajustes. Son **733 comprobaciones**. La interfaz
-> se valida con capturas y QA manual; su automatización sigue pendiente.
+> Estado: **2026-12-16, v1.10.0 en desarrollo (no publicada)**. El `SelfTest`
+> cubre modelos, guardas, catálogo, inventario, entorno y el motor de limpieza
+> de Core (ejecución por entrada, DryRun y guardas), además del plan JSON con su
+> validador y ejecutor, el historial CSV, el registro de ejecución, el lanzador
+> de elevación, la fase profunda, salud, diagnóstico por hardware,
+> recomendaciones, perfiles de limpieza, «Listo para jugar», informe diagnóstico
+> local, diagnóstico/reparación de Windows Update, actualizaciones y ajustes.
+> Son **1026 comprobaciones PASS / 0 FAIL** (158 de Windows Update) y build
+> 0 errores / 0 advertencias, sin comandos reales ejecutados. La interfaz de
+> las versiones publicadas se validó con capturas y QA manual en ciclos
+> anteriores; su automatización sigue pendiente. Las interfaces de Windows
+> Update e informe de la 1.10.0 están integradas en Diagnóstico, pero no se han
+> validado manualmente (no se ha lanzado la GUI).
 
 ## Estrategia
 
@@ -18,7 +25,11 @@
 | Plan y ejecución | SelfTest sobre `%TEMP%\omega-plan-<guid>` | JSON estricto, validación, DryRun y pasada real, historial y log | Implementado (Core, sin UI) |
 | Fase profunda | SelfTest con espías de `IServiceControl`/`IDeepCleanService` | Orden stop → limpieza → start, DISM y takeown condicionados, builders de `sc`/`dism`/`takeown`/`icacls` | Implementado (Core, sin UI; no ejecuta herramientas reales) |
 | DryRun | Motor de Core invocado desde el SelfTest | Plan completo sin borrar | Implementado en Core y en la UI |
-| QA manual | Checklist de abajo | UI y flujo completo | Implementado (manual) |
+| Perfiles de limpieza | `CleaningProfilesSuite` | Integrados, resolución de Ids, reglas, JSON versionado y guardas | Implementado (Core, sin UI) |
+| Listo para jugar y captura | `ReadinessSuite` | 6 comprobaciones, estados, umbrales 365/1095 y captura compartida | Implementado (Core, sin UI) |
+| Informe diagnóstico | `DiagnosticReportSuite` | Modelo versionado, redacción, HTML/JSON, escritura atómica y XSS | Implementado (Core, sin UI) |
+| Windows Update | `WindowsUpdateSuite` (158) | Errores, parsers, diagnóstico, prerrequisitos, plan, respaldo/restore, ejecutor, coordinador, CLI, contención de reparse points, `Load`/`Save`, XML roto, servicios/parcialidad y colector | Implementado (Core, sin comandos reales) |
+| QA manual | Checklist de abajo | UI y flujo completo | Checklist documentado; UI existente validada en ciclos previos; WU/informe integrados en Diagnóstico, pendientes de validación manual |
 
 No se usan frameworks de test externos (xUnit, NUnit, MSTest) para mantener el
 build offline y sin paquetes. Si en el futuro se adopta uno, requiere ADR y
@@ -82,6 +93,55 @@ Comprobaciones actuales:
     y `RunDism=true` (después de limpiar) y takeown solo para `windows_old` con
     `AllowProtected`. Ninguna comprobación ejecuta `sc`, `dism`, `takeown` ni
     `icacls`; solo se construyen argumentos y se usan espías.
+
+11. Perfiles de limpieza (`CleaningProfilesSuite`): integrados Esencial,
+    Gaming, Streaming y Personalizado; resolvedor de Ids (mayúsculas,
+    duplicados, desconocidos y protegidos); que un perfil solo cambia marcas y
+    no salta `DryRun`, `AllowProtected`, `PlanValidator` ni el veto de Trabajo;
+    validación de nombres reservados, duplicados y longitudes; límites (20
+    perfiles, 64 Ids); persistencia JSON `version: 1` estricta y tolerante con
+    archivo ausente, roto, entradas inválidas e Ids desconocidos, siempre sobre
+    carpetas temporales propias.
+12. «Listo para jugar» y captura compartida (`ReadinessSuite`):
+    `ReadinessEvaluator` con los estados `Ready` / `Review` / `NoData` y las seis
+    comprobaciones; un dato ausente nunca da `Ready`; frontera de 1095 días
+    (1095 sigue en Correcto, 1096 pasa a Revisar) separada de los 365 días de
+    frescura de Recomendaciones; `SharedCaptureSession` cachea diagnóstico y
+    hechos, no repite la captura sin refresco y la renueva con refresco
+    explícito; regresión determinista de concurrencia (un refresco de
+    diagnóstico durante la recolección de hechos no deja hechos viejos
+    cacheados como actuales), usando dobles sin lanzar `pnputil`, `dotnet` ni
+    UAC.
+13. Informe diagnóstico (`DiagnosticReportSuite`): documento versionado
+    (`schemaVersion: 1`) con todas las secciones y secciones opcionales
+    desactivadas por defecto; privacidad por defecto redacta nombre de equipo,
+    usuario y rutas personales en todo el documento (incluidas listas, objetos
+    anidados y perfiles de usuario con espacios); datos ausentes dejan las
+    secciones sin inventar `No`/`0`; HTML autocontenido que escapa cargas
+    script/HTML; JSON parseable; vista previa sin tocar disco;
+    `SaveHtml`/`SaveJson`/`SaveBoth` escriben en carpetas temporales propias y
+    rechazan rutas o nombres inválidos. No lee el registro ni consulta la red.
+14. Windows Update (`WindowsUpdateSuite`, 158 comprobaciones): catálogo de 8
+    errores; parsers de eventos 19/20/43, `ReportingEvents.log`, estados de
+    paquetes y línea CSI; XML de eventos no interpretable no se convierte en
+    «sin fallos» y degrada a `NoData`/`Unknown`; diagnóstico sobre fixtures (sin
+    datos, sin fallos, puntual, crónico, el caso real KB5132057 + KB5135566 +
+    KB5143899 con `0x800736B3` y resto `.9974`, fuentes parciales); prerrequisitos
+    con «sin datos» cuando falta el dato (incluido servicing stack sin mínimo,
+    servicios obligatorios ausentes o estado sin datos que no da `Ok` parcial y
+    build sin fecha); planner por patrón/causa; catálogo cerrado de pasos
+    (guías informativas no ejecutables); parser CLI estricto; respaldo,
+    restauración y conservación `.old-<fecha>` / `.replaced-<fecha>` sobre
+    árboles temporales con dobles de sistema de archivos y servicios; ejecutor
+    con `DryRun` sin efectos, sin elevación no toca nada y pasos informativos
+    rechazados; coordinador con confirmación por paso, parada si desaparece el
+    patrón o falla un paso; almacén de resultados (`Load`/`Save` rechazan cruzar
+    un reparse y el archivo parcial se devuelve como ausente) y colector
+    degradando por fuente; contención de reparse points (junctions reales en
+    `%TEMP%`) en raíz, padre y log del CLI, rechazada antes de borrar el
+    resultado previo, abrir el log o ejecutar, sin escribir fuera. **Ninguna
+    prueba lanza `wevtutil`, `sc`, `dism`, `sfc` ni UAC reales; los comandos
+    reales no se han ejecutado.**
 
 ### Limpieza (T6a)
 
@@ -261,6 +321,19 @@ Ejecutar antes de cada entrega, en una máquina virtual o perfil desechable.
 - [ ] La app solo se conecta a GitHub para comprobar la versión y, si se pulsa Actualizar, descargar el ZIP; sin telemetría (verificar con Monitor de recursos).
 - [ ] Ejecutar dos veces seguidas no falla ni duplica el trabajo.
 
+### Windows Update e informe (integrados, validación manual pendiente)
+
+- [ ] Validar manualmente la tarjeta/plan de Windows Update ya integrada y el
+      flujo de confirmación por paso (la GUI no se ha lanzado todavía).
+- [ ] Validar manualmente el exportador de informe ya integrado: vista previa,
+      privacidad por defecto y guardado local.
+- [ ] En máquina virtual o perfil desechable: DryRun muestra comandos sin
+      efectos; un paso real pide UAC; el respaldo `.old-<fecha>` existe tras el
+      renombrado; restaurar conserva `.replaced-<fecha>`; las guías WinRE/ISO no
+      se ejecutan.
+- [ ] Sin fuentes de historial disponibles, el diagnóstico muestra «Sin datos»
+      y no inventa un veredicto.
+
 ### Accesibilidad y DPI
 
 - [ ] La UI se ve correctamente al 100 %, 150 % y 200 % de escalado.
@@ -276,3 +349,17 @@ Ejecutar antes de cada entrega, en una máquina virtual o perfil desechable.
 2. `dotnet run --project tests\RongoBoost.SelfTest -c Release`
 
 Si el SelfTest falla, el pipeline falla. La publicación no se ejecuta en CI.
+
+## Verificación de la rama 1.10.0
+
+- `dotnet build RongoBoost.sln -c Release`: **0 errores, 0 advertencias**.
+- `dotnet run --project tests\RongoBoost.SelfTest -c Release`:
+  **1026 PASS / 0 FAIL** (158 de Windows Update), `SELFTEST OK`.
+- Incluye las correcciones C1/C2: contención de reparse/junction antes de
+  efectos y `Load`/`Save` en Windows Update, XML roto `NoData`/`Unknown`,
+  servicios y parcialidad, carrera de la captura compartida, perfiles de
+  usuario con espacios y estados «Sin datos»; el total verificable es 1026.
+- Sin comandos reales (`wevtutil`, `sc`, `dism`, `sfc`, UAC) ejecutados por la
+  suite; no se lanzó la GUI, así que la validación manual de la interfaz de
+  Windows Update y del informe queda pendiente.
+- Sin commits ni release en esta tarea.
